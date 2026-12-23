@@ -1,0 +1,111 @@
+{
+  "case_id": "case6",
+  "top": "LIFObuffer",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "patience_exhausted(no_improve_streak=4)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 256.158,
+    "comb_area_um2": 143.108,
+    "seq_area_um2": 113.05,
+    "seq_ratio": 0.4413,
+    "cell_count": 136,
+    "depth_ltp": 6,
+    "delay_ps": 304.14,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFF_X1",
+        25,
+        113.05
+      ],
+      [
+        "MUX2_X1",
+        16,
+        29.792
+      ],
+      [
+        "INV_X1",
+        15,
+        7.98
+      ],
+      [
+        "NAND2_X1",
+        10,
+        7.98
+      ],
+      [
+        "NOR3_X4",
+        2,
+        7.448
+      ],
+      [
+        "OAI21_X1",
+        7,
+        7.448
+      ],
+      [
+        "NOR2_X1",
+        9,
+        7.182
+      ],
+      [
+        "OAI211_X2",
+        3,
+        7.182
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "gold",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/benchmarks/public/case6/rtl.v",
+    "delivered_is_gold": true,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "gold_baseline",
+    "trust_tier": 1,
+    "area_um2": 256.158,
+    "delay_ps": 304.14,
+    "depth_ltp": 6,
+    "score_j": 0.8,
+    "attempts": [],
+    "detail": "Delivered immutable Gold baseline (no surviving superior candidate)"
+  },
+  "tokens": {
+    "prompt_tokens": 26721,
+    "completion_tokens": 9691,
+    "total_tokens": 36412,
+    "est_cost_cny": 0.13097
+  },
+  "elapsed_seconds": 248.789,
+  "llm_calls_used": 12,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "status": "FAIL(X_STATE_MISMATCH)",
+      "note": "Formal counterexample found in l1_seq_4state_bmc"
+    },
+    {
+      "round": 2,
+      "strategy": "mux_tree_restructure",
+      "status": "FAIL(SYNTAX_ERROR)",
+      "note": "iverilog syntax error: /mnt/c/workspace/EDA/output/live_public_run3/case6/candidates/r2_bd5f7773_p2."
+    },
+    {
+      "round": 3,
+      "strategy": "fsm_encoding_opt",
+      "status": "FAIL(X_STATE_MISMATCH)",
+      "note": "Formal counterexample found in l1_seq_4state_bmc"
+    },
+    {
+      "round": 4,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "FAIL(X_STATE_MISMATCH)",
+      "note": "Formal counterexample found in l1_seq_4state_bmc"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/live_public_run3/case6/optimized.v"
+}

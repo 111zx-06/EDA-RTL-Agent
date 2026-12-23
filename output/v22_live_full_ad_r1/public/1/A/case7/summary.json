@@ -1,0 +1,166 @@
+{
+  "case_id": "case7",
+  "top": "verified_adder_64bit",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(6/6)",
+  "rounds_executed": 6,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 2498.804,
+    "comb_area_um2": 583.604,
+    "seq_area_um2": 1915.2,
+    "seq_ratio": 0.7664,
+    "cell_count": 777,
+    "depth_ltp": 18,
+    "delay_ps": 581.7,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFFR_X1",
+        360,
+        1915.2
+      ],
+      [
+        "XNOR2_X1",
+        66,
+        105.336
+      ],
+      [
+        "MUX2_X1",
+        40,
+        74.48
+      ],
+      [
+        "XOR2_X1",
+        41,
+        65.436
+      ],
+      [
+        "AOI21_X4",
+        13,
+        44.954
+      ],
+      [
+        "NAND2_X1",
+        49,
+        39.102
+      ],
+      [
+        "NOR2_X1",
+        46,
+        36.708
+      ],
+      [
+        "AOI21_X2",
+        13,
+        24.206
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r3_3d920e2e",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/public/1/A/case7/candidates/r3_3d920e2e.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)",
+    "trust_tier": 1,
+    "area_um2": 2530.99,
+    "delay_ps": 521.82,
+    "depth_ltp": 12,
+    "score_j": 0.77556,
+    "attempts": [
+      {
+        "cand_id": "r3_3d920e2e",
+        "score_j": 0.7756,
+        "passed": true,
+        "verify_status": "PROVEN",
+        "proof_scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)"
+      }
+    ],
+    "detail": "Candidate r3_3d920e2e passed independent FinalVerifier (PROVEN)"
+  },
+  "tokens": {
+    "prompt_tokens": 48170,
+    "completion_tokens": 20563,
+    "total_tokens": 68733,
+    "est_cost_cny": 0.26084
+  },
+  "elapsed_seconds": 156.357,
+  "llm_calls_used": 11,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "status": "PROVEN(POOL)",
+      "area": 2503.858,
+      "delay": 596.79,
+      "d_area_pct": 0.2,
+      "d_delay_pct": 2.59,
+      "drag_dim": "delay",
+      "crit_summary": "b2_ff1 [0]->reg:s2[15].D(18g,ltp=18)",
+      "score_j": 0.8088,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "carry_select_precompute",
+      "status": "FAIL(SEQ_NEQ)",
+      "note": "SBY counterexample found (abc pdr)"
+    },
+    {
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "PROVEN(BEST)",
+      "area": 2530.99,
+      "delay": 521.82,
+      "d_area_pct": 1.29,
+      "d_delay_pct": -10.29,
+      "drag_dim": "area",
+      "crit_summary": "adda [2]->reg:s1[15].D(11g,ltp=12)",
+      "score_j": 0.7756,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "fsm_encoding_opt",
+      "status": "PROVEN(POOL)",
+      "area": 2520.084,
+      "delay": 601.3,
+      "d_area_pct": 0.85,
+      "d_delay_pct": 3.37,
+      "drag_dim": "both",
+      "crit_summary": "b2_ff1 [0]->reg:s2[15].D(17g,ltp=17)",
+      "score_j": 0.8144,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 5,
+      "strategy": "resource_sharing_cse",
+      "status": "PROVEN(POOL)",
+      "area": 2575.678,
+      "delay": 676.15,
+      "d_area_pct": 3.08,
+      "d_delay_pct": 16.24,
+      "drag_dim": "both",
+      "crit_summary": "b2_ff1 [2]->reg:s2[15].D(15g,ltp=18)",
+      "score_j": 0.8641,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 6,
+      "strategy": "cond_arith_refactor",
+      "status": "PROVEN(POOL)",
+      "area": 2566.102,
+      "delay": 596.51,
+      "d_area_pct": 2.69,
+      "d_delay_pct": 2.55,
+      "drag_dim": "both",
+      "crit_summary": "i_en->reg:s1[15].D(19g,ltp=19)",
+      "score_j": 0.8211,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/public/1/A/case7/optimized.v"
+}

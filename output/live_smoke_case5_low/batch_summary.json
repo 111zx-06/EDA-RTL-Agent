@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {
+      "case_id": "case5",
+      "overall_status": "PASS",
+      "verify_status": "PROVEN",
+      "delivered_is_gold": true,
+      "area_um2": 172.634,
+      "delay_ps": 361.95,
+      "score_j": 0.8,
+      "prompt_tokens": 4727,
+      "completion_tokens": 29524,
+      "elapsed_seconds": 148.942
+    }
+  ],
+  "total_prompt_tokens": 4727,
+  "total_completion_tokens": 29524,
+  "est_cost_cny": 0.24565
+}

@@ -1,0 +1,419 @@
+{
+  "case_id": "case6",
+  "top": "LIFObuffer",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(5/5)",
+  "rounds_executed": 5,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 256.158,
+    "comb_area_um2": 143.108,
+    "seq_area_um2": 113.05,
+    "seq_ratio": 0.4413,
+    "cell_count": 136,
+    "depth_ltp": 6,
+    "delay_ps": 304.14,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFF_X1",
+        25,
+        113.05
+      ],
+      [
+        "MUX2_X1",
+        16,
+        29.792
+      ],
+      [
+        "INV_X1",
+        15,
+        7.98
+      ],
+      [
+        "NAND2_X1",
+        10,
+        7.98
+      ],
+      [
+        "NOR3_X4",
+        2,
+        7.448
+      ],
+      [
+        "OAI21_X1",
+        7,
+        7.448
+      ],
+      [
+        "NOR2_X1",
+        9,
+        7.182
+      ],
+      [
+        "OAI211_X2",
+        3,
+        7.182
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r4_6c28040f",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/public/1/D/case6/candidates/r4_6c28040f.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)",
+    "trust_tier": 1,
+    "area_um2": 243.922,
+    "delay_ps": 273.17,
+    "depth_ltp": 7,
+    "score_j": 0.74557,
+    "attempts": [
+      {
+        "cand_id": "r4_6c28040f",
+        "score_j": 0.7456,
+        "passed": true,
+        "parameter_results": [],
+        "verify_status": "PROVEN",
+        "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)"
+      }
+    ],
+    "detail": "Candidate r4_6c28040f passed independent FinalVerifier (PROVEN)"
+  },
+  "agent_variant": "D",
+  "arithmetic": {},
+  "parameter_checks": [],
+  "events": [
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "cand_id": "r1_4c31990c",
+      "decision": {
+        "round": 1,
+        "strategy": "state_reg_pruning",
+        "status": "BOUNDED_PASS(POOL)",
+        "area": 265.202,
+        "delay": 329.1,
+        "d_area_pct": 3.53,
+        "d_delay_pct": 8.21,
+        "drag_dim": "both",
+        "crit_summary": "SP [1]->reg:slot1[2].D(6g,ltp=8)",
+        "score_j": 0.8423,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.84227,
+      "rescue": false,
+      "elapsed": 14.804,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.264
+        ],
+        "l1_seq_4state_bmc": [
+          "BOUNDED_PASS",
+          2.456
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.194
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "X_STATE_MISMATCH",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_seq_4state_bmc",
+        "first_diff_time": 3,
+        "diff_ports": [
+          "EMPTY"
+        ],
+        "lines": [
+          "step=2: IN[EN=1, RW=0, Rst=0, clk=0, dataIn=0000]",
+          "step=2: OUT(gold/cand)[EMPTY:1/1]",
+          "step=3: IN[EN=1, RW=0, Rst=1, clk=0, dataIn=0000] <-- FIRST_DIFF",
+          "step=3: OUT(gold/cand)[EMPTY:0/1*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "X_STATE_MISMATCH",
+      "action": "abandon",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_seq_4state_bmc",
+        "first_diff_time": 3,
+        "diff_ports": [
+          "EMPTY"
+        ],
+        "lines": [
+          "step=2: IN[EN=1, RW=0, Rst=0, clk=0, dataIn=0000]",
+          "step=2: OUT(gold/cand)[EMPTY:1/1]",
+          "step=3: IN[EN=1, RW=0, Rst=1, clk=0, dataIn=0000] <-- FIRST_DIFF",
+          "step=3: OUT(gold/cand)[EMPTY:0/1*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "mux_tree_restructure",
+      "cand_id": "r2_c278b4f5",
+      "decision": {
+        "round": 2,
+        "strategy": "mux_tree_restructure",
+        "status": "FAIL(X_STATE_MISMATCH)",
+        "note": "Formal counterexample found in l1_seq_4state_bmc"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 25.71,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.22
+        ],
+        "l1_seq_4state_bmc": [
+          "FAIL",
+          1.326
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "fsm_encoding_opt",
+      "cand_id": "r3_9ae745c8",
+      "decision": {
+        "round": 3,
+        "strategy": "fsm_encoding_opt",
+        "status": "BOUNDED_PASS(POOL)",
+        "area": 300.58,
+        "delay": 290.0,
+        "d_area_pct": 17.34,
+        "d_delay_pct": -4.65,
+        "drag_dim": "area",
+        "crit_summary": "SP [1]->reg:slot4[2].D(8g,ltp=8)",
+        "score_j": 0.8728,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.87276,
+      "rescue": false,
+      "elapsed": 40.588,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.219
+        ],
+        "l1_seq_4state_bmc": [
+          "BOUNDED_PASS",
+          3.043
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.192
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "carry_chain_prefix_tree",
+      "cand_id": "r4_45f4069c",
+      "decision": {
+        "round": 4,
+        "strategy": "carry_chain_prefix_tree",
+        "status": "BOUNDED_PASS(DUP_PPA_RETRY)",
+        "area": 256.158,
+        "delay": 304.14,
+        "d_area_pct": 0.0,
+        "d_delay_pct": 0.0,
+        "drag_dim": "area",
+        "crit_summary": "SP [1]->reg:stack_mem[0][3].D(5g,ltp=6)",
+        "score_j": 0.8,
+        "note": "Duplicate PPA fingerprint with gold -> free anti-dup rewrite"
+      },
+      "score_j": 0.8,
+      "rescue": false,
+      "elapsed": 50.889,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.275
+        ],
+        "l1_seq_4state_bmc": [
+          "BOUNDED_PASS",
+          4.695
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.175
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "carry_chain_prefix_tree",
+      "cand_id": "r4_6c28040f",
+      "decision": {
+        "round": 4,
+        "strategy": "carry_chain_prefix_tree",
+        "status": "BOUNDED_PASS(BEST_T2)",
+        "area": 243.922,
+        "delay": 273.17,
+        "d_area_pct": -4.78,
+        "d_delay_pct": -10.18,
+        "drag_dim": "area",
+        "crit_summary": "SP [0]->reg:SP[1].D(6g,ltp=7)",
+        "score_j": 0.7456,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.74557,
+      "rescue": false,
+      "elapsed": 61.369,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.238
+        ],
+        "l1_seq_4state_bmc": [
+          "BOUNDED_PASS",
+          3.242
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.181
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 5,
+      "strategy": "resource_sharing_cse",
+      "cand_id": "r5_aa1651e1",
+      "decision": {
+        "round": 5,
+        "strategy": "resource_sharing_cse",
+        "status": "BOUNDED_PASS(POOL)",
+        "area": 242.06,
+        "delay": 300.09,
+        "d_area_pct": -5.5,
+        "d_delay_pct": -1.33,
+        "drag_dim": "delay",
+        "crit_summary": "RW->reg:FULL.D(6g,ltp=8)",
+        "score_j": 0.7685,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.76849,
+      "rescue": false,
+      "elapsed": 71.463,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.213
+        ],
+        "l1_seq_4state_bmc": [
+          "BOUNDED_PASS",
+          3.506
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.205
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 20298,
+    "completion_tokens": 6480,
+    "total_tokens": 26778,
+    "est_cost_cny": 0.09244
+  },
+  "elapsed_seconds": 86.1,
+  "llm_calls_used": 9,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "status": "BOUNDED_PASS(POOL)",
+      "area": 265.202,
+      "delay": 329.1,
+      "d_area_pct": 3.53,
+      "d_delay_pct": 8.21,
+      "drag_dim": "both",
+      "crit_summary": "SP [1]->reg:slot1[2].D(6g,ltp=8)",
+      "score_j": 0.8423,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "mux_tree_restructure",
+      "status": "FAIL(X_STATE_MISMATCH)",
+      "note": "Formal counterexample found in l1_seq_4state_bmc"
+    },
+    {
+      "round": 3,
+      "strategy": "fsm_encoding_opt",
+      "status": "BOUNDED_PASS(POOL)",
+      "area": 300.58,
+      "delay": 290.0,
+      "d_area_pct": 17.34,
+      "d_delay_pct": -4.65,
+      "drag_dim": "area",
+      "crit_summary": "SP [1]->reg:slot4[2].D(8g,ltp=8)",
+      "score_j": 0.8728,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "BOUNDED_PASS(DUP_PPA_RETRY)",
+      "area": 256.158,
+      "delay": 304.14,
+      "d_area_pct": 0.0,
+      "d_delay_pct": 0.0,
+      "drag_dim": "area",
+      "crit_summary": "SP [1]->reg:stack_mem[0][3].D(5g,ltp=6)",
+      "score_j": 0.8,
+      "note": "Duplicate PPA fingerprint with gold -> free anti-dup rewrite"
+    },
+    {
+      "round": 4,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "BOUNDED_PASS(BEST_T2)",
+      "area": 243.922,
+      "delay": 273.17,
+      "d_area_pct": -4.78,
+      "d_delay_pct": -10.18,
+      "drag_dim": "area",
+      "crit_summary": "SP [0]->reg:SP[1].D(6g,ltp=7)",
+      "score_j": 0.7456,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 5,
+      "strategy": "resource_sharing_cse",
+      "status": "BOUNDED_PASS(POOL)",
+      "area": 242.06,
+      "delay": 300.09,
+      "d_area_pct": -5.5,
+      "d_delay_pct": -1.33,
+      "drag_dim": "delay",
+      "crit_summary": "RW->reg:FULL.D(6g,ltp=8)",
+      "score_j": 0.7685,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/public/1/D/case6/optimized.v"
+}

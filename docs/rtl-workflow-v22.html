@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RTL 自动优化流程 · v2.2 D 组</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#11243d;--blue:#2256c6;--line:#d4dfeb;--gray:#50627a;--teal:#116e66;--mono:"Geist Mono",Consolas,monospace;--sans:Geist,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+body{margin:0;background:#f4f6fa;color:var(--ink);font:15px/1.6 var(--sans)}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+main,.bar{width:min(1280px,calc(100% - 64px));margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar,nav,.brand,.hero,.modes,.caprow,.panelhead,.steps,.eyebrow,.outputs{display:flex;align-items:center}
+.bar{height:56px;justify-content:space-between}
+.brand{gap:12px;font-weight:700;font-size:16px;letter-spacing:.02em}
+.mark{width:26px;height:26px;border-radius:6px;background:#204db6;position:relative;overflow:hidden}
+.mark:before,.mark:after{content:"";position:absolute;top:6px;width:8px;height:11px;border:2px solid white;border-right:0;border-left:0}
+.mark:before{left:0;border-right:2px solid white;border-radius:0 4px 4px 0}
+.mark:after{right:0;border-left:2px solid white;border-radius:4px 0 0 4px}
+.version{color:#495f7c;border-left:1px solid var(--line);padding-left:14px;font:500 13px var(--mono)}
+nav{gap:26px}
+nav a{font-size:14px;color:var(--gray);font-weight:550}
+nav a:first-child{color:var(--blue)}
+.hero{justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 0 20px}
+h1{font-size:clamp(26px,2.35vw,34px);line-height:1.3;letter-spacing:.01em}
+.hero p{font-size:14px;color:var(--gray);margin-top:6px}
+.modes{background:#e7edf5;border:1px solid #dce4ee;padding:4px;gap:4px;border-radius:9px}
+.modes label{border:1px solid transparent;line-height:32px;border-radius:6px;padding:0 16px;color:#384d6b;font-weight:600;font-size:14px;cursor:pointer}
+.modes label:hover{background:#f7f9fd}
+#home:checked~.hero .home,#c7:checked~.hero .c7,#c3:checked~.hero .c3{background:#fff;color:#1849b5;border-color:#c7d5eb}
+.sr,.control{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;margin:0;padding:0}
+.board{display:grid;grid-template-columns:880px minmax(0,1fr);background:white;border:1px solid #cdd9e7;border-radius:10px;overflow:hidden}
+.scroll{overflow-x:auto;position:relative;align-self:center}
+.art{position:relative;width:880px;min-width:880px;background:radial-gradient(circle at center,#dfe6ef .75px,transparent .95px) 0 0 / 16px 16px}
+.flow{display:block;width:100%;min-width:880px;height:auto}
+.flow text{font-family:var(--sans);fill:var(--ink)}
+.flow .label{font-size:17px;font-weight:700}
+.flow .small{font-size:13px;fill:var(--gray);font-weight:450}
+.flow .idx{font:600 13px var(--mono);fill:var(--blue);letter-spacing:1px}
+.flow .lane{font-size:13px;fill:#506583;letter-spacing:1.2px;font-weight:600}
+.flow .edge{stroke:#5a6c84;stroke-width:1.7}
+.flow .retry{stroke:var(--teal);stroke-dasharray:4 3}
+.flow .next{stroke:var(--blue);stroke-dasharray:5 4}
+.flow .edgeLabel{font-size:12.5px;fill:#384e6b;font-weight:550}
+.flow .hintTitle{font-size:14px;font-weight:650;fill:#50627a}
+.flow .formula{font-size:16px;font-weight:650;fill:#1e4888}
+.flow .u-fix .idx{fill:var(--teal);font:600 12px var(--sans)}
+.u-fix .shell{stroke:#65a59e;fill:#f6fcfb}
+.u-fix .glyph,.u-win .glyph{stroke:var(--teal)}
+.u-win .shell{fill:#f0faf6;stroke:#7eb7ae}
+.u-win .label{fill:#0c645c}
+.u-gold .shell{fill:#f3f6fb;stroke:#a6b6cc}
+.u-gold .glyph{stroke:#526786}
+.hit{cursor:pointer;position:absolute;border-radius:8px}
+.hit:hover{outline:2px solid #5786de;outline-offset:2px}
+.inspector{background:#f7f9fd;border-left:1px solid var(--line);min-height:596px;display:flex}
+.pane{display:none;flex:1;flex-direction:column;min-width:0;padding:26px 26px 22px}
+.panelhead{justify-content:space-between;gap:6px;margin-bottom:16px;min-height:25px}
+.eyebrow{color:var(--blue);font-weight:650;font-size:13px;letter-spacing:.06em;gap:10px}
+.eyebrow:before{content:"";width:16px;height:3px;background:currentColor}
+.back,.steps label,.more{cursor:pointer;color:var(--blue);font-size:13px;font-weight:550}
+.back:hover,.steps label:hover,.more:hover{text-decoration:underline}
+.pane h2{font-size:22px;line-height:1.45;margin:0 0 9px}
+.pane p,.pane dd{font-size:14px;color:#425873;line-height:1.72}
+.pane dl{margin:17px 0 12px}
+.pane dt{font-weight:650;margin:13px 0 3px;font-size:14.5px}
+.pane dt:first-child{margin-top:0}
+.pane dd{font-size:14px}
+.pane .foot{margin-top:auto;padding-top:12px}
+.steps{border-top:1px solid var(--line);padding-top:13px;justify-content:space-between}
+code,.num,.mono{font:13px/1.5 var(--mono);overflow-wrap:anywhere}
+.pane .src{display:block;color:#4e6381;font:12px/1.6 var(--mono);margin-bottom:11px}
+.summary{margin:6px 0 12px}
+.summary div{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:15px 0;border-bottom:1px solid var(--line)}
+.summary div:last-child{border:0}
+.summary b{display:block;font-size:15px;margin-bottom:3px}
+.summary i{font:600 13px/27px var(--mono);width:28px;text-align:center;background:#e4ecfa;color:#214eb2;border-radius:6px}
+.key{display:flex;align-items:baseline;gap:12px;margin:14px 0 9px}
+.key strong{font:600 30px var(--mono);letter-spacing:-1px;color:var(--teal)}
+#p-c3 .key strong{color:#924329}
+.key span{font-size:13px;color:var(--gray)}
+.roster{border-collapse:collapse;width:100%;margin:9px 0 14px;line-height:1.45;font-size:13px}
+.roster th{font-weight:550;color:#50627a;text-align:left}
+.roster td,.roster th{padding:7px 5px;border-bottom:1px solid var(--line);white-space:nowrap}
+.roster td:last-child,.roster th:last-child{text-align:right}
+.roster .best{background:#e0f3ee;color:#0d6157;font-weight:650}
+#p-c3 .roster .best{background:#fbece2;color:#813d28}
+.pane .result{color:var(--ink);font-weight:650;font-size:14px;margin-bottom:4px}
+.pane .tiny{font-size:12.5px;color:var(--gray)}
+.outputs{margin:0;gap:14px;padding:14px 22px;border-top:1px solid var(--line);grid-column:1/-1;background:#fff;flex-wrap:wrap;font-size:13px;color:var(--gray)}
+.outputs strong{font-size:14px;color:var(--ink);margin-right:8px}
+.outputs code{font-weight:600;color:#233e63;margin-right:5px}
+.outputs span+span{padding-left:17px;border-left:1px solid var(--line)}
+.compact,.mobilepick{display:none}
+#home:checked~.board #p-home{display:flex}
+#home:focus-visible~.hero .home,#home:focus-visible~.board label[for="home"].hit{outline:3px solid var(--blue);outline-offset:2px}
+#c7:checked~.board #p-c7{display:flex}
+#c7:focus-visible~.hero .c7,#c7:focus-visible~.board label[for="c7"].hit{outline:3px solid var(--blue);outline-offset:2px}
+#c3:checked~.board #p-c3{display:flex}
+#c3:focus-visible~.hero .c3,#c3:focus-visible~.board label[for="c3"].hit{outline:3px solid var(--blue);outline-offset:2px}
+#base:checked~.board #p-base{display:flex}
+#base:focus-visible~.hero .base,#base:focus-visible~.board label[for="base"].hit{outline:3px solid var(--blue);outline-offset:2px}
+#gen:checked~.board #p-gen{display:flex}
+#gen:focus-visible~.hero .gen,#gen:focus-visible~.board label[for="gen"].hit{outline:3px solid var(--blue);outline-offset:2px}
+#verify:checked~.board #p-verify{display:flex}
+#verify:focus-visible~.hero .verify,#verify:focus-visible~.board label[for="verify"].hit{outline:3px solid var(--blue);outline-offset:2px}
+#pool:checked~.board #p-pool{display:flex}
+#pool:focus-visible~.hero .pool,#pool:focus-visible~.board label[for="pool"].hit{outline:3px solid var(--blue);outline-offset:2px}
+#fix:checked~.board #p-fix{display:flex}
+#fix:focus-visible~.hero .fix,#fix:focus-visible~.board label[for="fix"].hit{outline:3px solid var(--blue);outline-offset:2px}
+#stop:checked~.board #p-stop{display:flex}
+#stop:focus-visible~.hero .stop,#stop:focus-visible~.board label[for="stop"].hit{outline:3px solid var(--blue);outline-offset:2px}
+#final:checked~.board #p-final{display:flex}
+#final:focus-visible~.hero .final,#final:focus-visible~.board label[for="final"].hit{outline:3px solid var(--blue);outline-offset:2px}
+#win:checked~.board #p-win{display:flex}
+#win:focus-visible~.hero .win,#win:focus-visible~.board label[for="win"].hit{outline:3px solid var(--blue);outline-offset:2px}
+#gold:checked~.board #p-gold{display:flex}
+#gold:focus-visible~.hero .gold,#gold:focus-visible~.board label[for="gold"].hit{outline:3px solid var(--blue);outline-offset:2px}
+#base:checked~.board .u-base .shell,#gen:checked~.board .u-gen .shell,#verify:checked~.board .u-verify .shell,#pool:checked~.board .u-pool .shell,#fix:checked~.board .u-fix .shell,#stop:checked~.board .u-stop .shell,#final:checked~.board .u-final .shell,#win:checked~.board .u-win .shell,#gold:checked~.board .u-gold .shell,#home:checked~.board .u-final .shell,#c7:checked~.board .u-win .shell,#c3:checked~.board .u-gold .shell{fill:#204eb7;stroke:#204eb7}
+#base:checked~.board .u-base text,#gen:checked~.board .u-gen text,#verify:checked~.board .u-verify text,#pool:checked~.board .u-pool text,#fix:checked~.board .u-fix text,#stop:checked~.board .u-stop text,#final:checked~.board .u-final text,#win:checked~.board .u-win text,#gold:checked~.board .u-gold text,#home:checked~.board .u-final text,#c7:checked~.board .u-win text,#c3:checked~.board .u-gold text{fill:white}
+#base:checked~.board .u-base .glyph,#gen:checked~.board .u-gen .glyph,#verify:checked~.board .u-verify .glyph,#pool:checked~.board .u-pool .glyph,#fix:checked~.board .u-fix .glyph,#stop:checked~.board .u-stop .glyph,#final:checked~.board .u-final .glyph,#win:checked~.board .u-win .glyph,#gold:checked~.board .u-gold .glyph,#home:checked~.board .u-final .glyph,#c7:checked~.board .u-win .glyph,#c3:checked~.board .u-gold .glyph{stroke:white}
+#c7:checked~.board .exita,#c3:checked~.board .exitb{stroke:var(--blue);stroke-width:2.6;marker-end:url(#blue)}
+#c7:checked~.board .exitb,#c3:checked~.board .exita{opacity:.32}
+.guide{padding:34px 0 12px}
+.guide h2{font-size:22px;margin-bottom:12px}
+.guide details{border-top:1px solid #ccd8e7}
+.guide summary{cursor:pointer;font-size:15px;font-weight:600;padding:15px 2px;list-style:none}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary:after{content:"＋";float:right;color:var(--blue);margin-right:6px}
+.guide details[open] summary:after{content:"−"}
+.guide article{padding:0 20px 18px 2px;color:#425873;font-size:14px;line-height:1.85}
+.guide p{margin-bottom:7px}
+.index{display:grid;grid-template-columns:1fr 1fr;gap:2px 32px}
+.index div{display:grid;grid-template-columns:24px minmax(180px,.95fr) 1fr;border-bottom:1px solid var(--line);padding:9px 0;gap:9px;align-items:center}
+.index code{color:#23477f}
+.index .num{color:#62748a}
+footer{border-top:1px solid #ccd8e7;margin:0 0 30px;padding:16px 0;color:#5a6c84;font-size:12px}
+footer span{margin-right:18px}
+@media(max-width:1279px){main,.bar{width:calc(100% - 32px)}.pane{padding:21px 18px}.index{grid-template-columns:1fr}}
+@media(max-width:1215px){.board{grid-template-columns:minmax(0,1fr) 326px}.art{margin:auto}.scroll{align-self:start}.mobilepick{display:block;font-size:13px;color:var(--gray);margin:0 0 12px}.outputs{gap:9px}.outputs span+span{padding-left:9px}}
+@media(max-width:1215px){.board{grid-template-columns:minmax(0,1fr)}.inspector{min-height:0;border-left:none;border-top:1px solid var(--line)}.pane{padding:22px 24px}.panelhead{margin-bottom:10px}.summary{display:flex;gap:24px;margin-bottom:6px}.summary div{border:0;flex:1}.inspector .foot{margin-top:10px}.art{margin:auto}.mobilepick{display:none}.hero{gap:12px}.outputs{padding:14px 20px}.steps{justify-content:flex-start;gap:32px}}
+@media(max-width:914px){.art{margin:0}.mobilepick{display:block}.brand{font-size:14px}.hero{padding:18px 0 14px}.outputs{display:grid;grid-template-columns:1fr 1fr}.outputs span+span{padding-left:0;border:0}.summary{display:block}.summary div{padding:10px 0}.index div{grid-template-columns:26px 1fr;gap:2px 6px}.index div span:last-child{grid-column:2}.modes{width:100%}.modes label{flex:1;text-align:center;padding:0 5px}}
+@media(max-width:914px){.bar{height:48px}nav a:first-child,nav a:last-child{display:none}.hero p{line-height:1.6;font-size:13px}.version{font-size:11px;padding-left:9px}.brand{gap:8px}.modes label{font-size:13px;white-space:nowrap}.outputs{grid-template-columns:1fr}.pane{padding:18px}.mobilepick{display:none}.scroll{display:none}.compact{display:block;padding:12px 14px 14px}.compact label{cursor:pointer;font-size:14px;font-weight:600;display:block;padding:7px 10px;border:1px solid var(--line);border-radius:5px;background:#fff}
+.compact small{font-weight:400;float:right;color:var(--gray);font-size:12px;line-height:22px}.compact .note{font-size:12px;margin:5px 0 5px 22px;color:#116e66;cursor:pointer}.compact b{display:inline-block;min-width:24px;color:#204eb7;font:600 12px var(--mono)}.compact .join{margin:3px 0 3px 19px;border-left:2px solid #cbd7e7;height:7px}.fork{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.fork label{text-align:center}
+#base:checked~.board .compact label[for="base"],#gen:checked~.board .compact label[for="gen"],#verify:checked~.board .compact label[for="verify"],#pool:checked~.board .compact label[for="pool"],#fix:checked~.board .compact label[for="fix"],#stop:checked~.board .compact label[for="stop"],#final:checked~.board .compact label[for="final"],#win:checked~.board .compact label[for="win"],#gold:checked~.board .compact label[for="gold"]{border-color:#2256c6;background:#ecf2ff}
+.roster{font-size:12.5px}.guide{padding-top:24px}}
+@media(min-width:781px) and (max-width:914px){.board{grid-template-columns:minmax(0,1fr) 356px}.inspector{border-left:1px solid var(--line);border-top:none}.compact{align-self:center}.compact label{padding-top:10px;padding-bottom:10px}}
+@media(max-width:425px){.compact small{font-size:11px}.compact label{padding-left:7px;padding-right:7px;font-size:13px}.compact .note{margin-left:12px;font-size:12px}.modes label{font-size:12px}.mark{flex-shrink:0}}
+@media(max-width:370px){.compact small{display:none}.modes label{font-size:11px}.version{padding-left:5px}.bar nav a{font-size:12px}.steps{gap:14px}.steps label{font-size:12px}}
+@media print{@page{size:A4 landscape;margin:10mm}body{background:#fff;print-color-adjust:exact}header,.modes,.mobilepick,.compact,.back,.steps,.hit,footer{display:none!important}main{width:100%}.board{display:block;border:none}.scroll{display:block}.art{margin:auto}.inspector{display:block;min-height:0;border:0;background:white;break-before:page}.hero{padding:0 0 12px}.pane{padding:10px 0}.guide{padding-top:14px}.outputs{justify-content:center;padding:9px 0}.summary{display:flex;gap:20px}.summary div{border:0;flex:1}.index{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body id="top">
+<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true"></span>RTL Optimizer <span class="version">v2.2 · D 组</span></div><nav aria-label="工作流导航"><a href="#top">流程图</a><a href="rtl-comparison-v22.html">版本对比</a><a href="#guide">运行规则</a><a href="#index">节点索引</a></nav></div></header>
+<main>
+<input type="radio" class="control" id="home" name="show" aria-label="流程总览" aria-controls="p-home" checked>
+<input type="radio" class="control" id="c7" name="show" aria-label="case7 优化" aria-controls="p-c7">
+<input type="radio" class="control" id="c3" name="show" aria-label="case3 回退" aria-controls="p-c3">
+<input type="radio" class="control" id="base" name="show" aria-label="建立原版基线" aria-controls="p-base">
+<input type="radio" class="control" id="gen" name="show" aria-label="生成候选 RTL" aria-controls="p-gen">
+<input type="radio" class="control" id="verify" name="show" aria-label="检查等价性" aria-controls="p-verify">
+<input type="radio" class="control" id="pool" name="show" aria-label="综合与更新候选池" aria-controls="p-pool">
+<input type="radio" class="control" id="fix" name="show" aria-label="提取反例与修复" aria-controls="p-fix">
+<input type="radio" class="control" id="stop" name="show" aria-label="判断是否继续" aria-controls="p-stop">
+<input type="radio" class="control" id="final" name="show" aria-label="独立终审" aria-controls="p-final">
+<input type="radio" class="control" id="win" name="show" aria-label="交付优化版" aria-controls="p-win">
+<input type="radio" class="control" id="gold" name="show" aria-label="保留原版" aria-controls="p-gold">
+<div class="hero"><div><h1>RTL 自动优化流程</h1>
+<p>从一份 Verilog 开始，点击节点查看执行细节，或切换到两道公开题的实测记录。</p></div>
+<div class="modes"><label class="home" for="home">流程总览</label><label for="c7" class="c7">case7 · 优化</label><label for="c3" class="c3">case3 · 回退</label></div></div>
+<p class="mobilepick">左右滑动查看完整流程，点击节点阅读详情。</p>
+<section class="board" aria-label="RTL 搜索与终审流程">
+<figure class="scroll" tabindex="0" aria-label="交互流程图">
+<div class="art">
+<svg class="flow" viewBox="0 0 880 596" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="rtl-workflow-v22-title rtl-workflow-v22-desc"><title id="rtl-workflow-v22-title">RTL 自动优化流程</title><desc id="rtl-workflow-v22-desc">从原版基线开始，反复生成、验证和综合候选，失败时按条件修补，结束后独立复核，交付优化版或保留原版。</desc><defs><marker id="head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8L1.6 4Z" fill="#5a6c84"/></marker><marker id="back" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8L1.6 4Z" fill="#12736e"/></marker><marker id="blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8L1.6 4Z" fill="#2256c6"/></marker></defs>
+<text x="32" y="32" class="lane" text-anchor="start" >搜索阶段</text><text x="848" y="32" class="lane" text-anchor="end" >单个设计   /   LangGraph</text><path class="edge " d="M200 106 H246" fill="none" marker-end="url(#head)" />
+<path class="edge " d="M416 106 H462" fill="none" marker-end="url(#head)" />
+<path class="edge " d="M632 106 H678" fill="none" marker-end="url(#head)" />
+<rect x="633" y="78" width="46" height="19" rx="0" fill="#ffffff" class="mask" /><text x="656" y="92" class="edgeLabel" text-anchor="middle" >可评估</text>
+<path class="edge " d="M764 156 V222" fill="none" marker-end="url(#head)" />
+<rect x="771.5" y="180" width="45" height="19" rx="0" fill="#ffffff" class="mask" /><text x="794" y="194" class="edgeLabel" text-anchor="middle" >已评估</text>
+<path class="edge " d="M592 156 V222" fill="none" marker-end="url(#head)" />
+<rect x="598" y="180" width="32" height="19" rx="0" fill="#ffffff" class="mask" /><text x="614" y="194" class="edgeLabel" text-anchor="middle" >失败</text>
+<path class="edge retry" d="M504 224 V158" fill="none" marker-end="url(#back)" />
+<rect x="464" y="180" width="32" height="19" rx="0" fill="#ffffff" class="mask" /><text x="480" y="194" class="edgeLabel" text-anchor="middle" >重验</text>
+<path class="edge " d="M632 266 H678" fill="none" marker-end="url(#head)" />
+<rect x="640" y="238" width="32" height="19" rx="0" fill="#ffffff" class="mask" /><text x="656" y="252" class="edgeLabel" text-anchor="middle" >放弃</text>
+<path class="edge next" d="M736 308 V336 Q736 348 724 348 H344 Q332 348 332 336 V158" fill="none" marker-end="url(#blue)" />
+<rect x="396.5" y="320" width="71" height="19" rx="0" fill="#ffffff" class="mask" /><text x="432" y="334" class="edgeLabel" text-anchor="middle" >继续下一轮</text>
+<path class="edge " d="M792 308 V444 Q792 456 780 456 H634" fill="none" marker-end="url(#head)" />
+<rect x="727" y="380" width="58" height="19" rx="0" fill="#ffffff" class="mask" /><text x="756" y="394" class="edgeLabel" text-anchor="middle" >结束搜索</text>
+<path class="edge exita" d="M464 440 H432 Q424 440 424 432 V426 Q424 418 416 418 H278" fill="none" marker-end="url(#head)" />
+<rect x="321" y="390" width="58" height="19" rx="0" fill="#ffffff" class="mask" /><text x="350" y="404" class="edgeLabel" text-anchor="middle" >终审通过</text>
+<path class="edge exitb" d="M464 472 H432 Q424 472 424 480 V494 Q424 502 416 502 H278" fill="none" marker-end="url(#head)" />
+<rect x="321" y="474" width="58" height="19" rx="0" fill="#ffffff" class="mask" /><text x="350" y="488" class="edgeLabel" text-anchor="middle" >队列已空</text><path stroke="#bac8d9" stroke-width="2" d="M36 216V298" /><text x="52" y="229" class="hintTitle" text-anchor="start" >如何比较两个版本？</text><text x="52" y="259" class="formula" text-anchor="start" >J = 0.5 × 面积比 + 0.3 × 时延比</text><text x="52" y="286" class="small" text-anchor="start" >比值均以原版为分母。J 越低越好。</text><text x="32" y="368" class="lane" text-anchor="start" >交付阶段</text><g class="unit u-base">
+<rect x="32" y="56" width="168" height="100" rx="8" fill="#ffffff" class="shell" stroke="#a9b9cf" stroke-width="1.25"/><text x="48" y="79" class="idx" text-anchor="start" >01</text><g transform="translate(164 65)"><path d="M3 2h11l5 5v15H3z M13 2v6h6 M7 13h8 M7 17h5" class="glyph" fill="none" stroke="#516a88" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g><text x="48" y="112" class="label" text-anchor="start" >建立原版基线</text><text x="48" y="136" class="small" text-anchor="start" >解析 RTL · 综合 Gold</text></g>
+<g class="unit u-gen">
+<rect x="248" y="56" width="168" height="100" rx="8" fill="#ffffff" class="shell" stroke="#a9b9cf" stroke-width="1.25"/><text x="264" y="79" class="idx" text-anchor="start" >02</text><g transform="translate(380 65)"><path d="M4 4h5v5H4z M15 15h5v5h-5z M4 15h5v5H4z M9 6.5h8.5V15 M6.5 9v6" class="glyph" fill="none" stroke="#516a88" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g><text x="264" y="112" class="label" text-anchor="start" >生成候选 RTL</text><text x="264" y="136" class="small" text-anchor="start" >结构改写 / 模型生成</text></g>
+<g class="unit u-verify">
+<rect x="464" y="56" width="168" height="100" rx="8" fill="#ffffff" class="shell" stroke="#a9b9cf" stroke-width="1.25"/><text x="480" y="79" class="idx" text-anchor="start" >03</text><g transform="translate(596 65)"><path d="M12 2 21 6v6q-1 6-9 10Q4 18 3 12V6z M8 12l3 3 5-6" class="glyph" fill="none" stroke="#516a88" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g><text x="480" y="112" class="label" text-anchor="start" >检查等价性</text><text x="480" y="136" class="small" text-anchor="start" >L0 → L1 · 按需 L2</text></g>
+<g class="unit u-pool">
+<rect x="680" y="56" width="168" height="100" rx="8" fill="#ffffff" class="shell" stroke="#a9b9cf" stroke-width="1.25"/><text x="696" y="79" class="idx" text-anchor="start" >04</text><g transform="translate(812 65)"><path d="M3 20h18 M6 16V9 M12 16V4 M18 16v-5" class="glyph" fill="none" stroke="#516a88" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g><text x="696" y="112" class="label" text-anchor="start" >综合与更新候选池</text><text x="696" y="136" class="small" text-anchor="start" >比较面积、时延与 J</text></g>
+<g class="unit u-fix">
+<rect x="464" y="224" width="168" height="84" rx="8" fill="#ffffff" class="shell" stroke="#a9b9cf" stroke-width="1.25"/><text x="480" y="247" class="idx" text-anchor="start" >修复分支</text><g transform="translate(596 233)"><path d="M5 7h10a6 6 0 1 1-5 9 M5 7l5-5 M5 7l5 5" class="glyph" fill="none" stroke="#516a88" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g><text x="480" y="273" class="label" text-anchor="start" >提取反例与修复</text><text x="480" y="294" class="small" text-anchor="start" >局部补丁 · 限次重试</text></g>
+<g class="unit u-stop">
+<rect x="680" y="224" width="168" height="84" rx="8" fill="#ffffff" class="shell" stroke="#a9b9cf" stroke-width="1.25"/><text x="696" y="247" class="idx" text-anchor="start" >05</text><g transform="translate(812 233)"><path d="M12 4a9 9 0 1 1-9 9 9 9 0 0 1 9-9z M12 8v5l4 2 M9 1h6" class="glyph" fill="none" stroke="#516a88" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g><text x="696" y="273" class="label" text-anchor="start" >判断是否继续</text><text x="696" y="294" class="small" text-anchor="start" >轮数 · 预算 · 改善幅度</text></g>
+<g class="unit u-final">
+<rect x="464" y="404" width="168" height="104" rx="8" fill="#ffffff" class="shell" stroke="#a9b9cf" stroke-width="1.25"/><text x="480" y="427" class="idx" text-anchor="start" >06</text><g transform="translate(596 413)"><path d="M3 5h14v14H3z M7 12l4 4L21 4" class="glyph" fill="none" stroke="#516a88" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g><text x="480" y="460" class="label" text-anchor="start" >独立终审</text><text x="480" y="484" class="small" text-anchor="start" >按排名逐个复核</text></g>
+<g class="unit u-win">
+<rect x="32" y="384" width="244" height="68" rx="8" fill="#ffffff" class="shell" stroke="#a9b9cf" stroke-width="1.25"/><g transform="translate(50 406)"><path d="M3 12l6 6 12-13" class="glyph" stroke="#176861" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g><text x="88" y="412" class="label" text-anchor="start" >交付优化版</text><text x="88" y="434" class="small" text-anchor="start" >首个通过终审的候选</text></g>
+<g class="unit u-gold">
+<rect x="32" y="468" width="244" height="68" rx="8" fill="#ffffff" class="shell" stroke="#a9b9cf" stroke-width="1.25"/><g transform="translate(50 490)"><path d="M5 6h12v15H5z M9 2h12v15 M9 11h4 M9 15h4" class="glyph" stroke="#176861" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g><text x="88" y="496" class="label" text-anchor="start" >保留原版</text><text x="88" y="518" class="small" text-anchor="start" >没有更优的合格候选</text></g><path stroke="#dae2ec" d="M32 552H848"/><path d="M32 574h28" stroke="#5a6c84" stroke-width="1.6" marker-end="url(#head)"/><text x="70" y="579" class="small" text-anchor="start" >正常流向</text><path d="M164 574h28" stroke="#2256c6" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#blue)"/><text x="202" y="579" class="small" text-anchor="start" >新一轮搜索</text><path d="M306 574h28" stroke="#12736e" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#back)"/><text x="344" y="579" class="small" text-anchor="start" >本轮修复后重验</text><text x="848" y="579" class="small" text-anchor="end" >交付时同步写出 RTL 和报告</text></svg>
+<label class="hit" for="base" style="left:32px;top:56px;width:168px;height:100px"><span class="sr">建立原版基线</span></label>
+<label class="hit" for="gen" style="left:248px;top:56px;width:168px;height:100px"><span class="sr">生成候选 RTL</span></label>
+<label class="hit" for="verify" style="left:464px;top:56px;width:168px;height:100px"><span class="sr">检查等价性</span></label>
+<label class="hit" for="pool" style="left:680px;top:56px;width:168px;height:100px"><span class="sr">综合与更新候选池</span></label>
+<label class="hit" for="fix" style="left:464px;top:224px;width:168px;height:84px"><span class="sr">提取反例与修复</span></label>
+<label class="hit" for="stop" style="left:680px;top:224px;width:168px;height:84px"><span class="sr">判断是否继续</span></label>
+<label class="hit" for="final" style="left:464px;top:404px;width:168px;height:104px"><span class="sr">独立终审</span></label>
+<label class="hit" for="win" style="left:32px;top:384px;width:244px;height:68px"><span class="sr">交付优化版</span></label>
+<label class="hit" for="gold" style="left:32px;top:468px;width:244px;height:68px"><span class="sr">保留原版</span></label>
+</div></figure>
+<div class="compact" aria-label="窄屏流程图">
+<label for="base"><b>01</b>建立原版基线<small>解析 RTL · 综合 Gold</small></label><div class="join"></div><label for="gen"><b>02</b>生成候选 RTL<small>结构改写 / 模型生成</small></label><div class="join"></div><label for="verify"><b>03</b>检查等价性<small>L0 → L1 · 按需 L2</small></label>
+<label class="note" for="fix">↳ 失败后按需修补，回到 03 重验</label>
+<label for="pool"><b>04</b>综合与更新候选池<small>比较面积、时延与 J</small></label><div class="join"></div><label for="stop"><b>05</b>判断是否继续<small>轮数 · 预算 · 改善幅度</small></label>
+<label class="note" for="gen">↳ 继续则返回 02，停止则进入 06</label>
+<label for="final"><b>06</b>独立终审<small>按排名逐个复核</small></label><div class="fork"><label for="win">通过 · 交付优化版</label><label for="gold">无合格 · 保留原版</label></div>
+</div>
+<aside class="inspector" aria-live="polite" aria-atomic="true"><article class="pane" id="p-home">
+<div class="panelhead"><span class="eyebrow">流程导读</span><span class="mono">14 个节点</span></div>
+<h2>谁改写，谁把关？</h2>
+<p>结构生成器和大模型提出改写。验证工具检查功能，综合工具衡量收益，最后由独立终审决定交付哪一版。</p>
+<div class="summary"><div><i>01</i><section><b>先固定比较基准</b><p>把输入的原版 RTL 称为 Gold，测出面积和时延。原版的 J 固定为 0.80。</p></section></div>
+<div><i>02</i><section><b>区分两种循环</b><p>本轮发现反例，可以修补后重新验证。整轮结束时若决定继续，就结合历史候选生成下一版。</p></section></div>
+<div><i>03</i><section><b>终审决定交付</b><p>从优于原版的候选中，先看证据等级，再看 J。第一名被否决就试下一名，全部淘汰时保留原版。</p></section></div></div>
+<div class="foot"><div class="steps"><label for="base">从第一步开始 →</label><label for="c7">看一次实际运行 →</label></div></div></article>
+<article class="pane" id="p-c7">
+<div class="panelhead"><span class="eyebrow">case7 · 流水加法器</span><label for="home" class="back">返回总览</label></div>
+<h2>为什么交付第 4 轮？</h2>
+<div class="key"><strong>0.63784</strong><span>最终 J · 降低 20.27%</span></div>
+<table class="roster"><thead><tr><th>轮次</th><th>主要改动</th><th>候选 J</th></tr></thead><tbody>
+<tr class="row"><td class="num">01</td><td>流水预求和</td><td class="num">0.70550</td></tr>
+<tr class="row"><td class="num">02</td><td>精简内部复位</td><td class="num">0.67341</td></tr>
+<tr class="row"><td class="num">03</td><td>分块预求和</td><td class="num">0.66993</td></tr>
+<tr class="best"><td class="num">04</td><td>分块并精简复位</td><td class="num">0.63784</td></tr>
+<tr class="row"><td class="num">05</td><td>精简状态寄存器</td><td class="num">0.64534</td></tr>
+<tr class="row"><td class="num">06</td><td>预计算进位</td><td class="num">0.82861</td></tr>
+</tbody></table>
+<p class="result">第 5 轮面积更小，时延却变长了。</p><p>时延从 440.24 ps 增到 465.83 ps，抵消了面积收益。第 4 轮通过双套仿真、形式化和两组非默认参数检查，成为最终交付。</p>
+<div class="foot"><span class="src">PROVEN · r4_9b060005</span><div class="steps"><label for="final">查看终审规则</label><label for="c3">对照 case3 →</label></div></div>
+</article>
+<article class="pane" id="p-c3">
+<div class="panelhead"><span class="eyebrow">case3 · 定点减法器</span><label for="home" class="back">返回总览</label></div>
+<h2>最优候选为何被否决？</h2>
+<div class="key"><strong>0.80000</strong><span>最终 J · 退回原版</span></div>
+<table class="roster"><thead><tr><th>轮次</th><th>主要改动</th><th>候选 J</th></tr></thead><tbody>
+<tr class="row"><td class="num">01</td><td>比较与减法合并</td><td class="num">0.82460</td></tr>
+<tr class="row"><td class="num">02</td><td>前缀树进位</td><td class="num">0.83230</td></tr>
+<tr class="best"><td class="num">03</td><td>重写条件算术</td><td class="num">0.72199</td></tr>
+<tr class="row"><td class="num">04</td><td>未通过等价检查</td><td class="num">—</td></tr>
+</tbody></table>
+<p class="result">第 3 轮通过二态证明，双套仿真失败。</p><p>局部补丁后的候选在 t = 0 输出未知值 X，官方测试在 t = 10 仍有差异。终审拒绝该版本，其余候选也不符合送审条件。</p>
+<div class="foot"><span class="src">FALLBACK_GOLD · gold</span><div class="steps"><label for="final">查看终审规则</label><label for="c7">对照 case7 →</label></div></div>
+</article>
+<article id="p-base" class="pane">
+<div class="panelhead"><span class="eyebrow">节点 01–02</span><label class="back" for="home">返回总览</label></div>
+<h2>先弄清原版做了什么</h2><p>输入原始 Verilog 和可选的顶层模块名。系统识别接口、位宽、参数、组合或时序类型、时钟、复位和未知态。</p>
+<dl><dt>保留行为</dt><dd>Gold 指传入的原版 RTL。即使复位未清零、切片特殊或输出为 X，也以它为准。</dd>
+<dt>建立参照</dt><dd>Yosys 与 ABC 在 Nangate45 库上测面积、时延和逻辑深度，提取关键路径，把原版存入候选池。</dd>
+<dt>准备复核</dt><dd>有参数时先在原版上试验，最多选两组通过自检的非默认设置。</dd></dl>
+<div class="foot"><span class="src">src/utils/rtl_analyzer.py</span><div class="steps"><label for="home">← 总览</label><label for="gen">生成候选 RTL →</label></div></div>
+</article>
+<article id="p-gen" class="pane">
+<div class="panelhead"><span class="eyebrow">节点 03–04</span><label class="back" for="home">返回总览</label></div>
+<h2>先选策略，再动代码</h2><p>每一轮先检查剩余轮数、输入与输出 Token、时间和估算费用。预算不足时直接进入终审。</p>
+<dl><dt>优先走结构改写</dt><dd>若识别出恢复除法链或流水加法预求和结构，按可用方案直接生成 RTL。默认不需要模型选择方案。</dd>
+<dt>再由模型探索</dt><dd>没有可用结构方案时，根据原版或历史候选、关键路径和失败记录，让 DeepSeek 提出改写。</dd>
+<dt>限制重复</dt><dd>检测重复候选，并按预算决定能否重试。仅结构模式用尽方案后进入终审。</dd></dl>
+<div class="foot"><span class="src">src/optimizer/structures.py</span><div class="steps"><label for="base">← 上一项</label><label for="verify">检查等价性 →</label></div></div>
+</article>
+<article id="p-verify" class="pane">
+<div class="panelhead"><span class="eyebrow">节点 05–07</span><label class="back" for="home">返回总览</label></div>
+<h2>哪些候选能去综合？</h2><p>先确认功能保持，再比较面积和时延。明确的不等价反例会阻止候选进入综合。</p>
+<dl><dt>L0　语法与接口</dt><dd>检查语法、顶层端口、位宽、符号和参数默认值，拦截门级网表回写。</dd>
+<dt>L1　形式化验证</dt><dd>组合逻辑用 SAT 等方法，时序逻辑按时钟、复位与 X 状态选择证明或有界检查。PROVEN 可直接进入综合。</dd>
+<dt>L2　按需四态仿真</dt><dd>L1 没有完整证明又没有明确失败时，用 Icarus 对比输出波形。仅仿真通过和有界通过的可信等级较低。</dd></dl>
+<div class="foot"><span class="src">src/verifier/l1_formal.py</span><div class="steps"><label for="gen">← 上一项</label><label for="fix">提取反例与修复 →</label></div></div>
+</article>
+<article id="p-pool" class="pane">
+<div class="panelhead"><span class="eyebrow">节点 10–11</span><label class="back" for="home">返回总览</label></div>
+<h2>保存有用的历史版本</h2><p>使用与原版相同的工艺库和约束重新综合。J 越低越好，逻辑深度和关键路径帮助定位下一轮要改的地方。</p>
+<dl><dt>记录不同优势</dt><dd>候选池 ElitePool 同时保留综合表现好、面积小或时延短的版本。入池不代表最终交付。</dd>
+<dt>尝试加强证明</dt><dd>对收益足够高、仅有有界证明的候选，D 组在时间允许时追加证明。出现反例就淘汰。已证明的候选还可以小范围试调局部参数。</dd>
+<dt>选择送审对象</dt><dd>只让 J 严格优于原版的有效候选送审。先按证据等级排序，同级再比较 J、面积和时延。</dd></dl>
+<div class="foot"><span class="src">src/workflow/elite_pool.py</span><div class="steps"><label for="fix">← 上一项</label><label for="stop">判断是否继续 →</label></div></div>
+</article>
+<article id="p-fix" class="pane">
+<div class="panelhead"><span class="eyebrow">节点 08–09</span><label class="back" for="home">返回总览</label></div>
+<h2>失败后怎样再试？</h2><p>检查器指出首个不一致的时间、输入和输出。工作流提取短反例，决定是否值得在本轮继续修。</p>
+<dl><dt>定位差异</dt><dd>区分语法、接口、组合或时序不等价，以及未知态不一致等情况。</dd>
+<dt>只改局部</dt><dd>可修复时使用 SEARCH/REPLACE 补丁。成功应用后从 L0 重新检查，不沿用旧证明。</dd>
+<dt>停止修补</dt><dd>默认每轮最多修复两次。结构方案失败、反例重复、超出调用上限或剩余预算不足时，放弃当前候选并判断是否继续。</dd></dl>
+<div class="foot"><span class="src">src/optimizer/patcher.py</span><div class="steps"><label for="verify">← 上一项</label><label for="pool">综合与更新候选池 →</label></div></div>
+</article>
+<article id="p-stop" class="pane">
+<div class="panelhead"><span class="eyebrow">节点 12</span><label class="back" for="home">返回总览</label></div>
+<h2>什么时候结束搜索？</h2><p>成功评估、放弃修补、生成无效等路径都会来到这里。继续时带着历史候选和瓶颈进入下一轮。</p>
+<dl><dt>预算与轮数</dt><dd>按规模默认最多 4、5 或 6 轮。达到轮数、耗时或 Token 限制时转去终审。</dd>
+<dt>提前结束</dt><dd>探索初期过后，连续没有提升或边际收益持续偏低可以早停。</dd>
+<dt>额外一次机会</dt><dd>D 组遇到软性早停时，如果仍有未修复的单项优势候选且预算充足，可再试一次。不会增加总轮次上限。</dd></dl>
+<div class="foot"><span class="src">src/workflow/budget.py</span><div class="steps"><label for="pool">← 上一项</label><label for="final">独立终审 →</label></div></div>
+</article>
+<article id="p-final" class="pane">
+<div class="panelhead"><span class="eyebrow">节点 13</span><label class="back" for="home">返回总览</label></div>
+<h2>最后一道检查查什么？</h2><p>从送审队列的第一名开始。复核失败就隔离该版本，再尝试下一名，直到通过或队列为空。</p>
+<dl><dt>公开题</dt><dd>走统一评测脚本，运行对应的形式化检查，并分别使用统一测试台和官方测试台仿真。</dd>
+<dt>未知电路</dt><dd>重做接口检查，延长形式化验证时间，并用自动测试台跑三组不同随机种子的四态仿真。</dd>
+<dt>有参数的设计</dt><dd>对通过原版自检的参数点再查接口和等价性。未覆盖的参数不能视为已证明。</dd></dl>
+<div class="foot"><span class="src">src/workflow/final_verifier.py</span><div class="steps"><label for="stop">← 上一项</label><label for="win">交付优化版 →</label></div></div>
+</article>
+<article id="p-win" class="pane">
+<div class="panelhead"><span class="eyebrow">节点 13–14</span><label class="back" for="home">返回总览</label></div>
+<h2>最终选中的是哪一轮？</h2><p>只要队列中有合格的更优候选，就按排序交付首个通过终审的版本。</p>
+<dl><dt>结果与证据</dt><dd>optimized.v 保存该版本。summary.json 记录交付候选编号、验证等级、证明范围和非默认参数检查。</dd>
+<dt>真实例子</dt><dd>case7 的第 4 轮综合得分最优。后面两轮都没超过它，最终交付第 4 轮。</dd>
+<dt>交付状态</dt><dd>检查 delivered_is_gold = false 和实际 proof_scope，确认交付内容及验证范围。</dd></dl>
+<div class="foot"><span class="src">src/utils/report_writer.py</span><div class="steps"><label for="final">← 上一项</label><label for="gold">保留原版 →</label></div></div>
+</article>
+<article id="p-gold" class="pane">
+<div class="panelhead"><span class="eyebrow">节点 13–14</span><label class="back" for="home">返回总览</label></div>
+<h2>两种情况都会交付 Gold</h2><p>原版始终保留。没有合格的更优候选时，输出文件仍叫 optimized.v，里面保存的却是原始 RTL。</p>
+<dl><dt>从未送审</dt><dd>没有候选达到送审门槛，例如 case5。状态可以显示 PASS，同时 delivered_is_gold = true。</dd>
+<dt>送审后失败</dt><dd>如果所有送审候选都被否决，例如 case3，状态为 FALLBACK_GOLD。</dd>
+<dt>异常另看</dt><dd>分析或基线综合发生错误时，流程直接生成错误报告。此时要查 error_message，不能按正常终审统计。</dd></dl>
+<div class="foot"><span class="src">src/workflow/final_verifier.py</span><div class="steps"><label for="win">← 上一项</label><label for="home">回到总览 →</label></div></div>
+</article></aside>
+<div class="outputs"><strong>每题输出</strong><span><code>optimized.v</code>交付 RTL</span><span><code>summary.json</code>指标与证明范围</span><span><code>report.md</code>评测报告</span><span><code>pool_state.json</code>候选池记录</span></div>
+</section>
+<section class="guide" id="guide"><h2>运行规则与代码索引</h2>
+<details><summary>一轮搜索从哪里开始，怎样计算收益？</summary><article>
+<p>从 <code>src/main.py</code> 传入单份 RTL、公开题编号或一组测试。每份 RTL 都单独执行一次 <code>run_optimization_case</code>。先解析原版、建立基线，再循环选择策略、生成候选、验证、综合和更新候选池。预算不足时可从规划直接转入终审。</p>
+<p><strong>J = 0.5 × 候选面积 / 原版面积 + 0.3 × 候选时延 / 原版时延。</strong>例如面积降低 10%、时延不变时，J = 0.75。J 只衡量面积和时延，Token 和时间影响搜索预算，课程总成绩还取决于其他评分项。</p>
+<p>综合使用 Yosys、ABC 与 Nangate45，驱动单元为 BUF_X1，负载为 10。结构方案优先，默认模型为 deepseek-flash。<code>--structures-only</code> 只执行确定性改写，<code>--model-plans</code> 允许模型在可用的结构方案之间选择。本文两题记录均采用 D 组默认策略。</p>
+</article></details>
+<details><summary>三种验证等级与两条终审路径有什么区别？</summary><article>
+<p><strong>PROVEN</strong> 表示在记录的范围内已证明等价。<strong>BOUNDED_PASS</strong> 只覆盖有限步数。<strong>SIM_PASS</strong> 只说明测试过的激励没有差异。三者按这个顺序送审，同级再按 J 从低到高排列。明确失败不能被其他通过结果覆盖。</p>
+<p>当前主流程允许 L1 已证明的候选跳过本轮 L2 仿真。公开题在终审重新执行 <code>unified_eval.py</code>，使用统一和官方两套测试台及对应的形式化检查。未知电路使用更长的形式化检查和三组种子自动仿真。检查非默认参数时，先过滤原版本身无法正确展开或自检的配置。</p>
+<p>候选在生成时无效、无法继续修补或验证没有可接受结论时，可直接进入停止判断。初始化或基线综合失败则转去写错误报告。查看 <code>error_message</code>、<code>delivered_is_gold</code> 与 <code>proof_scope</code>，可区分失败、原版保留和优化交付。</p>
+</article></details>
+<details><summary>多少轮后停止？如何分配 Token 和时间？</summary><article>
+<p>默认分档取自 <code>src/utils/config.py</code>，可通过运行参数调整。时间和费用用于调用前预估及轮间检查，终审与报告仍需要时间。</p>
+<p><b>S</b>　少于 80 行的组合电路，最多 4 轮，输入 35,000、输出 32,000 Token，240 秒。<br>
+<b>M</b>　其余组合电路及未达到 L 档的时序电路，最多 5 轮，输入 50,000、输出 48,000 Token，360 秒。<br>
+<b>L</b>　超过 160 行或至少 12 个端口的时序电路，最多 6 轮，输入 70,000、输出 64,000 Token，480 秒。</p>
+<p>在默认设置且满足最少探索轮数等条件时，连续 4 轮无改善或 3 轮边际收益低可触发早停。D 组可在剩余预算内为未修复的单项优势候选多争取一次机会。</p>
+</article></details>
+<details id="index"><summary>查看全部 14 个 LangGraph 节点</summary><article><p>按 <code>src/workflow/graph.py</code> 中的注册顺序列出。实际执行会跳过部分节点，也会重复经过某些节点。</p><div class="index">
+<div><span class="num">01</span><code>InitAndAnalyze</code><span>读取 RTL，识别信号和结构，划分预算。</span></div>
+<div><span class="num">02</span><code>BaselineSynthAndDiagnose</code><span>综合原版，准备参数自检和候选池。</span></div>
+<div><span class="num">03</span><code>PlanAndBudgetGate</code><span>选父版本和改写策略，核对预算。</span></div>
+<div><span class="num">04</span><code>CandidateGenerator</code><span>执行结构生成或调用模型，检查重复。</span></div>
+<div><span class="num">05</span><code>L0Lint</code><span>检查语法、接口、参数和 RTL 形式。</span></div>
+<div><span class="num">06</span><code>L1Formal</code><span>调度形式化求解器，返回证明范围。</span></div>
+<div><span class="num">07</span><code>L2Simulation</code><span>按需做四态波形比对，核对有效激励。</span></div>
+<div><span class="num">08</span><code>CounterexampleExtractor</code><span>定位失败，并决定是否修补。</span></div>
+<div><span class="num">09</span><code>PatchRepair</code><span>应用局部补丁，成功后重新走 L0。</span></div>
+<div><span class="num">10</span><code>CandidateSynthAndDiagnose</code><span>综合候选，诊断瓶颈，按需升级证明。</span></div>
+<div><span class="num">11</span><code>EvaluateAndUpdatePool</code><span>更新候选池和历史最佳记录。</span></div>
+<div><span class="num">12</span><code>StopController</code><span>决定再试一轮还是进入终审。</span></div>
+<div><span class="num">13</span><code>FinalVerifier</code><span>独立复核，隔离失败候选并逐个回退。</span></div>
+<div><span class="num">14</span><code>ReportGenerator</code><span>写出交付文件、结构化数据和报告。</span></div>
+</div></article></details>
+</section>
+<footer><span>2026-12-23　·　v2.2 D 组</span>主流程取自 <code>src/workflow/graph.py</code>，实测数据取自 <code>output/v22_live_full_ad_r1/public/1/D/</code> 下的逐题记录。页面可离线查看。</footer>
+</main>
+</body>
+</html>
+

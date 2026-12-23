@@ -1,0 +1,378 @@
+{
+  "case_id": "sim_h3",
+  "top": "gated_ring_buf",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "patience_exhausted(no_improve_streak=4)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 331.968,
+    "comb_area_um2": 191.786,
+    "seq_area_um2": 140.182,
+    "seq_ratio": 0.4223,
+    "cell_count": 171,
+    "depth_ltp": 6,
+    "delay_ps": 261.66,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFF_X1",
+        31,
+        140.182
+      ],
+      [
+        "OAI22_X2",
+        11,
+        26.334
+      ],
+      [
+        "OAI21_X1",
+        16,
+        17.024
+      ],
+      [
+        "INV_X1",
+        27,
+        14.364
+      ],
+      [
+        "NAND2_X1",
+        17,
+        13.566
+      ],
+      [
+        "OAI21_X2",
+        7,
+        13.034
+      ],
+      [
+        "AOI21_X1",
+        12,
+        12.768
+      ],
+      [
+        "MUX2_X1",
+        6,
+        11.172
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "gold",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/tests/fixtures/hidden_sim/sim_h3.v",
+    "delivered_is_gold": true,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "gold_baseline",
+    "trust_tier": 1,
+    "area_um2": 331.968,
+    "delay_ps": 261.66,
+    "depth_ltp": 6,
+    "score_j": 0.8,
+    "attempts": [],
+    "detail": "Delivered immutable Gold baseline (no surviving superior candidate)"
+  },
+  "agent_variant": "D",
+  "arithmetic": {},
+  "parameter_checks": [],
+  "events": [
+    {
+      "round": 1,
+      "kind": "counterexample",
+      "failure": "X_STATE_MISMATCH",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_seq_4state_bmc",
+        "first_diff_time": 2,
+        "diff_ports": [
+          "empty_o"
+        ],
+        "lines": [
+          "step=1: IN[ce=1, clk_rb=0, clr=0, din=0000, rd_en=1, wr_en=1]",
+          "step=1: OUT(gold/cand)[empty_o:x/x]",
+          "step=2: IN[ce=1, clk_rb=0, clr=0, din=1000, rd_en=0, wr_en=1] <-- FIRST_DIFF",
+          "step=2: OUT(gold/cand)[empty_o:x/0*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "cand_id": "r1_a00c4b40",
+      "decision": {
+        "round": 1,
+        "strategy": "state_reg_pruning",
+        "status": "BOUNDED_PASS(POOL)",
+        "area": 313.614,
+        "delay": 358.58,
+        "d_area_pct": -5.53,
+        "d_delay_pct": 37.04,
+        "drag_dim": "delay",
+        "crit_summary": "occ [1]->reg:mem[3][3].D(6g,ltp=6)",
+        "score_j": 0.8835,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.88348,
+      "rescue": false,
+      "elapsed": 36.903,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.233
+        ],
+        "l1_seq_4state_bmc": [
+          "BOUNDED_PASS",
+          22.264
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.185
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "X_STATE_MISMATCH",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_seq_4state_bmc",
+        "first_diff_time": 3,
+        "diff_ports": [
+          "empty_o"
+        ],
+        "lines": [
+          "step=2: IN[ce=1, clk_rb=0, clr=0, din=0001, rd_en=1, wr_en=1]",
+          "step=2: OUT(gold/cand)[empty_o:x/x]",
+          "step=3: IN[ce=1, clk_rb=0, clr=1, din=1011, rd_en=0, wr_en=0] <-- FIRST_DIFF",
+          "step=3: OUT(gold/cand)[empty_o:x/0*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "cmp_sub_fusion",
+      "cand_id": "r2_319d377f",
+      "decision": {
+        "round": 2,
+        "strategy": "cmp_sub_fusion",
+        "status": "BOUNDED_PASS(POOL)",
+        "area": 294.994,
+        "delay": 321.97,
+        "d_area_pct": -11.14,
+        "d_delay_pct": 23.05,
+        "drag_dim": "delay",
+        "crit_summary": "occ [0]->reg:mem[3][3].D(6g,ltp=6)",
+        "score_j": 0.8135,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.81346,
+      "rescue": false,
+      "elapsed": 75.334,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.296
+        ],
+        "l1_seq_4state_bmc": [
+          "BOUNDED_PASS",
+          24.414
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.185
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "kind": "counterexample",
+      "failure": "X_STATE_MISMATCH",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_seq_4state_bmc",
+        "first_diff_time": 10,
+        "diff_ports": [
+          "empty_o"
+        ],
+        "lines": [
+          "step=9: IN[ce=1, clk_rb=0, clr=0, din=0000, rd_en=1, wr_en=0]",
+          "step=9: OUT(gold/cand)[empty_o:0/0]",
+          "step=10: IN[ce=1, clk_rb=0, clr=0, din=0000, rd_en=0, wr_en=1] <-- FIRST_DIFF",
+          "step=10: OUT(gold/cand)[empty_o:1/0*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "pareto_repair_delay",
+      "cand_id": "r3_9e159d4a",
+      "decision": {
+        "round": 3,
+        "strategy": "pareto_repair_delay",
+        "status": "PATCH_TRUNCATED",
+        "note": "patch#1 finish=length: Truncated patch"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 90.202,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.257
+        ],
+        "l1_seq_4state_bmc": [
+          "FAIL",
+          1.861
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "kind": "counterexample",
+      "failure": "X_STATE_MISMATCH",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_seq_4state_bmc",
+        "first_diff_time": 3,
+        "diff_ports": [
+          "empty_o"
+        ],
+        "lines": [
+          "step=2: IN[ce=1, clk_rb=0, clr=0, din=0001, rd_en=1, wr_en=1]",
+          "step=2: OUT(gold/cand)[empty_o:x/x]",
+          "step=3: IN[ce=1, clk_rb=0, clr=1, din=1011, rd_en=0, wr_en=0] <-- FIRST_DIFF",
+          "step=3: OUT(gold/cand)[empty_o:x/0*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "kind": "counterexample",
+      "failure": "X_STATE_MISMATCH",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_seq_4state_bmc",
+        "first_diff_time": 9,
+        "diff_ports": [
+          "empty_o"
+        ],
+        "lines": [
+          "step=8: IN[ce=1, clk_rb=0, clr=0, din=0110, rd_en=1, wr_en=1]",
+          "step=8: OUT(gold/cand)[empty_o:x/x]",
+          "step=9: IN[ce=1, clk_rb=0, clr=1, din=0000, rd_en=1, wr_en=0] <-- FIRST_DIFF",
+          "step=9: OUT(gold/cand)[empty_o:x/0*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "kind": "counterexample",
+      "failure": "X_STATE_MISMATCH",
+      "action": "abandon",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_seq_4state_bmc",
+        "first_diff_time": 3,
+        "diff_ports": [
+          "full_o"
+        ],
+        "lines": [
+          "step=2: IN[ce=1, clk_rb=0, clr=0, din=0100, rd_en=1, wr_en=1]",
+          "step=2: OUT(gold/cand)[full_o:x/x]",
+          "step=3: IN[ce=0, clk_rb=0, clr=0, din=0000, rd_en=0, wr_en=1] <-- FIRST_DIFF",
+          "step=3: OUT(gold/cand)[full_o:0/x*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "fsm_encoding_opt",
+      "cand_id": "r4_959ffdb5",
+      "decision": {
+        "round": 4,
+        "strategy": "fsm_encoding_opt",
+        "status": "FAIL(X_STATE_MISMATCH)",
+        "note": "Formal counterexample found in l1_seq_4state_bmc"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 102.978,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.227
+        ],
+        "l1_seq_4state_bmc": [
+          "FAIL",
+          2.111
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 22848,
+    "completion_tokens": 7442,
+    "total_tokens": 30290,
+    "est_cost_cny": 0.10523
+  },
+  "elapsed_seconds": 102.988,
+  "llm_calls_used": 9,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "status": "BOUNDED_PASS(POOL)",
+      "area": 313.614,
+      "delay": 358.58,
+      "d_area_pct": -5.53,
+      "d_delay_pct": 37.04,
+      "drag_dim": "delay",
+      "crit_summary": "occ [1]->reg:mem[3][3].D(6g,ltp=6)",
+      "score_j": 0.8835,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "cmp_sub_fusion",
+      "status": "BOUNDED_PASS(POOL)",
+      "area": 294.994,
+      "delay": 321.97,
+      "d_area_pct": -11.14,
+      "d_delay_pct": 23.05,
+      "drag_dim": "delay",
+      "crit_summary": "occ [0]->reg:mem[3][3].D(6g,ltp=6)",
+      "score_j": 0.8135,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 3,
+      "strategy": "pareto_repair_delay",
+      "status": "PATCH_TRUNCATED",
+      "note": "patch#1 finish=length: Truncated patch"
+    },
+    {
+      "round": 4,
+      "strategy": "fsm_encoding_opt",
+      "status": "FAIL(X_STATE_MISMATCH)",
+      "note": "Formal counterexample found in l1_seq_4state_bmc"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/hidden_sim/1/D/sim_h3/optimized.v"
+}

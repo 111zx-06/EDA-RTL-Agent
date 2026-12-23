@@ -1,0 +1,121 @@
+{
+  "case_id": "case2",
+  "top": "fp_rounding",
+  "is_sequential": false,
+  "error_message": null,
+  "stop_reason": "output_token_budget_exhausted(32812/32000)",
+  "rounds_executed": 2,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 115.178,
+    "comb_area_um2": 115.178,
+    "seq_area_um2": 0.0,
+    "seq_ratio": 0.0,
+    "cell_count": 80,
+    "depth_ltp": 12,
+    "delay_ps": 781.59,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "XNOR2_X1",
+        12,
+        19.152
+      ],
+      [
+        "NAND4_X4",
+        3,
+        14.364
+      ],
+      [
+        "NOR4_X4",
+        3,
+        14.364
+      ],
+      [
+        "NOR2_X1",
+        14,
+        11.172
+      ],
+      [
+        "XOR2_X1",
+        7,
+        11.172
+      ],
+      [
+        "NOR4_X1",
+        6,
+        7.98
+      ],
+      [
+        "INV_X1",
+        13,
+        6.916
+      ],
+      [
+        "AOI21_X1",
+        5,
+        5.32
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r1_62a2a01f",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/live_smoke_v21_case2/case2/candidates/r1_62a2a01f_p2.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS, eqy:PASS; unified:PASS, official:PASS)",
+    "trust_tier": 1,
+    "area_um2": 116.774,
+    "delay_ps": 719.77,
+    "depth_ltp": 11,
+    "score_j": 0.7832,
+    "attempts": [
+      {
+        "cand_id": "r1_62a2a01f",
+        "score_j": 0.7832,
+        "passed": true,
+        "verify_status": "PROVEN",
+        "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS, eqy:PASS; unified:PASS, official:PASS)"
+      }
+    ],
+    "detail": "Candidate r1_62a2a01f passed independent FinalVerifier (PROVEN)"
+  },
+  "tokens": {
+    "prompt_tokens": 10073,
+    "completion_tokens": 32812,
+    "total_tokens": 42885,
+    "est_cost_cny": 0.28264
+  },
+  "elapsed_seconds": 278.481,
+  "llm_calls_used": 5,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "control_data_decouple",
+      "status": "PROVEN(BEST)",
+      "area": 116.774,
+      "delay": 719.77,
+      "d_area_pct": 1.39,
+      "d_delay_pct": -7.91,
+      "drag_dim": "area",
+      "crit_summary": "rnd_mode_i [0]->abs_rounded_o [23](11g,ltp=11)",
+      "score_j": 0.7832,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "safe_equiv_cleanup",
+      "status": "PROVEN(POOL)",
+      "area": 117.838,
+      "delay": 712.15,
+      "d_area_pct": 2.31,
+      "d_delay_pct": -8.88,
+      "drag_dim": "area",
+      "crit_summary": "rnd_mode_i [0]->abs_rounded_o [23](11g,ltp=12)",
+      "score_j": 0.7849,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/live_smoke_v21_case2/case2/optimized.v"
+}

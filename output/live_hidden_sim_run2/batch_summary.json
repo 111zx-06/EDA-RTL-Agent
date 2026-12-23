@@ -1,0 +1,55 @@
+{
+  "cases": [
+    {
+      "case_id": "sim_h1",
+      "overall_status": "PASS",
+      "verify_status": "PROVEN",
+      "delivered_is_gold": true,
+      "area_um2": 997.5,
+      "delay_ps": 793.46,
+      "score_j": 0.8,
+      "prompt_tokens": 17109,
+      "completion_tokens": 4394,
+      "elapsed_seconds": 156.866
+    },
+    {
+      "case_id": "sim_h2",
+      "overall_status": "PASS",
+      "verify_status": "PROVEN",
+      "delivered_is_gold": true,
+      "area_um2": 483.854,
+      "delay_ps": 519.76,
+      "score_j": 0.8,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "elapsed_seconds": 12.032
+    },
+    {
+      "case_id": "sim_h3",
+      "overall_status": "PASS",
+      "verify_status": "PROVEN",
+      "delivered_is_gold": true,
+      "area_um2": 331.968,
+      "delay_ps": 261.66,
+      "score_j": 0.8,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "elapsed_seconds": 11.956
+    },
+    {
+      "case_id": "sim_h4",
+      "overall_status": "PASS",
+      "verify_status": "PROVEN",
+      "delivered_is_gold": true,
+      "area_um2": 356.174,
+      "delay_ps": 554.39,
+      "score_j": 0.8,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "elapsed_seconds": 11.767
+    }
+  ],
+  "total_prompt_tokens": 17109,
+  "total_completion_tokens": 4394,
+  "est_cost_cny": 0.06937
+}

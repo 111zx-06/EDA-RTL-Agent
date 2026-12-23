@@ -1,0 +1,38 @@
+[options]
+mode prove
+depth 12
+
+[engines]
+smtbmc boolector
+smtbmc bitwuzla
+
+[script]
+read_verilog -sv gold.v
+chparam -set DATA_WIDTH 64 verified_adder_64bit
+chparam -set STG_WIDTH 16 verified_adder_64bit
+hierarchy -check -top verified_adder_64bit
+proc
+flatten
+opt_clean
+rename verified_adder_64bit gold
+design -stash gold_design
+
+read_verilog -sv gate.v
+chparam -set DATA_WIDTH 64 verified_adder_64bit
+chparam -set STG_WIDTH 16 verified_adder_64bit
+hierarchy -check -top verified_adder_64bit
+proc
+flatten
+opt_clean
+rename verified_adder_64bit gate
+design -stash gate_design
+
+design -copy-from gold_design gold
+design -copy-from gate_design gate
+read_verilog -sv -formal miter.sv
+prep -top miter
+
+[files]
+gold.v ${gold}
+gate.v ${gate}
+miter.sv ${miter}

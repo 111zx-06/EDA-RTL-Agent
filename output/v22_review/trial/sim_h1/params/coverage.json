@@ -1,0 +1,322 @@
+[
+  {
+    "params": {
+      "W": 8
+    },
+    "status": "valid",
+    "ports": {
+      "clk_i": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "arst_n": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "in_vld": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "op_sel": [
+        "input",
+        2,
+        0,
+        0,
+        0
+      ],
+      "use_acc": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "op_a": [
+        "input",
+        8,
+        0,
+        0,
+        0
+      ],
+      "op_b": [
+        "input",
+        8,
+        0,
+        0,
+        0
+      ],
+      "out_vld": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ],
+      "out_sum": [
+        "output",
+        8,
+        0,
+        0,
+        0
+      ],
+      "out_ovf": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "self_status": "PROVEN",
+    "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+    "reason": "Formal equivalence proven (+ bounded check)"
+  },
+  {
+    "params": {
+      "W": 20
+    },
+    "status": "valid",
+    "ports": {
+      "clk_i": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "arst_n": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "in_vld": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "op_sel": [
+        "input",
+        2,
+        0,
+        0,
+        0
+      ],
+      "use_acc": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "op_a": [
+        "input",
+        20,
+        0,
+        0,
+        0
+      ],
+      "op_b": [
+        "input",
+        20,
+        0,
+        0,
+        0
+      ],
+      "out_vld": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ],
+      "out_sum": [
+        "output",
+        20,
+        0,
+        0,
+        0
+      ],
+      "out_ovf": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "self_status": "PROVEN",
+    "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+    "reason": "Formal equivalence proven (+ bounded check)"
+  },
+  {
+    "params": {
+      "W": 14
+    },
+    "status": "unverified",
+    "ports": {
+      "clk_i": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "arst_n": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "in_vld": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "op_sel": [
+        "input",
+        2,
+        0,
+        0,
+        0
+      ],
+      "use_acc": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "op_a": [
+        "input",
+        14,
+        0,
+        0,
+        0
+      ],
+      "op_b": [
+        "input",
+        14,
+        0,
+        0,
+        0
+      ],
+      "out_vld": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ],
+      "out_sum": [
+        "output",
+        14,
+        0,
+        0,
+        0
+      ],
+      "out_ovf": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "reason": "self-check limit"
+  },
+  {
+    "params": {
+      "W": 18
+    },
+    "status": "unverified",
+    "ports": {
+      "clk_i": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "arst_n": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "in_vld": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "op_sel": [
+        "input",
+        2,
+        0,
+        0,
+        0
+      ],
+      "use_acc": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "op_a": [
+        "input",
+        18,
+        0,
+        0,
+        0
+      ],
+      "op_b": [
+        "input",
+        18,
+        0,
+        0,
+        0
+      ],
+      "out_vld": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ],
+      "out_sum": [
+        "output",
+        18,
+        0,
+        0,
+        0
+      ],
+      "out_ovf": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "reason": "self-check limit"
+  }
+]

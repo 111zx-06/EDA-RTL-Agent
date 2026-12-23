@@ -1,0 +1,510 @@
+{
+  "sim_h2": {
+    "status": "PROVEN",
+    "scope": "2state_post_reset_unbounded",
+    "checks": {
+      "detail": "Formal equivalence proven",
+      "subchecks": {
+        "l0_lint": {
+          "name": "l0_lint",
+          "status": "PROVEN",
+          "proof_scope": "l0_clean",
+          "detail": "L0 syntax, interface, parameter-default, signedness, and redline checks passed",
+          "elapsed_s": 0.428,
+          "extra": {
+            "audit": {
+              "top_preserved": true,
+              "port_signature_match": true,
+              "signed_signature_match": true,
+              "param_header_match": true,
+              "param_defaults_match": true,
+              "is_netlist_like": false,
+              "non_default_param_hazard": false,
+              "disqualified": false,
+              "metrics": {
+                "lines": 106,
+                "yosys_wire_hits": 0,
+                "yosys_cell_hits": 0,
+                "bitblast_assign_hits": 0
+              },
+              "flags": []
+            },
+            "verilator_warnings": []
+          }
+        },
+        "l1b_sby_prove_abc_pdr": {
+          "name": "l1b_sby_prove_abc_pdr",
+          "status": "PROVEN",
+          "proof_scope": "2state_post_reset_unbounded",
+          "detail": "PASS (abc pdr)",
+          "elapsed_s": 0.942,
+          "extra": {
+            "log_path": "/mnt/c/workspace/EDA/output/v22_review/crosscheck/sim_h2/verify/l1/l1b_pdr/sby.log",
+            "engine": "abc pdr",
+            "mode": "prove",
+            "depth": 0
+          }
+        },
+        "l2_sim_s0": {
+          "name": "l2_sim",
+          "status": "SIM_PASS",
+          "proof_scope": "sim_4state_seed_deadbeef",
+          "detail": "4-state VCD match across outputs: pkt_done, pkt_err, checksum_o, byte_cnt_o",
+          "elapsed_s": 0.402,
+          "extra": {
+            "liveness": {
+              "end_time": 6480,
+              "clk_edges": {
+                "pclk": 648
+              },
+              "resets": {
+                "s_rst": {
+                  "saw_active": true,
+                  "release_time": 40
+                }
+              },
+              "post_reset_cycles": 644,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          }
+        },
+        "l2_sim_s1": {
+          "name": "l2_sim",
+          "status": "SIM_PASS",
+          "proof_scope": "sim_4state_seed_13579bdf",
+          "detail": "4-state VCD match across outputs: pkt_done, pkt_err, checksum_o, byte_cnt_o",
+          "elapsed_s": 0.386,
+          "extra": {
+            "liveness": {
+              "end_time": 6480,
+              "clk_edges": {
+                "pclk": 648
+              },
+              "resets": {
+                "s_rst": {
+                  "saw_active": true,
+                  "release_time": 40
+                }
+              },
+              "post_reset_cycles": 644,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          }
+        },
+        "l2_sim_s2": {
+          "name": "l2_sim",
+          "status": "SIM_PASS",
+          "proof_scope": "sim_4state_seed_cafebabe",
+          "detail": "4-state VCD match across outputs: pkt_done, pkt_err, checksum_o, byte_cnt_o",
+          "elapsed_s": 0.415,
+          "extra": {
+            "liveness": {
+              "end_time": 6480,
+              "clk_edges": {
+                "pclk": 648
+              },
+              "resets": {
+                "s_rst": {
+                  "saw_active": true,
+                  "release_time": 40
+                }
+              },
+              "post_reset_cycles": 644,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          }
+        }
+      }
+    },
+    "base": {
+      "status": "PASS",
+      "area_um2": 483.854,
+      "comb_area_um2": 307.496,
+      "seq_area_um2": 176.358,
+      "seq_ratio": 0.3645,
+      "cell_count": 318,
+      "depth_ltp": 13,
+      "delay_ps": 519.76,
+      "detail": "ok",
+      "top_cells_by_area": [
+        [
+          "DFF_X1",
+          39,
+          176.358
+        ],
+        [
+          "OAI21_X1",
+          37,
+          39.368
+        ],
+        [
+          "NOR2_X1",
+          49,
+          39.102
+        ],
+        [
+          "XNOR2_X1",
+          17,
+          27.132
+        ],
+        [
+          "AOI21_X1",
+          25,
+          26.6
+        ],
+        [
+          "AOI211_X1",
+          18,
+          23.94
+        ],
+        [
+          "NAND2_X1",
+          23,
+          18.354
+        ],
+        [
+          "BUF_X1",
+          17,
+          13.566
+        ]
+      ]
+    },
+    "opt": {
+      "status": "PASS",
+      "area_um2": 484.918,
+      "comb_area_um2": 308.56,
+      "seq_area_um2": 176.358,
+      "seq_ratio": 0.3637,
+      "cell_count": 304,
+      "depth_ltp": 12,
+      "delay_ps": 477.67,
+      "detail": "ok",
+      "top_cells_by_area": [
+        [
+          "DFF_X1",
+          39,
+          176.358
+        ],
+        [
+          "OAI21_X1",
+          40,
+          42.56
+        ],
+        [
+          "XNOR2_X1",
+          23,
+          36.708
+        ],
+        [
+          "NOR2_X1",
+          41,
+          32.718
+        ],
+        [
+          "AOI21_X1",
+          24,
+          25.536
+        ],
+        [
+          "AOI211_X1",
+          14,
+          18.62
+        ],
+        [
+          "NAND2_X1",
+          23,
+          18.354
+        ],
+        [
+          "BUF_X1",
+          14,
+          11.172
+        ]
+      ]
+    },
+    "J": 0.7768056003434748
+  },
+  "sim_h4": {
+    "status": "PROVEN",
+    "scope": "2state_post_reset_unbounded",
+    "checks": {
+      "detail": "Formal equivalence proven",
+      "subchecks": {
+        "l0_lint": {
+          "name": "l0_lint",
+          "status": "PROVEN",
+          "proof_scope": "l0_clean",
+          "detail": "L0 syntax, interface, parameter-default, signedness, and redline checks passed",
+          "elapsed_s": 0.387,
+          "extra": {
+            "audit": {
+              "top_preserved": true,
+              "port_signature_match": true,
+              "signed_signature_match": true,
+              "param_header_match": true,
+              "param_defaults_match": true,
+              "is_netlist_like": false,
+              "non_default_param_hazard": false,
+              "disqualified": false,
+              "metrics": {
+                "lines": 66,
+                "yosys_wire_hits": 0,
+                "yosys_cell_hits": 0,
+                "bitblast_assign_hits": 0
+              },
+              "flags": []
+            },
+            "verilator_warnings": []
+          }
+        },
+        "l1b_sby_prove_abc_pdr": {
+          "name": "l1b_sby_prove_abc_pdr",
+          "status": "PROVEN",
+          "proof_scope": "2state_post_reset_unbounded",
+          "detail": "PASS (abc pdr)",
+          "elapsed_s": 0.992,
+          "extra": {
+            "log_path": "/mnt/c/workspace/EDA/output/v22_review/crosscheck/sim_h4/verify/l1/l1b_pdr/sby.log",
+            "engine": "abc pdr",
+            "mode": "prove",
+            "depth": 0
+          }
+        },
+        "l2_sim_s0": {
+          "name": "l2_sim",
+          "status": "SIM_PASS",
+          "proof_scope": "sim_4state_seed_deadbeef",
+          "detail": "4-state VCD match across outputs: req_ready, resp_valid, gcd_out",
+          "elapsed_s": 0.394,
+          "extra": {
+            "liveness": {
+              "end_time": 6480,
+              "clk_edges": {
+                "clk": 648
+              },
+              "resets": {
+                "rst": {
+                  "saw_active": true,
+                  "release_time": 40
+                }
+              },
+              "post_reset_cycles": 644,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          }
+        },
+        "l2_sim_s1": {
+          "name": "l2_sim",
+          "status": "SIM_PASS",
+          "proof_scope": "sim_4state_seed_13579bdf",
+          "detail": "4-state VCD match across outputs: req_ready, resp_valid, gcd_out",
+          "elapsed_s": 0.395,
+          "extra": {
+            "liveness": {
+              "end_time": 6480,
+              "clk_edges": {
+                "clk": 648
+              },
+              "resets": {
+                "rst": {
+                  "saw_active": true,
+                  "release_time": 40
+                }
+              },
+              "post_reset_cycles": 644,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          }
+        },
+        "l2_sim_s2": {
+          "name": "l2_sim",
+          "status": "SIM_PASS",
+          "proof_scope": "sim_4state_seed_cafebabe",
+          "detail": "4-state VCD match across outputs: req_ready, resp_valid, gcd_out",
+          "elapsed_s": 0.392,
+          "extra": {
+            "liveness": {
+              "end_time": 6480,
+              "clk_edges": {
+                "clk": 648
+              },
+              "resets": {
+                "rst": {
+                  "saw_active": true,
+                  "release_time": 40
+                }
+              },
+              "post_reset_cycles": 644,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          }
+        }
+      }
+    },
+    "base": {
+      "status": "PASS",
+      "area_um2": 356.174,
+      "comb_area_um2": 256.69,
+      "seq_area_um2": 99.484,
+      "seq_ratio": 0.2793,
+      "cell_count": 230,
+      "depth_ltp": 11,
+      "delay_ps": 554.39,
+      "detail": "ok",
+      "top_cells_by_area": [
+        [
+          "DFF_X1",
+          22,
+          99.484
+        ],
+        [
+          "XNOR2_X1",
+          21,
+          33.516
+        ],
+        [
+          "AOI21_X1",
+          26,
+          27.664
+        ],
+        [
+          "OAI21_X1",
+          21,
+          22.344
+        ],
+        [
+          "NOR2_X1",
+          23,
+          18.354
+        ],
+        [
+          "AOI21_X2",
+          9,
+          16.758
+        ],
+        [
+          "NAND2_X1",
+          17,
+          13.566
+        ],
+        [
+          "OAI21_X2",
+          7,
+          13.034
+        ]
+      ]
+    },
+    "opt": {
+      "status": "PASS",
+      "area_um2": 330.372,
+      "comb_area_um2": 230.888,
+      "seq_area_um2": 99.484,
+      "seq_ratio": 0.3011,
+      "cell_count": 184,
+      "depth_ltp": 12,
+      "delay_ps": 454.38,
+      "detail": "ok",
+      "top_cells_by_area": [
+        [
+          "DFF_X1",
+          22,
+          99.484
+        ],
+        [
+          "XNOR2_X1",
+          20,
+          31.92
+        ],
+        [
+          "AOI222_X2",
+          6,
+          22.344
+        ],
+        [
+          "AOI21_X1",
+          14,
+          14.896
+        ],
+        [
+          "NAND2_X1",
+          16,
+          12.768
+        ],
+        [
+          "NOR2_X1",
+          16,
+          12.768
+        ],
+        [
+          "NOR2_X2",
+          9,
+          11.97
+        ],
+        [
+          "XOR2_X1",
+          7,
+          11.172
+        ]
+      ]
+    },
+    "J": 0.7096599979677454
+  },
+  "preserved": {
+    "alt": [
+      {
+        "params": {
+          "DATA_WIDTH": 80,
+          "STG_WIDTH": 20
+        },
+        "status": "PROVEN",
+        "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+        "detail": "Formal equivalence proven (+ bounded check)"
+      },
+      {
+        "params": {
+          "DATA_WIDTH": 72,
+          "STG_WIDTH": 16
+        },
+        "status": "PROVEN",
+        "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+        "detail": "Formal equivalence proven (+ bounded check)"
+      }
+    ],
+    "path": "output/diagnosis_c4_c7/preserved_slices.v"
+  },
+  "plans": {
+    "alt": [
+      {
+        "params": {
+          "DATA_WIDTH": 80,
+          "STG_WIDTH": 20
+        },
+        "status": "PROVEN",
+        "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+        "detail": "Formal equivalence proven (+ bounded check)"
+      },
+      {
+        "params": {
+          "DATA_WIDTH": 72,
+          "STG_WIDTH": 16
+        },
+        "status": "PROVEN",
+        "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+        "detail": "Formal equivalence proven (+ bounded check)"
+      }
+    ],
+    "path": "output/v22_live_c4_c7_model_plans/public/1/D/case7/optimized.v"
+  }
+}

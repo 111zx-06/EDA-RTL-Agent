@@ -1,0 +1,11 @@
+# 统一 Testbench 与口径评测报告（manual_opt_case2）
+
+- TB 模式：`unified`
+- 工艺库：`/mnt/c/workspace/EDA/pdk/NangateOpenCellLibrary_typical.lib`
+- 约束：`set_driving_cell BUF_X1; set_load 10`
+- 综合命令：`synth -flatten -noabc; dfflibmap; abc -constr; opt_clean; stat; ltp -noff`
+- 形式化验证：`已启用 (--formal)`
+
+| Case | Top | Sim | Formal | Area Gold → Cand (µm²) | ΔArea | LTP Gold → Cand | ΔLTP | Delay Gold → Cand (ps) | ΔDelay | 越界/静态审计 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `case2` | `fp_rounding` | PASS | PASS | 115.178 → 109.060 | -5.31% | 12 → 7 | -41.67% | 781.59 → 368.30 | -52.88% | CLEAN |

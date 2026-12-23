@@ -1,0 +1,105 @@
+{
+  "case_id": "case4",
+  "top": "div_16bit",
+  "is_sequential": false,
+  "error_message": null,
+  "stop_reason": "patience_exhausted(no_improve_streak=3)",
+  "rounds_executed": 3,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 840.56,
+    "comb_area_um2": 840.56,
+    "seq_area_um2": 0.0,
+    "seq_ratio": 0.0,
+    "cell_count": 740,
+    "depth_ltp": 67,
+    "delay_ps": 2775.26,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "NOR2_X1",
+        134,
+        106.932
+      ],
+      [
+        "XNOR2_X1",
+        65,
+        103.74
+      ],
+      [
+        "MUX2_X1",
+        42,
+        78.204
+      ],
+      [
+        "AOI21_X1",
+        61,
+        64.904
+      ],
+      [
+        "OAI21_X1",
+        60,
+        63.84
+      ],
+      [
+        "NAND2_X1",
+        76,
+        60.648
+      ],
+      [
+        "OR2_X1",
+        33,
+        35.112
+      ],
+      [
+        "AND2_X1",
+        30,
+        31.92
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "gold",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/benchmarks/public/case4/rtl.v",
+    "delivered_is_gold": true,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "gold_baseline",
+    "trust_tier": 1,
+    "area_um2": 840.56,
+    "delay_ps": 2775.26,
+    "depth_ltp": 67,
+    "score_j": 0.8,
+    "attempts": [],
+    "detail": "Delivered immutable Gold baseline (no surviving superior candidate)"
+  },
+  "tokens": {
+    "prompt_tokens": 34879,
+    "completion_tokens": 12673,
+    "total_tokens": 47552,
+    "est_cost_cny": 0.17114
+  },
+  "elapsed_seconds": 224.897,
+  "llm_calls_used": 9,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "cmp_sub_fusion",
+      "status": "FAIL(COMB_NEQ)",
+      "note": "Formal counterexample found in l1_comb_fraig"
+    },
+    {
+      "round": 2,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "FAIL(COMB_NEQ)",
+      "note": "Formal counterexample found in l1_comb_fraig"
+    },
+    {
+      "round": 3,
+      "strategy": "carry_select_precompute",
+      "status": "FAIL(COMB_NEQ)",
+      "note": "Formal counterexample found in l1_comb_fraig"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/live_public_run3/case4/optimized.v"
+}

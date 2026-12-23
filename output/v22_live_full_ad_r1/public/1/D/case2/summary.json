@@ -1,0 +1,663 @@
+{
+  "case_id": "case2",
+  "top": "fp_rounding",
+  "is_sequential": false,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(4/4)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 115.178,
+    "comb_area_um2": 115.178,
+    "seq_area_um2": 0.0,
+    "seq_ratio": 0.0,
+    "cell_count": 80,
+    "depth_ltp": 12,
+    "delay_ps": 781.59,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "XNOR2_X1",
+        12,
+        19.152
+      ],
+      [
+        "NAND4_X4",
+        3,
+        14.364
+      ],
+      [
+        "NOR4_X4",
+        3,
+        14.364
+      ],
+      [
+        "NOR2_X1",
+        14,
+        11.172
+      ],
+      [
+        "XOR2_X1",
+        7,
+        11.172
+      ],
+      [
+        "NOR4_X1",
+        6,
+        7.98
+      ],
+      [
+        "INV_X1",
+        13,
+        6.916
+      ],
+      [
+        "AOI21_X1",
+        5,
+        5.32
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r1_d34cb013",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/public/1/D/case2/candidates/r1_d34cb013_p1.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS, eqy:PASS; unified:PASS, official:PASS) + alt[PROVEN,PROVEN]",
+    "trust_tier": 1,
+    "area_um2": 104.272,
+    "delay_ps": 450.9,
+    "depth_ltp": 7,
+    "score_j": 0.62573,
+    "attempts": [
+      {
+        "cand_id": "r1_d34cb013",
+        "score_j": 0.6257,
+        "passed": true,
+        "parameter_results": [
+          {
+            "params": {
+              "DAT_WIDTH": 12
+            },
+            "status": "PROVEN",
+            "scope": "full_4state_unbounded_param({'DAT_WIDTH': 12})",
+            "detail": "Formal equivalence proven"
+          },
+          {
+            "params": {
+              "DAT_WIDTH": 30
+            },
+            "status": "PROVEN",
+            "scope": "full_4state_unbounded_param({'DAT_WIDTH': 30})",
+            "detail": "Formal equivalence proven"
+          }
+        ],
+        "verify_status": "PROVEN",
+        "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS, eqy:PASS; unified:PASS, official:PASS) + alt[PROVEN,PROVEN]"
+      }
+    ],
+    "detail": "Candidate r1_d34cb013 passed independent FinalVerifier (PROVEN)"
+  },
+  "agent_variant": "D",
+  "arithmetic": {},
+  "parameter_checks": [
+    {
+      "params": {
+        "DAT_WIDTH": 12
+      },
+      "status": "valid",
+      "ports": {
+        "abs_value_i": [
+          "input",
+          12,
+          0,
+          0,
+          0
+        ],
+        "sign_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "round_sticky_bits_i": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "rnd_mode_i": [
+          "input",
+          3,
+          0,
+          0,
+          0
+        ],
+        "effective_subtraction_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "abs_rounded_o": [
+          "output",
+          12,
+          0,
+          0,
+          0
+        ],
+        "sign_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "exact_zero_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "self_status": "PROVEN",
+      "scope": "full_4state_unbounded_param({'DAT_WIDTH': 12})",
+      "reason": "Formal equivalence proven"
+    },
+    {
+      "params": {
+        "DAT_WIDTH": 30
+      },
+      "status": "valid",
+      "ports": {
+        "abs_value_i": [
+          "input",
+          30,
+          0,
+          0,
+          0
+        ],
+        "sign_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "round_sticky_bits_i": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "rnd_mode_i": [
+          "input",
+          3,
+          0,
+          0,
+          0
+        ],
+        "effective_subtraction_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "abs_rounded_o": [
+          "output",
+          30,
+          0,
+          0,
+          0
+        ],
+        "sign_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "exact_zero_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "self_status": "PROVEN",
+      "scope": "full_4state_unbounded_param({'DAT_WIDTH': 30})",
+      "reason": "Formal equivalence proven"
+    },
+    {
+      "params": {
+        "DAT_WIDTH": 21
+      },
+      "status": "unverified",
+      "ports": {
+        "abs_value_i": [
+          "input",
+          21,
+          0,
+          0,
+          0
+        ],
+        "sign_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "round_sticky_bits_i": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "rnd_mode_i": [
+          "input",
+          3,
+          0,
+          0,
+          0
+        ],
+        "effective_subtraction_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "abs_rounded_o": [
+          "output",
+          21,
+          0,
+          0,
+          0
+        ],
+        "sign_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "exact_zero_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "reason": "self-check limit"
+    },
+    {
+      "params": {
+        "DAT_WIDTH": 27
+      },
+      "status": "unverified",
+      "ports": {
+        "abs_value_i": [
+          "input",
+          27,
+          0,
+          0,
+          0
+        ],
+        "sign_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "round_sticky_bits_i": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "rnd_mode_i": [
+          "input",
+          3,
+          0,
+          0,
+          0
+        ],
+        "effective_subtraction_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "abs_rounded_o": [
+          "output",
+          27,
+          0,
+          0,
+          0
+        ],
+        "sign_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "exact_zero_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "reason": "self-check limit"
+    }
+  ],
+  "events": [
+    {
+      "round": 1,
+      "kind": "counterexample",
+      "failure": "X_STATE_MISMATCH",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_comb_4state",
+        "first_diff_time": 0,
+        "diff_ports": [
+          "abs_rounded_o"
+        ],
+        "lines": [
+          "IN[abs_value_i=111111111111111111111110, effective_subtraction_i=0, rnd_mode_i=101, round_sticky_bits_i=00, sign_i=1] <-- FIRST_DIFF",
+          "OUT(gold/cand)[abs_rounded_o:xxxxxxxxxxxxxxxxxxxxxxxx/11111111111111111111111x*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "control_data_decouple",
+      "cand_id": "r1_d34cb013",
+      "decision": {
+        "round": 1,
+        "strategy": "control_data_decouple",
+        "status": "PROVEN(BEST)",
+        "area": 104.272,
+        "delay": 450.9,
+        "d_area_pct": -9.47,
+        "d_delay_pct": -42.31,
+        "drag_dim": "area",
+        "crit_summary": "rnd_mode_i [0]->abs_rounded_o [23](6g,ltp=7)",
+        "score_j": 0.6257,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.62573,
+      "rescue": false,
+      "elapsed": 10.853,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.284
+        ],
+        "l1_comb_4state": [
+          "PROVEN",
+          0.124
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "X_STATE_MISMATCH",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_comb_4state",
+        "first_diff_time": 0,
+        "diff_ports": [
+          "abs_rounded_o"
+        ],
+        "lines": [
+          "IN[abs_value_i=000000000000000000000000, effective_subtraction_i=0, rnd_mode_i=110, round_sticky_bits_i=01, sign_i=0] <-- FIRST_DIFF",
+          "OUT(gold/cand)[abs_rounded_o:xxxxxxxxxxxxxxxxxxxxxxxx/00000000000000000000000x*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "safe_equiv_cleanup",
+      "cand_id": "r2_98dad822",
+      "decision": {
+        "round": 2,
+        "strategy": "safe_equiv_cleanup",
+        "status": "PROVEN(POOL)",
+        "area": 141.778,
+        "delay": 392.93,
+        "d_area_pct": 23.09,
+        "d_delay_pct": -49.73,
+        "drag_dim": "area",
+        "crit_summary": "abs_value_i [6]->abs_rounded_o [23](7g,ltp=8)",
+        "score_j": 0.7663,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.76629,
+      "rescue": false,
+      "elapsed": 19.775,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.246
+        ],
+        "l1_comb_4state": [
+          "PROVEN",
+          0.166
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "kind": "counterexample",
+      "failure": "X_STATE_MISMATCH",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_comb_4state",
+        "first_diff_time": 0,
+        "diff_ports": [
+          "abs_rounded_o"
+        ],
+        "lines": [
+          "IN[abs_value_i=111111101111111011101101, effective_subtraction_i=0, rnd_mode_i=100, round_sticky_bits_i=11, sign_i=0] <-- FIRST_DIFF",
+          "OUT(gold/cand)[abs_rounded_o:111111101111111011101110/111111101111111011100110*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "cand_id": "r3_f20a71bb",
+      "decision": {
+        "round": 3,
+        "strategy": "carry_chain_prefix_tree",
+        "status": "PROVEN(POOL)",
+        "area": 120.232,
+        "delay": 587.99,
+        "d_area_pct": 4.39,
+        "d_delay_pct": -24.77,
+        "drag_dim": "area",
+        "crit_summary": "rnd_mode_i [0]->abs_rounded_o [23](8g,ltp=8)",
+        "score_j": 0.7476,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.74763,
+      "rescue": false,
+      "elapsed": 30.404,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.261
+        ],
+        "l1_comb_4state": [
+          "PROVEN",
+          0.135
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "kind": "counterexample",
+      "failure": "X_STATE_MISMATCH",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_comb_4state",
+        "first_diff_time": 0,
+        "diff_ports": [
+          "abs_rounded_o"
+        ],
+        "lines": [
+          "IN[abs_value_i=111101111111111111101100, effective_subtraction_i=0, rnd_mode_i=000, round_sticky_bits_i=11, sign_i=1] <-- FIRST_DIFF",
+          "OUT(gold/cand)[abs_rounded_o:111101111111111111101101/111101111111111111101100*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "kind": "counterexample",
+      "failure": "SYNTAX_ERROR",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SYNTAX_ERROR",
+        "source": "l0",
+        "headline": "iverilog syntax error: /mnt/c/workspace/EDA/output/v22_live_full_ad_r1/public/1/D/case2/candidates/r4_4dbf6dbe_p1.v:94: error: Unable to bind parameter `W' in `fp_rounding.g_sel[0]'\n/mnt/c/workspace/EDA/output/v22_live_f",
+        "first_diff_time": null,
+        "diff_ports": [],
+        "lines": [
+          "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/public/1/D/case2/candidates/r4_4dbf6dbe_p1.v:94: error: Unable to bind parameter `W' in `fp_rounding.g_sel[0]'",
+          "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/public/1/D/case2/candidates/r4_4dbf6dbe_p1.v:94: error: Unable to bind parameter `W' in `fp_rounding.g_sel[1]'",
+          "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/public/1/D/case2/candidates/r4_4dbf6dbe_p1.v:94: error: Unable to bind parameter `W' in `fp_rounding.g_sel[2]'",
+          "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/public/1/D/case2/candidates/r4_4dbf6dbe_p1.v:94: error: Unable to bind para"
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "kind": "counterexample",
+      "failure": "X_STATE_MISMATCH",
+      "action": "abandon",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_comb_4state",
+        "first_diff_time": 0,
+        "diff_ports": [
+          "abs_rounded_o"
+        ],
+        "lines": [
+          "IN[abs_value_i=110000001101000010101101, effective_subtraction_i=0, rnd_mode_i=011, round_sticky_bits_i=01, sign_i=0] <-- FIRST_DIFF",
+          "OUT(gold/cand)[abs_rounded_o:110000001101000010101110/110000001101000010101101*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "carry_select_precompute",
+      "cand_id": "r4_4dbf6dbe",
+      "decision": {
+        "round": 4,
+        "strategy": "carry_select_precompute",
+        "status": "FAIL(X_STATE_MISMATCH)",
+        "note": "Formal counterexample found in l1_comb_4state"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 42.915,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.234
+        ],
+        "l1_comb_4state": [
+          "FAIL",
+          0.107
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 21146,
+    "completion_tokens": 6029,
+    "total_tokens": 27175,
+    "est_cost_cny": 0.09052
+  },
+  "elapsed_seconds": 48.353,
+  "llm_calls_used": 9,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "control_data_decouple",
+      "status": "PROVEN(BEST)",
+      "area": 104.272,
+      "delay": 450.9,
+      "d_area_pct": -9.47,
+      "d_delay_pct": -42.31,
+      "drag_dim": "area",
+      "crit_summary": "rnd_mode_i [0]->abs_rounded_o [23](6g,ltp=7)",
+      "score_j": 0.6257,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "safe_equiv_cleanup",
+      "status": "PROVEN(POOL)",
+      "area": 141.778,
+      "delay": 392.93,
+      "d_area_pct": 23.09,
+      "d_delay_pct": -49.73,
+      "drag_dim": "area",
+      "crit_summary": "abs_value_i [6]->abs_rounded_o [23](7g,ltp=8)",
+      "score_j": 0.7663,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "PROVEN(POOL)",
+      "area": 120.232,
+      "delay": 587.99,
+      "d_area_pct": 4.39,
+      "d_delay_pct": -24.77,
+      "drag_dim": "area",
+      "crit_summary": "rnd_mode_i [0]->abs_rounded_o [23](8g,ltp=8)",
+      "score_j": 0.7476,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "carry_select_precompute",
+      "status": "FAIL(X_STATE_MISMATCH)",
+      "note": "Formal counterexample found in l1_comb_4state"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/public/1/D/case2/optimized.v"
+}

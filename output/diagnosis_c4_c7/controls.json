@@ -1,0 +1,98 @@
+{
+  "stage_2state_mismatches": {
+    "total": 131072,
+    "shared": 0,
+    "non_strict": 256,
+    "short_borrow": 32896
+  },
+  "lint": {
+    "r1_abfdcd93_p2": {
+      "exit": 16,
+      "notes": [
+        "output/live_public_run3/case4/candidates/r1_abfdcd93_p2.v:83: syntax error",
+        "output/live_public_run3/case4/candidates/r1_abfdcd93_p2.v:83: error: Syntax error in continuous assignment",
+        "output/live_public_run3/case4/candidates/r1_abfdcd93_p2.v:88: syntax error",
+        "output/live_public_run3/case4/candidates/r1_abfdcd93_p2.v:88: error: Syntax error in continuous assignment"
+      ]
+    },
+    "r3_bd73df42_p2": {
+      "exit": 14,
+      "notes": [
+        "output/live_public_run3/case4/candidates/r3_bd73df42_p2.v:132: error: Variable 'rem_mid0' cannot have multiple drivers.",
+        "output/live_public_run3/case4/candidates/r3_bd73df42_p2.v:136: error: Variable 'rem_mid0' cannot have multiple drivers.",
+        "output/live_public_run3/case4/candidates/r3_bd73df42_p2.v:140: error: Variable 'rem_mid0' cannot have multiple drivers.",
+        "output/live_public_run3/case4/candidates/r3_bd73df42_p2.v:145: error: Variable 'candidate3' cannot have multiple drivers."
+      ]
+    },
+    "r1_b2dd023b_p2": {
+      "exit": 24,
+      "notes": [
+        "output/live_public_run3/case7/candidates/r1_b2dd023b_p2.v:65: syntax error",
+        "output/live_public_run3/case7/candidates/r1_b2dd023b_p2.v:71: error: Invalid module item.",
+        "output/live_public_run3/case7/candidates/r1_b2dd023b_p2.v:72: syntax error",
+        "output/live_public_run3/case7/candidates/r1_b2dd023b_p2.v:72: error: Invalid module item."
+      ]
+    }
+  },
+  "simple_l0": "PROVEN",
+  "simple_synth": {
+    "status": "PASS",
+    "area_um2": 2114.966,
+    "comb_area_um2": 678.566,
+    "seq_area_um2": 1436.4,
+    "seq_ratio": 0.6792,
+    "cell_count": 762,
+    "depth_ltp": 16,
+    "delay_ps": 538.56,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFFR_X1",
+        270,
+        1436.4
+      ],
+      [
+        "XNOR2_X1",
+        108,
+        172.368
+      ],
+      [
+        "MUX2_X1",
+        63,
+        117.306
+      ],
+      [
+        "XOR2_X1",
+        56,
+        89.376
+      ],
+      [
+        "NAND2_X1",
+        57,
+        45.486
+      ],
+      [
+        "AND2_X1",
+        32,
+        34.048
+      ],
+      [
+        "NOR2_X1",
+        38,
+        30.324
+      ],
+      [
+        "OAI21_X2",
+        14,
+        26.068
+      ]
+    ]
+  },
+  "simple_j": 0.7009470750590475,
+  "simple_public": {
+    "pass": true,
+    "status": "PROVEN",
+    "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)"
+  },
+  "simple_80_20": "PROVEN"
+}

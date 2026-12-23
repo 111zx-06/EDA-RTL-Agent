@@ -1,0 +1,17 @@
+[options]
+splitnets off
+
+[collect *]
+group *
+
+[gold]
+read -sv ${gold}
+prep -top barrel_shifter
+
+[gate]
+read -sv ${gate}
+prep -top barrel_shifter
+
+[strategy sat]
+use sat
+depth 1

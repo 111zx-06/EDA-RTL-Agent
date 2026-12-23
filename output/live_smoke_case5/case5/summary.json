@@ -1,0 +1,105 @@
+{
+  "case_id": "case5",
+  "top": "verified_accu",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(3/3)",
+  "rounds_executed": 3,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 172.634,
+    "comb_area_um2": 103.474,
+    "seq_area_um2": 69.16,
+    "seq_ratio": 0.4006,
+    "cell_count": 87,
+    "depth_ltp": 10,
+    "delay_ps": 361.95,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFFR_X1",
+        13,
+        69.16
+      ],
+      [
+        "MUX2_X1",
+        9,
+        16.758
+      ],
+      [
+        "XNOR2_X1",
+        8,
+        12.768
+      ],
+      [
+        "NAND2_X1",
+        10,
+        7.98
+      ],
+      [
+        "XOR2_X1",
+        5,
+        7.98
+      ],
+      [
+        "OAI21_X2",
+        3,
+        5.586
+      ],
+      [
+        "AOI21_X1",
+        5,
+        5.32
+      ],
+      [
+        "MUX2_X2",
+        2,
+        4.788
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "gold",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/benchmarks/public/case5/rtl.v",
+    "delivered_is_gold": true,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "gold_baseline",
+    "trust_tier": 1,
+    "area_um2": 172.634,
+    "delay_ps": 361.95,
+    "depth_ltp": 10,
+    "score_j": 0.8,
+    "attempts": [],
+    "detail": "Delivered immutable Gold baseline (no surviving superior candidate)"
+  },
+  "tokens": {
+    "prompt_tokens": 4730,
+    "completion_tokens": 7500,
+    "total_tokens": 12230,
+    "est_cost_cny": 0.06946
+  },
+  "elapsed_seconds": 39.485,
+  "llm_calls_used": 3,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "PARSE_ERROR",
+      "note": "No Verilog module block extracted"
+    },
+    {
+      "round": 2,
+      "strategy": "carry_select_precompute",
+      "status": "PARSE_ERROR",
+      "note": "No Verilog module block extracted"
+    },
+    {
+      "round": 3,
+      "strategy": "resource_sharing_cse",
+      "status": "PARSE_ERROR",
+      "note": "No Verilog module block extracted"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/live_smoke_case5/case5/optimized.v"
+}

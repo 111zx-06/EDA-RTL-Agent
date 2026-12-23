@@ -1,0 +1,173 @@
+{
+  "case_id": "case6",
+  "top": "LIFObuffer",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(5/5)",
+  "rounds_executed": 5,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 256.158,
+    "comb_area_um2": 143.108,
+    "seq_area_um2": 113.05,
+    "seq_ratio": 0.4413,
+    "cell_count": 136,
+    "depth_ltp": 6,
+    "delay_ps": 304.14,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFF_X1",
+        25,
+        113.05
+      ],
+      [
+        "MUX2_X1",
+        16,
+        29.792
+      ],
+      [
+        "INV_X1",
+        15,
+        7.98
+      ],
+      [
+        "NAND2_X1",
+        10,
+        7.98
+      ],
+      [
+        "NOR3_X4",
+        2,
+        7.448
+      ],
+      [
+        "OAI21_X1",
+        7,
+        7.448
+      ],
+      [
+        "NOR2_X1",
+        9,
+        7.182
+      ],
+      [
+        "OAI211_X2",
+        3,
+        7.182
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r2_ab8e9f73",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/public/1/A/case6/candidates/r2_ab8e9f73.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)",
+    "trust_tier": 1,
+    "area_um2": 244.454,
+    "delay_ps": 273.88,
+    "depth_ltp": 7,
+    "score_j": 0.74731,
+    "attempts": [
+      {
+        "cand_id": "r2_ab8e9f73",
+        "score_j": 0.7473,
+        "passed": true,
+        "verify_status": "PROVEN",
+        "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)"
+      }
+    ],
+    "detail": "Candidate r2_ab8e9f73 passed independent FinalVerifier (PROVEN)"
+  },
+  "tokens": {
+    "prompt_tokens": 20005,
+    "completion_tokens": 5439,
+    "total_tokens": 25444,
+    "est_cost_cny": 0.08352
+  },
+  "elapsed_seconds": 92.603,
+  "llm_calls_used": 9,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "status": "BOUNDED_PASS(DUP_PPA_RETRY)",
+      "area": 256.158,
+      "delay": 304.14,
+      "d_area_pct": 0.0,
+      "d_delay_pct": 0.0,
+      "drag_dim": "area",
+      "crit_summary": "SP [1]->reg:stack_mem[0][3].D(5g,ltp=6)",
+      "score_j": 0.8,
+      "note": "Duplicate PPA fingerprint with gold -> free anti-dup rewrite"
+    },
+    {
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "status": "BOUNDED_PASS(BEST_T2)",
+      "area": 259.882,
+      "delay": 279.44,
+      "d_area_pct": 1.45,
+      "d_delay_pct": -8.12,
+      "drag_dim": "area",
+      "crit_summary": "count [1]->reg:stack2[3].D(6g,ltp=6)",
+      "score_j": 0.7829,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "mux_tree_restructure",
+      "status": "BOUNDED_PASS(BEST_T2)",
+      "area": 244.454,
+      "delay": 273.88,
+      "d_area_pct": -4.57,
+      "d_delay_pct": -9.95,
+      "drag_dim": "area",
+      "crit_summary": "count [1]->reg:FULL.D(6g,ltp=7)",
+      "score_j": 0.7473,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 3,
+      "strategy": "fsm_encoding_opt",
+      "status": "BOUNDED_PASS(POOL)",
+      "area": 245.252,
+      "delay": 278.86,
+      "d_area_pct": -4.26,
+      "d_delay_pct": -8.31,
+      "drag_dim": "area",
+      "crit_summary": "count [1]->reg:stack0[2].D(7g,ltp=7)",
+      "score_j": 0.7538,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "resource_sharing_cse",
+      "status": "BOUNDED_PASS(POOL)",
+      "area": 245.784,
+      "delay": 279.58,
+      "d_area_pct": -4.05,
+      "d_delay_pct": -8.08,
+      "drag_dim": "area",
+      "crit_summary": "count [1]->reg:count[2].D(7g,ltp=8)",
+      "score_j": 0.7555,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 5,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "BOUNDED_PASS(POOL)",
+      "area": 248.976,
+      "delay": 291.46,
+      "d_area_pct": -2.8,
+      "d_delay_pct": -4.17,
+      "drag_dim": "delay",
+      "crit_summary": "SP [1]->reg:stack_mem[2][3].D(6g,ltp=6)",
+      "score_j": 0.7735,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/public/1/A/case6/optimized.v"
+}

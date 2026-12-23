@@ -1,0 +1,101 @@
+{
+  "base_area": 115.178,
+  "base_delay": 781.59,
+  "pareto_limit": 4,
+  "gold_id": "gold",
+  "anchors": {
+    "gold": "gold",
+    "best_score": "gold",
+    "best_area": "gold",
+    "best_delay": "gold"
+  },
+  "rejected_hashes": [
+    "0ebbaa3a7f1c85219273bac48ba055816c18a7febf1ddaef73d5fa83b5f7d37e",
+    "a425013adad6ab78f437156c71137099ed555d4eaffa09a4157a3ebb02fed5bb"
+  ],
+  "candidates": {
+    "gold": {
+      "cand_id": "gold",
+      "cand_hash": "082b70de43912d269614e2c6ed4b28305df9da199b21a0c001fcbb7c9f2dec3c",
+      "rtl_path": "/mnt/c/workspace/EDA/benchmarks/public/case2/rtl.v",
+      "parent_id": "",
+      "strategy": "baseline",
+      "round_idx": 0,
+      "verify_status": "PROVEN",
+      "proof_scope": "gold_baseline",
+      "trust_tier": 1,
+      "area_um2": 115.178,
+      "delay_ps": 781.59,
+      "depth_ltp": 12,
+      "score_j": 0.8,
+      "bottleneck": {
+        "area_um2": 115.178,
+        "comb_area_um2": 115.178,
+        "seq_area_um2": 0.0,
+        "seq_ratio": 0.0,
+        "delay_ps": 781.59,
+        "ltp_depth": 12,
+        "top_cells_by_area": [
+          [
+            "XNOR2_X1",
+            12,
+            19.15
+          ],
+          [
+            "NAND4_X4",
+            3,
+            14.36
+          ],
+          [
+            "NOR4_X4",
+            3,
+            14.36
+          ],
+          [
+            "NOR2_X1",
+            14,
+            11.17
+          ],
+          [
+            "XOR2_X1",
+            7,
+            11.17
+          ]
+        ],
+        "critical_path": {
+          "start": "rnd_mode_i [0]",
+          "end": "abs_rounded_o [23]",
+          "gate_count": 11,
+          "gates": [
+            "XNOR2_X1",
+            "OAI33_X1",
+            "NAND4_X2",
+            "NOR4_X4",
+            "...(5)...",
+            "NOR3_X4",
+            "XOR2_X2"
+          ],
+          "max_slew_ps": 117.0,
+          "max_fanout_node": "NOR4_X4(fo=5)"
+        },
+        "rtlil_patterns": [
+          "late_control_into_wide_inc_chain",
+          "wide_arith_or_carry_chain(w=24,ltp=12)",
+          "cmp_sub_chain(cmp=8,arith=1)",
+          "mux_cascade(mux=4,pmux=2)"
+        ],
+        "recommended_strategies": [
+          "control_data_decouple",
+          "carry_select_precompute",
+          "carry_chain_prefix_tree",
+          "cmp_sub_fusion",
+          "mux_tree_restructure"
+        ],
+        "high_fanout_nodes": []
+      },
+      "is_gold": true,
+      "quarantined": false,
+      "quarantine_reason": ""
+    }
+  }
+}

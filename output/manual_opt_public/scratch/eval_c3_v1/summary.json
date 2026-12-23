@@ -1,0 +1,84 @@
+{
+  "label": "candidate",
+  "tb_mode": "both",
+  "baseline_only": false,
+  "formal_enabled": true,
+  "eqy_enabled": true,
+  "overall_verdict": "PASS",
+  "techlib": "/mnt/c/workspace/EDA/pdk/NangateOpenCellLibrary_typical.lib",
+  "cases": [
+    {
+      "id": "case3",
+      "top": "fixed_point_subtractor",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case3/rtl.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 518.966,
+        "depth_ltp": 32,
+        "delay_ps": 995.16,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/output/manual_opt_public/scratch/c3_v1/case3.v",
+      "static_audit": {
+        "top_preserved": true,
+        "port_signature_match": true,
+        "signed_signature_match": true,
+        "param_header_match": true,
+        "param_defaults_match": true,
+        "is_netlist_like": false,
+        "non_default_param_hazard": false,
+        "disqualified": false,
+        "metrics": {
+          "lines": 102,
+          "yosys_wire_hits": 0,
+          "yosys_cell_hits": 0,
+          "bitblast_assign_hits": 0
+        },
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "unified:PASS, official:PASS",
+        "subchecks": {
+          "unified": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: c",
+            "liveness": {
+              "end_time": 20100,
+              "stimulus_steps": 2010,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          },
+          "official": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: c"
+          }
+        }
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS, eqy:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          },
+          "eqy": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      },
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 454.328,
+        "depth_ltp": 16,
+        "delay_ps": 804.03,
+        "detail": "ok"
+      },
+      "case_verdict": "PASS"
+    }
+  ]
+}

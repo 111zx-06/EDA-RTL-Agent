@@ -1,0 +1,78 @@
+{
+  "mode": "mock",
+  "estimated_cny": 0.02886,
+  "rows": [
+    {
+      "suite": "public",
+      "case": "case1",
+      "repeat": 1,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 0,
+      "passed": 0,
+      "tokens": 4383,
+      "elapsed": 14.271,
+      "failures": {},
+      "scope": "gold_baseline"
+    },
+    {
+      "suite": "public",
+      "case": "case1",
+      "repeat": 1,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 0,
+      "passed": 0,
+      "tokens": 4383,
+      "elapsed": 16.246,
+      "failures": {},
+      "scope": "gold_baseline"
+    }
+  ],
+  "groups": [
+    {
+      "suite": "public",
+      "variant": "A",
+      "incomplete": [],
+      "cases": {
+        "case1": {
+          "n": 1,
+          "median_J": 0.8,
+          "worst_J": 0.8,
+          "improved": 0,
+          "gold": 1,
+          "final_pass_rate": null,
+          "tokens": 4383,
+          "seconds": 14.271,
+          "failures": {}
+        }
+      },
+      "mean_J": 0.8,
+      "stable_count": 0
+    },
+    {
+      "suite": "public",
+      "variant": "D",
+      "incomplete": [],
+      "cases": {
+        "case1": {
+          "n": 1,
+          "median_J": 0.8,
+          "worst_J": 0.8,
+          "improved": 0,
+          "gold": 1,
+          "final_pass_rate": null,
+          "tokens": 4383,
+          "seconds": 16.246,
+          "failures": {}
+        }
+      },
+      "mean_J": 0.8,
+      "stable_count": 0
+    }
+  ]
+}

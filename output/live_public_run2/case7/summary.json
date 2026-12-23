@@ -1,0 +1,114 @@
+{
+  "case_id": "case7",
+  "top": "verified_adder_64bit",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "patience_exhausted(no_improve_streak=3)",
+  "rounds_executed": 3,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 2498.804,
+    "comb_area_um2": 583.604,
+    "seq_area_um2": 1915.2,
+    "seq_ratio": 0.7664,
+    "cell_count": 777,
+    "depth_ltp": 18,
+    "delay_ps": 581.7,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFFR_X1",
+        360,
+        1915.2
+      ],
+      [
+        "XNOR2_X1",
+        66,
+        105.336
+      ],
+      [
+        "MUX2_X1",
+        40,
+        74.48
+      ],
+      [
+        "XOR2_X1",
+        41,
+        65.436
+      ],
+      [
+        "AOI21_X4",
+        13,
+        44.954
+      ],
+      [
+        "NAND2_X1",
+        49,
+        39.102
+      ],
+      [
+        "NOR2_X1",
+        46,
+        36.708
+      ],
+      [
+        "AOI21_X2",
+        13,
+        24.206
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "gold",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/benchmarks/public/case7/rtl.v",
+    "delivered_is_gold": true,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "gold_baseline",
+    "trust_tier": 1,
+    "area_um2": 2498.804,
+    "delay_ps": 581.7,
+    "depth_ltp": 18,
+    "score_j": 0.8,
+    "attempts": [],
+    "detail": "Delivered immutable Gold baseline (no surviving superior candidate)"
+  },
+  "tokens": {
+    "prompt_tokens": 17894,
+    "completion_tokens": 7135,
+    "total_tokens": 25029,
+    "est_cost_cny": 0.09287
+  },
+  "elapsed_seconds": 137.45,
+  "llm_calls_used": 5,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "PROVEN(POOL)",
+      "area": 2627.814,
+      "delay": 624.83,
+      "score_j": 0.8481,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "carry_select_precompute",
+      "status": "PROVEN(POOL)",
+      "area": 2657.872,
+      "delay": 602.05,
+      "score_j": 0.8423,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 3,
+      "strategy": "resource_sharing_cse",
+      "status": "PROVEN(POOL)",
+      "area": 2542.694,
+      "delay": 587.63,
+      "score_j": 0.8118,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/live_public_run2/case7/optimized.v"
+}

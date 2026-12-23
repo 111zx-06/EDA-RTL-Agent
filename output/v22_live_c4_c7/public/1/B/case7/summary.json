@@ -1,0 +1,866 @@
+{
+  "case_id": "case7",
+  "top": "verified_adder_64bit",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(6/6)",
+  "rounds_executed": 6,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 2498.804,
+    "comb_area_um2": 583.604,
+    "seq_area_um2": 1915.2,
+    "seq_ratio": 0.7664,
+    "cell_count": 777,
+    "depth_ltp": 18,
+    "delay_ps": 581.7,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFFR_X1",
+        360,
+        1915.2
+      ],
+      [
+        "XNOR2_X1",
+        66,
+        105.336
+      ],
+      [
+        "MUX2_X1",
+        40,
+        74.48
+      ],
+      [
+        "XOR2_X1",
+        41,
+        65.436
+      ],
+      [
+        "AOI21_X4",
+        13,
+        44.954
+      ],
+      [
+        "NAND2_X1",
+        49,
+        39.102
+      ],
+      [
+        "NOR2_X1",
+        46,
+        36.708
+      ],
+      [
+        "AOI21_X2",
+        13,
+        24.206
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r3_e3a3b84a",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v22_live_c4_c7/public/1/B/case7/candidates/r3_e3a3b84a_p2.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "unified_eval(sby:PASS; unified:PASS, official:PASS) + alt[PROVEN,PROVEN]",
+    "trust_tier": 1,
+    "area_um2": 2479.386,
+    "delay_ps": 560.58,
+    "depth_ltp": 18,
+    "score_j": 0.78522,
+    "attempts": [
+      {
+        "cand_id": "r3_e3a3b84a",
+        "score_j": 0.7852,
+        "passed": true,
+        "parameter_results": [
+          {
+            "params": {
+              "DATA_WIDTH": 80,
+              "STG_WIDTH": 20
+            },
+            "status": "PROVEN",
+            "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+            "detail": "Formal equivalence proven (+ bounded check)"
+          },
+          {
+            "params": {
+              "DATA_WIDTH": 72,
+              "STG_WIDTH": 16
+            },
+            "status": "PROVEN",
+            "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+            "detail": "Formal equivalence proven (+ bounded check)"
+          }
+        ],
+        "verify_status": "PROVEN",
+        "proof_scope": "unified_eval(sby:PASS; unified:PASS, official:PASS) + alt[PROVEN,PROVEN]"
+      }
+    ],
+    "detail": "Candidate r3_e3a3b84a passed independent FinalVerifier (PROVEN)"
+  },
+  "agent_variant": "B",
+  "arithmetic": {
+    "kind": "presum",
+    "stages": [
+      {
+        "operands": [
+          {
+            "name": "a1",
+            "width": "STG_WIDTH",
+            "expr": "adda[STG_WIDTH-1:0]",
+            "delay": 0,
+            "register": "a1"
+          },
+          {
+            "name": "b1",
+            "width": "STG_WIDTH",
+            "expr": "addb[STG_WIDTH-1:0]",
+            "delay": 0,
+            "register": "b1"
+          }
+        ],
+        "enable": "i_en",
+        "carry": "c1",
+        "sum": "s1",
+        "carry_width": 1,
+        "output_delay": 3
+      },
+      {
+        "operands": [
+          {
+            "name": "a2",
+            "width": "STG_WIDTH",
+            "expr": "adda[STG_WIDTH*2-1:16]",
+            "delay": 1,
+            "register": "a2_ff1"
+          },
+          {
+            "name": "b2",
+            "width": "STG_WIDTH",
+            "expr": "addb[STG_WIDTH*2-1:16]",
+            "delay": 1,
+            "register": "b2_ff1"
+          }
+        ],
+        "enable": "stage1",
+        "carry": "c2",
+        "sum": "s2",
+        "carry_width": 1,
+        "output_delay": 2
+      },
+      {
+        "operands": [
+          {
+            "name": "a3",
+            "width": "STG_WIDTH",
+            "expr": "adda[STG_WIDTH*3-1:32]",
+            "delay": 2,
+            "register": "a3_ff2"
+          },
+          {
+            "name": "b3",
+            "width": "STG_WIDTH",
+            "expr": "addb[STG_WIDTH*3-1:32]",
+            "delay": 2,
+            "register": "b3_ff2"
+          }
+        ],
+        "enable": "stage2",
+        "carry": "c3",
+        "sum": "s3",
+        "carry_width": 1,
+        "output_delay": 1
+      },
+      {
+        "operands": [
+          {
+            "name": "a4",
+            "width": "STG_WIDTH",
+            "expr": "adda[STG_WIDTH*4-1:48]",
+            "delay": 3,
+            "register": "a4_ff3"
+          },
+          {
+            "name": "b4",
+            "width": "STG_WIDTH",
+            "expr": "addb[STG_WIDTH*4-1:48]",
+            "delay": 3,
+            "register": "b4_ff3"
+          }
+        ],
+        "enable": "stage3",
+        "carry": "c4",
+        "sum": "s4",
+        "carry_width": 1,
+        "output_delay": 0
+      }
+    ],
+    "width": 16,
+    "width_expr": "STG_WIDTH",
+    "latency": 4,
+    "clk": "clk",
+    "posedge": true,
+    "rst": "rst_n",
+    "active_high": false,
+    "is_async": true,
+    "enable": "i_en",
+    "valid": "o_en",
+    "data": "result",
+    "hold_invalid": true,
+    "reset": "async_zero",
+    "internal_masked": true,
+    "signed": false
+  },
+  "parameter_checks": [
+    {
+      "params": {
+        "DATA_WIDTH": 32,
+        "STG_WIDTH": 8
+      },
+      "status": "invalid",
+      "reason": "/mnt/c/workspace/EDA/benchmarks/public/case7/rtl.v:65: error: part select adda[15:16] is out of order."
+    },
+    {
+      "params": {
+        "DATA_WIDTH": 80,
+        "STG_WIDTH": 20
+      },
+      "status": "valid",
+      "ports": {
+        "clk": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "rst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "i_en": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "adda": [
+          "input",
+          80,
+          0,
+          0,
+          0
+        ],
+        "addb": [
+          "input",
+          80,
+          0,
+          0,
+          0
+        ],
+        "result": [
+          "output",
+          81,
+          0,
+          0,
+          0
+        ],
+        "o_en": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "self_status": "PROVEN",
+      "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+      "reason": "Formal equivalence proven (+ bounded check)"
+    },
+    {
+      "params": {
+        "DATA_WIDTH": 56,
+        "STG_WIDTH": 16
+      },
+      "status": "invalid",
+      "reason": "/mnt/c/workspace/EDA/benchmarks/public/case7/rtl.v:69: Warning: Range [63:48] select out of bounds on signal `\\adda': Setting 8 MSB bits to undef."
+    },
+    {
+      "params": {
+        "DATA_WIDTH": 72,
+        "STG_WIDTH": 16
+      },
+      "status": "valid",
+      "ports": {
+        "clk": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "rst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "i_en": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "adda": [
+          "input",
+          72,
+          0,
+          0,
+          0
+        ],
+        "addb": [
+          "input",
+          72,
+          0,
+          0,
+          0
+        ],
+        "result": [
+          "output",
+          73,
+          0,
+          0,
+          0
+        ],
+        "o_en": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "self_status": "PROVEN",
+      "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+      "reason": "Formal equivalence proven (+ bounded check)"
+    },
+    {
+      "params": {
+        "DATA_WIDTH": 64,
+        "STG_WIDTH": 14
+      },
+      "status": "unverified",
+      "ports": {
+        "clk": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "rst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "i_en": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "adda": [
+          "input",
+          64,
+          0,
+          0,
+          0
+        ],
+        "addb": [
+          "input",
+          64,
+          0,
+          0,
+          0
+        ],
+        "result": [
+          "output",
+          65,
+          0,
+          0,
+          0
+        ],
+        "o_en": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "reason": "self-check limit"
+    },
+    {
+      "params": {
+        "DATA_WIDTH": 64,
+        "STG_WIDTH": 18
+      },
+      "status": "invalid",
+      "reason": "/mnt/c/workspace/EDA/benchmarks/public/case7/rtl.v:69: Warning: Range [71:48] select out of bounds on signal `\\adda': Setting 8 MSB bits to undef."
+    }
+  ],
+  "events": [
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "cand_id": "r1_9df0e30a",
+      "decision": {
+        "round": 1,
+        "strategy": "state_reg_pruning",
+        "status": "PROVEN(POOL)",
+        "area": 2520.882,
+        "delay": 575.37,
+        "d_area_pct": 0.88,
+        "d_delay_pct": -1.09,
+        "drag_dim": "area",
+        "crit_summary": "b_dly[11] [0]->reg:result[63].D(18g,ltp=18)",
+        "score_j": 0.8012,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.80115,
+      "rescue": false,
+      "elapsed": 23.7,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.191
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          1.547
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          1.552
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "SYNTAX_ERROR",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SYNTAX_ERROR",
+        "source": "l0",
+        "headline": "Yosys elaboration/check failed: /mnt/c/workspace/EDA/output/v22_live_c4_c7/public/1/B/case7/candidates/r2_fc99ae4a.v:120: ERROR:2nd expression of procedural for-loop is not constant!",
+        "first_diff_time": null,
+        "diff_ports": [],
+        "lines": [
+          "/mnt/c/workspace/EDA/output/v22_live_c4_c7/public/1/B/case7/candidates/r2_fc99ae4a.v:120: ERROR:2nd expression of procedural for-loop is not constant!"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "carry_select_precompute",
+      "cand_id": "r2_fc99ae4a",
+      "decision": {
+        "round": 2,
+        "strategy": "carry_select_precompute",
+        "status": "PATCH_TRUNCATED",
+        "note": "patch#1 finish=length: Truncated patch"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 47.812,
+      "checks": {
+        "l0_lint": [
+          "FAIL",
+          0.157
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "kind": "counterexample",
+      "failure": "SYNTAX_ERROR",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SYNTAX_ERROR",
+        "source": "l0",
+        "headline": "Yosys elaboration/check failed: /mnt/c/workspace/EDA/output/v22_live_c4_c7/public/1/B/case7/candidates/r3_e3a3b84a.v:129: ERROR:Function \\prefix_add can only be called with constant arguments.",
+        "first_diff_time": null,
+        "diff_ports": [],
+        "lines": [
+          "/mnt/c/workspace/EDA/output/v22_live_c4_c7/public/1/B/case7/candidates/r3_e3a3b84a.v:129: ERROR:Function \\prefix_add can only be called with constant arguments."
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "kind": "counterexample",
+      "failure": "SYNTAX_ERROR",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SYNTAX_ERROR",
+        "source": "l0",
+        "headline": "iverilog syntax error: /mnt/c/workspace/EDA/output/v22_live_c4_c7/public/1/B/case7/candidates/r3_e3a3b84a_p1.v:152: error: Net g_lvl[gl].g_bit[gj].gp_out is not defined in this context.\n/mnt/c/workspace/EDA/output/v22_li",
+        "first_diff_time": null,
+        "diff_ports": [],
+        "lines": [
+          "/mnt/c/workspace/EDA/output/v22_live_c4_c7/public/1/B/case7/candidates/r3_e3a3b84a_p1.v:152: error: Net g_lvl[gl].g_bit[gj].gp_out is not defined in this context.",
+          "/mnt/c/workspace/EDA/output/v22_live_c4_c7/public/1/B/case7/candidates/r3_e3a3b84a_p1.v:125:      : Found a scope with this name here.",
+          "/mnt/c/workspace/EDA/output/v22_live_c4_c7/public/1/B/case7/candidates/r3_e3a3b84a_p1.v:153: error: Net g_lvl[gl].g_bit[gj].gg_out is not defined in this context.",
+          "/mnt/c/workspace/EDA/output/v22_live_c4_c7/public/1/B/case7/candidates/r3_e3a3b84a_p1.v:125:      : Found a scope with this name here.",
+          "/mnt"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "cand_id": "r3_e3a3b84a",
+      "decision": {
+        "round": 3,
+        "strategy": "carry_chain_prefix_tree",
+        "status": "PROVEN(BEST)",
+        "area": 2479.386,
+        "delay": 560.58,
+        "d_area_pct": -0.78,
+        "d_delay_pct": -3.63,
+        "drag_dim": "area",
+        "crit_summary": "a4_ff3 [1]->reg:result[63].D(17g,ltp=18)",
+        "score_j": 0.7852,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.78522,
+      "rescue": false,
+      "elapsed": 80.355,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.576
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          2.89
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          2.452
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "mux_tree_restructure",
+      "cand_id": "r4_50bc4341",
+      "decision": {
+        "round": 4,
+        "strategy": "mux_tree_restructure",
+        "status": "PROVEN(POOL)",
+        "area": 2555.196,
+        "delay": 546.5,
+        "d_area_pct": 2.26,
+        "d_delay_pct": -6.05,
+        "drag_dim": "area",
+        "crit_summary": "b4_ff3 [0]->reg:result[63].D(12g,ltp=12)",
+        "score_j": 0.7931,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.79313,
+      "rescue": false,
+      "elapsed": 102.409,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.498
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          3.134
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          3.044
+        ]
+      }
+    },
+    {
+      "round": 5,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1a_clk2ff_bmc",
+        "first_diff_time": null,
+        "diff_ports": [],
+        "lines": [
+          "4 \\in_adda                                                                                       --        --     0000000000000000000000000000000000000000000000000000000000000000",
+          "4 \\in_addb                                                                                       --        --     0000000000000000000000000000000000000000000000000000000000000000",
+          "4 \\in_clk                                                                                         1         1                                                                    1",
+          "4 \\in_i_en                                                                                        0         0                                                                    0",
+          "4 \\in_rst_n                                                                                       0         0                                                                    0",
+          "4 \\trigger                                                                                        1         1                                                                    1",
+          "ERROR: Called with -verify and proof did fail!"
+        ]
+      }
+    },
+    {
+      "round": 5,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (abc pdr)",
+        "first_diff_time": 50,
+        "diff_ports": [
+          "result"
+        ],
+        "lines": [
+          "pipeline latency=4 samples; check valid=o_en and invalid hold",
+          "first differing low bit=3, lane=0, carry_in=0, enable=i_en",
+          "step_t=0: IN[clk=1, rst_n=0, i_en=0, adda=0000000000000000000000000000000000000000000000000000000000000000, addb=0000000000000000000000000000000000000000000000000000000000000000] | OUT(gold/cand)[result:00000000000000000000000000000000000000000000000000000000000000000/00000000000000000000000000000000000000000000000000000000000000000]",
+          "step_t=10: IN[clk=1, rst_n=1, i_en=1, adda=0000000000000000000000000000000000000000000000000000000000101000, addb=0000000000000000000000000000000000000000000000000000000000011000] | OUT(gold/cand)[result:00000000000000000000000000000000000000000000000000000000000000000/00000000000000000000000000000000000000000000000000000000000000000]",
+          "step_t=20: IN[clk=1, rst_n=1, i_en=0, adda=0000000000000000000000000000000000000000000000000000000000000000, addb=0000000000000000000000000000000000000000000000000000000000000000] | OUT(gold/cand)[result:00000000000000000000000000000000000000000000000000000000000000000/00000000000000000000000000000000000000000000000000000000000000000]",
+          "step_t=30: IN[clk=1, rst_n=1, i_en=0, adda=0000000000000000000000000000000000000000000000000000000000000000, addb=0000000000000000000000000000000000000000000000000000000000000000] | OUT(gold/cand)[result:00000000000000000000000000000000000000000000000000000000000000000/00000000000000000000000000000000000000000000000000000000000000000]",
+          "step_t=40: IN[clk=1, rst_n=1, i_en=0, adda=0000000000000000000000000000000000000000000000000000000000000000, addb=0000000000000000000000000000000000000000000000000000000000000000] | OUT(gold/cand)[result:00000000000000000000000000000000000000000000000000000000000000000/00000000000000000000000000000000000000000000000000000000000000000]",
+          "step_t=50: IN[clk=1, rst_n=1, i_en=0, adda=0000000000000000000000000000000000000000000000000000000000000000, addb=0000000000000000000000000000000000000000000000000000000000000000] | OUT(gold/cand)[result:00000000000000000000000000000000000000000000000000000000001000000/00000000000000000000000000000000000000000000000000000000000101000] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 5,
+      "strategy": "fsm_encoding_opt",
+      "cand_id": "r5_7a646568",
+      "decision": {
+        "round": 5,
+        "strategy": "fsm_encoding_opt",
+        "status": "PROVEN(POOL)",
+        "area": 2510.508,
+        "delay": 549.45,
+        "d_area_pct": 0.47,
+        "d_delay_pct": -5.54,
+        "drag_dim": "area",
+        "crit_summary": "a2_ff1 [0]->reg:s2[14].D(12g,ltp=12)",
+        "score_j": 0.7857,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.78571,
+      "rescue": false,
+      "elapsed": 143.621,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.566
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          3.037
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          2.601
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 6,
+      "strategy": "resource_sharing_cse",
+      "cand_id": "r6_8bd5baa0",
+      "decision": {
+        "round": 6,
+        "strategy": "resource_sharing_cse",
+        "status": "PROVEN(DUP_PPA_RETRY)",
+        "area": 2498.804,
+        "delay": 581.7,
+        "d_area_pct": 0.0,
+        "d_delay_pct": 0.0,
+        "drag_dim": "area",
+        "crit_summary": "b3_ff2 [0]->reg:s3[15].D(18g,ltp=18)",
+        "score_j": 0.8,
+        "note": "Duplicate PPA fingerprint with gold -> free anti-dup rewrite"
+      },
+      "score_j": 0.8,
+      "rescue": false,
+      "elapsed": 158.986,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.315
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          1.967
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          2.126
+        ]
+      }
+    },
+    {
+      "round": 6,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1a_clk2ff_bmc",
+        "first_diff_time": null,
+        "diff_ports": [],
+        "lines": [
+          "4 \\in_adda                                                                                     --        --     0000000000000000000000000000000000000000000000000000000000000000",
+          "4 \\in_addb                                                                                     --        --     0000000000000000000000000000000000000000000000000000000000000000",
+          "4 \\in_clk                                                                                       1         1                                                                    1",
+          "4 \\in_i_en                                                                                      0         0                                                                    0",
+          "4 \\in_rst_n                                                                                     1         1                                                                    1",
+          "4 \\trigger                                                                                      1         1                                                                    1",
+          "ERROR: Called with -verify and proof did fail!"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 6,
+      "strategy": "resource_sharing_cse",
+      "cand_id": "r6_39590140",
+      "decision": {
+        "round": 6,
+        "strategy": "resource_sharing_cse",
+        "status": "PROVEN(POOL)",
+        "area": 2569.028,
+        "delay": 673.0,
+        "d_area_pct": 2.81,
+        "d_delay_pct": 15.7,
+        "drag_dim": "both",
+        "crit_summary": "b2_ff1 [2]->reg:c2.D(18g,ltp=18)",
+        "score_j": 0.8611,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.86114,
+      "rescue": false,
+      "elapsed": 182.966,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.228
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          2.269
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          2.251
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 61232,
+    "completion_tokens": 26693,
+    "total_tokens": 87925,
+    "est_cost_cny": 0.33601
+  },
+  "elapsed_seconds": 206.289,
+  "llm_calls_used": 13,
+  "sliding_history": [
+    {
+      "round": 2,
+      "strategy": "carry_select_precompute",
+      "status": "PATCH_TRUNCATED",
+      "note": "patch#1 finish=length: Truncated patch"
+    },
+    {
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "PROVEN(BEST)",
+      "area": 2479.386,
+      "delay": 560.58,
+      "d_area_pct": -0.78,
+      "d_delay_pct": -3.63,
+      "drag_dim": "area",
+      "crit_summary": "a4_ff3 [1]->reg:result[63].D(17g,ltp=18)",
+      "score_j": 0.7852,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "mux_tree_restructure",
+      "status": "PROVEN(POOL)",
+      "area": 2555.196,
+      "delay": 546.5,
+      "d_area_pct": 2.26,
+      "d_delay_pct": -6.05,
+      "drag_dim": "area",
+      "crit_summary": "b4_ff3 [0]->reg:result[63].D(12g,ltp=12)",
+      "score_j": 0.7931,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 5,
+      "strategy": "fsm_encoding_opt",
+      "status": "PROVEN(POOL)",
+      "area": 2510.508,
+      "delay": 549.45,
+      "d_area_pct": 0.47,
+      "d_delay_pct": -5.54,
+      "drag_dim": "area",
+      "crit_summary": "a2_ff1 [0]->reg:s2[14].D(12g,ltp=12)",
+      "score_j": 0.7857,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 6,
+      "strategy": "resource_sharing_cse",
+      "status": "PROVEN(DUP_PPA_RETRY)",
+      "area": 2498.804,
+      "delay": 581.7,
+      "d_area_pct": 0.0,
+      "d_delay_pct": 0.0,
+      "drag_dim": "area",
+      "crit_summary": "b3_ff2 [0]->reg:s3[15].D(18g,ltp=18)",
+      "score_j": 0.8,
+      "note": "Duplicate PPA fingerprint with gold -> free anti-dup rewrite"
+    },
+    {
+      "round": 6,
+      "strategy": "resource_sharing_cse",
+      "status": "PROVEN(POOL)",
+      "area": 2569.028,
+      "delay": 673.0,
+      "d_area_pct": 2.81,
+      "d_delay_pct": 15.7,
+      "drag_dim": "both",
+      "crit_summary": "b2_ff1 [2]->reg:c2.D(18g,ltp=18)",
+      "score_j": 0.8611,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v22_live_c4_c7/public/1/B/case7/optimized.v"
+}

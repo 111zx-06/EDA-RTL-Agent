@@ -1,0 +1,33 @@
+[options]
+mode prove
+depth 1
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read_verilog -sv gold.v
+hierarchy -check -top div_16bit
+proc
+flatten
+opt_clean
+rename div_16bit gold
+design -stash gold_design
+
+read_verilog -sv gate.v
+hierarchy -check -top div_16bit
+proc
+flatten
+opt_clean
+rename div_16bit gate
+design -stash gate_design
+
+design -copy-from gold_design gold
+design -copy-from gate_design gate
+read_verilog -sv -formal miter.sv
+prep -top miter
+
+[files]
+gold.v ${gold}
+gate.v ${gate}
+miter.sv ${miter}

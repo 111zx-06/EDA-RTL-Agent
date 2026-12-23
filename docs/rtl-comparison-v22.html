@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RTL 版本横向对比与关键环节 · v2.2</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#13263f;font:15px/1.65 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;--blue:#214fb7;--gray:#4c617b;--line:#d6e0eb;--ok:#076a61;--rust:#a84121;--mono:Consolas,"SFMono-Regular",monospace}
+h1,h2,h3,p{margin:0}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+main,.bar{width:min(1190px,calc(100% - 72px));margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,nav,.brand,.head,.key,.row,.switch,.duo,.call{display:flex;align-items:center;gap:16px}
+.bar,.head,.key{justify-content:space-between}
+.bar{height:56px}.brand{gap:12px;font-weight:700;font-size:16px;letter-spacing:.02em}
+.mark{width:26px;height:26px;border-radius:6px;background:#204db6;position:relative;overflow:hidden}
+.mark:before,.mark:after{content:"";position:absolute;top:6px;width:8px;height:11px;border:2px solid white;border-right:0;border-left:0}
+.mark:before{left:0;border-right:2px solid white;border-radius:0 4px 4px 0}
+.mark:after{right:0;border-left:2px solid white;border-radius:4px 0 0 4px}
+nav{font-size:14px;gap:23px}nav a{color:var(--gray)}nav a:first-child{color:var(--blue)}
+.head{padding:26px 0 20px;align-items:end}.head h1{font-size:32px;line-height:1.36;letter-spacing:.01em}.head p{margin-top:7px;color:var(--gray)}
+.sub,.cap,small{color:var(--gray);font-size:13px}
+h2{font-size:21px;line-height:1.45}h3{font-size:17px;line-height:1.5}
+.panel,.evidence,.lower{background:white;border:1px solid #cdd9e7;border-radius:10px;overflow:hidden}
+.switch{gap:5px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);background:#fafbfd}
+.switch b{font-size:13px;margin-right:9px;letter-spacing:.06em;color:var(--gray)}
+.switch label,.jump{cursor:pointer;color:#354d6d;font-size:14px;font-weight:600;border-radius:6px;padding:6px 13px}
+.switch label:hover,.jump:hover{background:#edf2fb}.jump{background:#e5edfc;color:#1f4dae;white-space:nowrap}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.view,.proof{display:none}.view{grid-template-columns:29% minmax(0,1fr)}
+.brief{background:#f4f8ff;border-right:1px solid var(--line);padding:24px 24px 20px;display:flex;flex-direction:column}
+.brief h3{color:#234d9f;font-size:14px}.big{font:600 41px/1.3 var(--mono);letter-spacing:-.04em;color:#153b87;margin:6px 0 0}
+.metric{margin-top:19px;border-top:1px solid #cedcee;padding-top:16px}
+.metric b{display:block;font:600 22px/1.4 var(--mono);color:#18385f}
+.brief p,.explain{font-size:14px;color:#354e69;margin-top:5px}
+.em{color:var(--blue);font-weight:650}.note{margin-top:auto;padding-top:12px;font-size:13px;color:#4b607c}
+.chart{padding:22px 24px 18px}.key{gap:6px;flex-wrap:wrap}.key>span{font-size:13px;color:#4b607c}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:10px;text-align:right;white-space:nowrap;border-bottom:1px solid #e3e9f1;line-height:1.44}thead th{font-size:13px;color:#4e637d;background:#f3f6fa;font-weight:500}
+th{text-align:left}thead th:not(:first-child){text-align:right}
+tbody tr:last-child>*{border-bottom:0}tbody tr:hover{background:#f5f9ff}td{font-family:var(--mono)}
+.case{font-weight:500}.case span{font:13px var(--mono);margin-right:9px;color:#586f8e}
+.chart table{margin:14px 0 10px;table-layout:fixed}.chart th,.chart td{padding:9px 7px}.chart th:first-child{width:21%}.chart th:nth-child(2),.chart th:nth-child(3){width:15%}.chart th:nth-child(4){width:16%}.chart th:last-child{text-align:center}.chart td:nth-child(3){font-weight:700}
+.pos{color:var(--ok)}.neg{color:var(--rust)}.tie{color:#657993}
+.track{position:relative;display:block;width:100%;height:14px;background:linear-gradient(90deg,transparent 24.6%,#e2e9f2 24.6% 25%,transparent 25% 49.6%,#e2e9f2 49.6% 50%,transparent 50% 74.6%,#e2e9f2 74.6% 75%,transparent 75%)}
+.track:before{content:"";position:absolute;left:14%;top:-4px;bottom:-4px;width:1px;background:#99acc5}.track i{position:absolute;top:1px;height:12px;border-radius:2px}
+.pos .track i{left:14%;background:#0c8176}.neg .track i{right:86%;background:#cb613e}
+.footnote{border-top:1px solid var(--line);padding:12px 18px;font-size:13px;color:#4c617b}
+.section{margin-top:30px;margin-bottom:14px}.section p{color:var(--gray);margin-top:4px;font-size:14px}
+.proof{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);padding:22px 24px;gap:26px;align-items:center}.proof p{font-size:14px;color:#3d526e;margin:9px 0}
+.proof h3{font-size:19px}.proof .action{padding:10px 14px;background:#f0f6ff;border-left:3px solid var(--blue);margin:15px 0 4px;color:#1c406d}
+.proof table th,.proof table td{padding:9px 7px}.proof .trace{background:#f5f8fc;border-radius:7px;padding:16px 18px}.trace p{margin:6px 0 10px}
+.linkrow{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-top:11px}
+.lower{padding:18px 22px}.lower h3{margin:2px 0 12px}.lower p{font-size:14px;color:var(--gray);margin-top:12px}
+.roll{overflow-x:auto}tr.pick{background:#e9f1ff;color:#163f8c;font-weight:650}
+code{font:13px var(--mono);overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.two p{margin-top:7px}
+details{border-top:1px solid var(--line);margin-top:17px;padding:12px 0 0}summary{cursor:pointer;color:#1c499e;font-weight:600;font-size:14px}details .roll{margin-top:14px}
+footer{padding:18px 0 36px;color:var(--gray);font-size:13px}
+@media(max-width:1040px){main,.bar{width:calc(100% - 32px)}.view{grid-template-columns:1fr}.brief{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;border-right:0;border-bottom:1px solid var(--line);padding:14px 19px}.metric{padding:0 0 0 14px;margin:0;border:0;border-left:1px solid var(--line)}.note{grid-column:1/-1;padding:0}.big{font-size:31px}.proof{grid-template-columns:1fr;gap:15px}.chart{padding:16px}.head h1{font-size:27px}.two{grid-template-columns:1fr}.head .jump{display:none}}
+@media(max-width:700px){nav a:not(:first-child){display:none}.bar{height:48px}.head{padding:18px 0 14px}.head h1{font-size:23px}.head p{font-size:14px}.switch{padding:9px;gap:3px}.switch b{width:100%;margin:0 0 2px 4px}.switch label{font-size:13px;padding:6px 9px}.brief{grid-template-columns:1fr 1fr;gap:8px;padding:12px}.brief>div:first-child{grid-column:1/-1}.brief p{font-size:13px}.big{font-size:28px}.metric{padding:5px 0;border:none;border-top:1px solid var(--line)}.metric b{font-size:17px}.sub,.cap,small,.note,.footnote{font-size:12px}.chart{padding:13px 9px}.chart th,.chart td{padding:8px 2px;font-size:12px}.chart .case span{display:none}.chart th:first-child{width:25%}.chart th:nth-child(2),.chart th:nth-child(3){width:18%}.chart th:nth-child(4){width:22%}.chart th:last-child{font-size:0}.chart th:last-child:after{content:"净改善";font-size:11px}.key h3{font-size:15px}.section{margin-top:22px}h2{font-size:19px}.proof,.lower{padding:14px}.proof h3{font-size:17px}.proof table th,.proof table td{padding:8px 5px}.footnote{padding:10px}.chart table{margin:9px 0}.case{white-space:normal}}
+@media(max-width:440px){.chart th:last-child,.chart tr td:last-child{display:none}.chart th:first-child{width:27%}.chart th:nth-child(2),.chart th:nth-child(3){width:22%}.chart th:nth-child(4){width:29%}.chart .case{font-size:12px}.metric b{font-size:16px}.proof table{font-size:13px}}
+@media print{header,.switch,.jump{display:none}.panel,.lower,.evidence{overflow:visible;border:0}main{width:100%}.proof{display:grid!important;break-inside:avoid;border-top:1px solid #ccd5e1}.two,.lower,table{break-inside:avoid}*{print-color-adjust:exact}.roll{overflow:visible}.head{padding:0 0 10px}td,th{padding:5px 4px;font-size:12px}}
+#b0:checked~.switch label[for="b0"]{background:#214fb7;color:#fff}#b0:checked~#panel-b0{display:grid}#b0:focus-visible~.switch label[for="b0"]{outline:3px solid #8ba7ed;outline-offset:1px}
+#b1:checked~.switch label[for="b1"]{background:#214fb7;color:#fff}#b1:checked~#panel-b1{display:grid}#b1:focus-visible~.switch label[for="b1"]{outline:3px solid #8ba7ed;outline-offset:1px}
+#b2:checked~.switch label[for="b2"]{background:#214fb7;color:#fff}#b2:checked~#panel-b2{display:grid}#b2:focus-visible~.switch label[for="b2"]{outline:3px solid #8ba7ed;outline-offset:1px}
+#b3:checked~.switch label[for="b3"]{background:#214fb7;color:#fff}#b3:checked~#panel-b3{display:grid}#b3:focus-visible~.switch label[for="b3"]{outline:3px solid #8ba7ed;outline-offset:1px}
+#b4:checked~.switch label[for="b4"]{background:#214fb7;color:#fff}#b4:checked~#panel-b4{display:grid}#b4:focus-visible~.switch label[for="b4"]{outline:3px solid #8ba7ed;outline-offset:1px}
+#b5:checked~.switch label[for="b5"]{background:#214fb7;color:#fff}#b5:checked~#panel-b5{display:grid}#b5:focus-visible~.switch label[for="b5"]{outline:3px solid #8ba7ed;outline-offset:1px}
+#m0:checked~.switch label[for="m0"]{background:#214fb7;color:#fff}#m0:checked~#panel-m0{display:grid}#m0:focus-visible~.switch label[for="m0"]{outline:3px solid #8ba7ed;outline-offset:1px}
+#m1:checked~.switch label[for="m1"]{background:#214fb7;color:#fff}#m1:checked~#panel-m1{display:grid}#m1:focus-visible~.switch label[for="m1"]{outline:3px solid #8ba7ed;outline-offset:1px}
+#m2:checked~.switch label[for="m2"]{background:#214fb7;color:#fff}#m2:checked~#panel-m2{display:grid}#m2:focus-visible~.switch label[for="m2"]{outline:3px solid #8ba7ed;outline-offset:1px}
+#m3:checked~.switch label[for="m3"]{background:#214fb7;color:#fff}#m3:checked~#panel-m3{display:grid}#m3:focus-visible~.switch label[for="m3"]{outline:3px solid #8ba7ed;outline-offset:1px}
+#m4:checked~.switch label[for="m4"]{background:#214fb7;color:#fff}#m4:checked~#panel-m4{display:grid}#m4:focus-visible~.switch label[for="m4"]{outline:3px solid #8ba7ed;outline-offset:1px}</style></head>
+<body>
+<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true"></span>RTL Optimizer</div><nav><a href="rtl-workflow-v22.html">← 返回流程图</a><a href="#proofs">有效环节</a><a href="#bench">专项消融</a><a href="#history">历史版本</a></nav></div></header>
+<main>
+<div class="head"><div><h1>v2.2 的提升来自哪里？</h1><p>组合除法靠共享进位链，流水加法靠证明通过后继续改写。模拟隐藏题的四个得分与旧版相同。</p></div><a class="jump" href="#proofs">查看关键证据 ↓</a></div>
+<section class="panel" aria-label="选择对照版本查看逐题差值"><input type="radio" id="b0" name="b" aria-controls="panel-b0" checked><input type="radio" id="b1" name="b" aria-controls="panel-b1"><input type="radio" id="b2" name="b" aria-controls="panel-b2"><input type="radio" id="b3" name="b" aria-controls="panel-b3"><input type="radio" id="b4" name="b" aria-controls="panel-b4"><input type="radio" id="b5" name="b" aria-controls="panel-b5"><div class="switch"><b>对照版本</b><label for="b0">同批 A 原始</label><label for="b1">同批 A 参数复核</label><label for="b2">v2.1 精调</label><label for="b3">v2.1 初版</label><label for="b4">历史 run1</label><label for="b5">历史 run2</label></div>
+<div id="panel-b0" class="view"><aside class="brief"><div><h3>公开 8 题 · 平均 J 降幅</h3><div class="big">4.60%</div><p><code>0.768535 → 0.73321</code></p></div>
+<div class="metric"><b>84.78%</b><p>case4 与 case7 合计占八题净改善的比例</p></div>
+<div class="metric"><b>Token −17.54%</b><p>256,572 → 211,574</p></div>
+<div class="note">同模型、同批次，各跑一次。A 组保留归档原分，case7 未通过事后参数复核。</div></aside>
+<div class="chart"><div class="key"><h3>同批 A 原始 与 v2.2 D</h3><span>新版 5 胜 · 1 平 · 2 负</span></div>
+<table><thead><tr><th>公开题</th><th>对照 J</th><th>新版 J</th><th>净改善</th><th>退步 ← 0 → 改善</th></tr></thead><tbody>
+<tr><th class="case"><span>case1</span>桶形移位</th><td>0.77885</td><td>0.77817</td><td class="pos">+0.00068</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:0.323%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case2</span>浮点舍入</th><td>0.68015</td><td>0.62573</td><td class="pos">+0.05442</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:25.849500000000003%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case3</span>定点减法</th><td>0.79585</td><td>0.80000</td><td class="neg">−0.00415</td><td class="neg"><span class="track" aria-hidden="true"><i style="width:1.97125%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case4</span>组合除法</th><td>0.80000</td><td>0.69810</td><td class="pos">+0.10190</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:48.4025%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case5</span>累加器</th><td>0.80000</td><td>0.80000</td><td class="tie">0.00000</td><td class="tie"><span class="track" aria-hidden="true"><i style="width:0%;min-width:0px"></i></span></td></tr>
+<tr><th class="case"><span>case6</span>栈缓冲</th><td>0.74731</td><td>0.74557</td><td class="pos">+0.00174</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:0.8265%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case7</span>流水加法</th><td>0.77556</td><td>0.63784</td><td class="pos">+0.13772</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:65.417%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case8</span>时序除法</th><td>0.77056</td><td>0.78024</td><td class="neg">−0.00968</td><td class="neg"><span class="track" aria-hidden="true"><i style="width:4.598%;min-width:1px"></i></span></td></tr>
+</tbody></table>
+<div class="cap">净改善 = 对照 J − 新版 J，正值更好。八题合计 0.28263，其中两道专项题合计 0.23962。</div></div></div>
+<div id="panel-b1" class="view"><aside class="brief"><div><h3>公开 8 题 · 平均 J 降幅</h3><div class="big">4.97%</div><p><code>0.77159 → 0.73321</code></p></div>
+<div class="metric"><b>85.99%</b><p>case4 与 case7 合计占八题净改善的比例</p></div>
+<div class="metric"><b>Token −17.54%</b><p>256,572 → 211,574</p></div>
+<div class="note">把 A 组未通过参数复核的 case7 按原版 0.8 计。此为重计情景，未重跑候选选择，Token 沿用原记录。</div></aside>
+<div class="chart"><div class="key"><h3>同批 A 参数复核 与 v2.2 D</h3><span>新版 5 胜 · 1 平 · 2 负</span></div>
+<table><thead><tr><th>公开题</th><th>对照 J</th><th>新版 J</th><th>净改善</th><th>退步 ← 0 → 改善</th></tr></thead><tbody>
+<tr><th class="case"><span>case1</span>桶形移位</th><td>0.77885</td><td>0.77817</td><td class="pos">+0.00068</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:0.323%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case2</span>浮点舍入</th><td>0.68015</td><td>0.62573</td><td class="pos">+0.05442</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:25.849500000000003%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case3</span>定点减法</th><td>0.79585</td><td>0.80000</td><td class="neg">−0.00415</td><td class="neg"><span class="track" aria-hidden="true"><i style="width:1.97125%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case4</span>组合除法</th><td>0.80000</td><td>0.69810</td><td class="pos">+0.10190</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:48.4025%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case5</span>累加器</th><td>0.80000</td><td>0.80000</td><td class="tie">0.00000</td><td class="tie"><span class="track" aria-hidden="true"><i style="width:0%;min-width:0px"></i></span></td></tr>
+<tr><th class="case"><span>case6</span>栈缓冲</th><td>0.74731</td><td>0.74557</td><td class="pos">+0.00174</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:0.8265%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case7</span>流水加法</th><td>0.80000</td><td>0.63784</td><td class="pos">+0.16216</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:77.026%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case8</span>时序除法</th><td>0.77056</td><td>0.78024</td><td class="neg">−0.00968</td><td class="neg"><span class="track" aria-hidden="true"><i style="width:4.598%;min-width:1px"></i></span></td></tr>
+</tbody></table>
+<div class="cap">净改善 = 对照 J − 新版 J，正值更好。八题合计 0.30707，其中两道专项题合计 0.26406。</div></div></div>
+<div id="panel-b2" class="view"><aside class="brief"><div><h3>公开 8 题 · 平均 J 降幅</h3><div class="big">6.83%</div><p><code>0.78698 → 0.73321</code></p></div>
+<div class="metric"><b>61.38%</b><p>case4 与 case7 合计占八题净改善的比例</p></div>
+<div class="metric"><b>Token −39.71%</b><p>350,930 → 211,574</p></div>
+<div class="note">历史批次的运行条件与本批不同。这一页用于观察变化，不单独归因于版本升级。</div></aside>
+<div class="chart"><div class="key"><h3>v2.1 精调 与 v2.2 D</h3><span>新版 6 胜 · 1 平 · 1 负</span></div>
+<table><thead><tr><th>公开题</th><th>对照 J</th><th>新版 J</th><th>净改善</th><th>退步 ← 0 → 改善</th></tr></thead><tbody>
+<tr><th class="case"><span>case1</span>桶形移位</th><td>0.80000</td><td>0.77817</td><td class="pos">+0.02183</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:10.36925%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case2</span>浮点舍入</th><td>0.71443</td><td>0.62573</td><td class="pos">+0.08870</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:42.1325%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case3</span>定点减法</th><td>0.80000</td><td>0.80000</td><td class="tie">0.00000</td><td class="tie"><span class="track" aria-hidden="true"><i style="width:0%;min-width:0px"></i></span></td></tr>
+<tr><th class="case"><span>case4</span>组合除法</th><td>0.80000</td><td>0.69810</td><td class="pos">+0.10190</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:48.4025%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case5</span>累加器</th><td>0.79411</td><td>0.80000</td><td class="neg">−0.00589</td><td class="neg"><span class="track" aria-hidden="true"><i style="width:2.79775%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case6</span>栈缓冲</th><td>0.80000</td><td>0.74557</td><td class="pos">+0.05443</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:25.85425%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case7</span>流水加法</th><td>0.80000</td><td>0.63784</td><td class="pos">+0.16216</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:77.026%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case8</span>时序除法</th><td>0.78730</td><td>0.78024</td><td class="pos">+0.00706</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:3.3535%;min-width:1px"></i></span></td></tr>
+</tbody></table>
+<div class="cap">净改善 = 对照 J − 新版 J，正值更好。八题合计 0.43019，其中两道专项题合计 0.26406。</div></div></div>
+<div id="panel-b3" class="view"><aside class="brief"><div><h3>公开 8 题 · 平均 J 降幅</h3><div class="big">6.61%</div><p><code>0.78514 → 0.73321</code></p></div>
+<div class="metric"><b>63.56%</b><p>case4 与 case7 合计占八题净改善的比例</p></div>
+<div class="metric"><b>Token −10.81%</b><p>237,223 → 211,574</p></div>
+<div class="note">历史批次的运行条件与本批不同。这一页用于观察变化，不单独归因于版本升级。</div></aside>
+<div class="chart"><div class="key"><h3>v2.1 初版 与 v2.2 D</h3><span>新版 4 胜 · 1 平 · 3 负</span></div>
+<table><thead><tr><th>公开题</th><th>对照 J</th><th>新版 J</th><th>净改善</th><th>退步 ← 0 → 改善</th></tr></thead><tbody>
+<tr><th class="case"><span>case1</span>桶形移位</th><td>0.80000</td><td>0.77817</td><td class="pos">+0.02183</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:10.36925%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case2</span>浮点舍入</th><td>0.78590</td><td>0.62573</td><td class="pos">+0.16017</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:76.08075000000001%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case3</span>定点减法</th><td>0.78285</td><td>0.80000</td><td class="neg">−0.01715</td><td class="neg"><span class="track" aria-hidden="true"><i style="width:8.146249999999998%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case4</span>组合除法</th><td>0.80000</td><td>0.69810</td><td class="pos">+0.10190</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:48.4025%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case5</span>累加器</th><td>0.80000</td><td>0.80000</td><td class="tie">0.00000</td><td class="tie"><span class="track" aria-hidden="true"><i style="width:0%;min-width:0px"></i></span></td></tr>
+<tr><th class="case"><span>case6</span>栈缓冲</th><td>0.74504</td><td>0.74557</td><td class="neg">−0.00053</td><td class="neg"><span class="track" aria-hidden="true"><i style="width:0.25175%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case7</span>流水加法</th><td>0.80000</td><td>0.63784</td><td class="pos">+0.16216</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:77.026%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case8</span>时序除法</th><td>0.76729</td><td>0.78024</td><td class="neg">−0.01295</td><td class="neg"><span class="track" aria-hidden="true"><i style="width:6.15125%;min-width:1px"></i></span></td></tr>
+</tbody></table>
+<div class="cap">净改善 = 对照 J − 新版 J，正值更好。八题合计 0.41543，其中两道专项题合计 0.26406。</div></div></div>
+<div id="panel-b4" class="view"><aside class="brief"><div><h3>公开 8 题 · 平均 J 降幅</h3><div class="big">7.07%</div><p><code>0.78899 → 0.73321</code></p></div>
+<div class="metric"><b>59.17%</b><p>case4 与 case7 合计占八题净改善的比例</p></div>
+<div class="metric"><b>Token +52.75%</b><p>138,512 → 211,574</p></div>
+<div class="note">历史批次的运行条件与本批不同。这一页用于观察变化，不单独归因于版本升级。</div></aside>
+<div class="chart"><div class="key"><h3>历史 run1 与 v2.2 D</h3><span>新版 6 胜 · 1 平 · 1 负</span></div>
+<table><thead><tr><th>公开题</th><th>对照 J</th><th>新版 J</th><th>净改善</th><th>退步 ← 0 → 改善</th></tr></thead><tbody>
+<tr><th class="case"><span>case1</span>桶形移位</th><td>0.78398</td><td>0.77817</td><td class="pos">+0.00581</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:2.75975%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case2</span>浮点舍入</th><td>0.80000</td><td>0.62573</td><td class="pos">+0.17427</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:82.77825%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case3</span>定点减法</th><td>0.80000</td><td>0.80000</td><td class="tie">0.00000</td><td class="tie"><span class="track" aria-hidden="true"><i style="width:0%;min-width:0px"></i></span></td></tr>
+<tr><th class="case"><span>case4</span>组合除法</th><td>0.80000</td><td>0.69810</td><td class="pos">+0.10190</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:48.4025%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case5</span>累加器</th><td>0.77741</td><td>0.80000</td><td class="neg">−0.02259</td><td class="neg"><span class="track" aria-hidden="true"><i style="width:10.73025%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case6</span>栈缓冲</th><td>0.75246</td><td>0.74557</td><td class="pos">+0.00689</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:3.2727500000000003%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case7</span>流水加法</th><td>0.80000</td><td>0.63784</td><td class="pos">+0.16216</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:77.026%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case8</span>时序除法</th><td>0.79810</td><td>0.78024</td><td class="pos">+0.01786</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:8.483500000000001%;min-width:1px"></i></span></td></tr>
+</tbody></table>
+<div class="cap">净改善 = 对照 J − 新版 J，正值更好。八题合计 0.44630，其中两道专项题合计 0.26406。</div></div></div>
+<div id="panel-b5" class="view"><aside class="brief"><div><h3>公开 8 题 · 平均 J 降幅</h3><div class="big">8.14%</div><p><code>0.79820 → 0.73321</code></p></div>
+<div class="metric"><b>50.79%</b><p>case4 与 case7 合计占八题净改善的比例</p></div>
+<div class="metric"><b>Token +81.26%</b><p>116,721 → 211,574</p></div>
+<div class="note">历史批次的运行条件与本批不同。这一页用于观察变化，不单独归因于版本升级。</div></aside>
+<div class="chart"><div class="key"><h3>历史 run2 与 v2.2 D</h3><span>新版 6 胜 · 2 平 · 0 负</span></div>
+<table><thead><tr><th>公开题</th><th>对照 J</th><th>新版 J</th><th>净改善</th><th>退步 ← 0 → 改善</th></tr></thead><tbody>
+<tr><th class="case"><span>case1</span>桶形移位</th><td>0.80000</td><td>0.77817</td><td class="pos">+0.02183</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:10.36925%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case2</span>浮点舍入</th><td>0.80000</td><td>0.62573</td><td class="pos">+0.17427</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:82.77825%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case3</span>定点减法</th><td>0.80000</td><td>0.80000</td><td class="tie">0.00000</td><td class="tie"><span class="track" aria-hidden="true"><i style="width:0%;min-width:0px"></i></span></td></tr>
+<tr><th class="case"><span>case4</span>组合除法</th><td>0.80000</td><td>0.69810</td><td class="pos">+0.10190</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:48.4025%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case5</span>累加器</th><td>0.80000</td><td>0.80000</td><td class="tie">0.00000</td><td class="tie"><span class="track" aria-hidden="true"><i style="width:0%;min-width:0px"></i></span></td></tr>
+<tr><th class="case"><span>case6</span>栈缓冲</th><td>0.80000</td><td>0.74557</td><td class="pos">+0.05443</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:25.85425%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case7</span>流水加法</th><td>0.80000</td><td>0.63784</td><td class="pos">+0.16216</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:77.026%;min-width:1px"></i></span></td></tr>
+<tr><th class="case"><span>case8</span>时序除法</th><td>0.78558</td><td>0.78024</td><td class="pos">+0.00534</td><td class="pos"><span class="track" aria-hidden="true"><i style="width:2.5365%;min-width:1px"></i></span></td></tr>
+</tbody></table>
+<div class="cap">净改善 = 对照 J − 新版 J，正值更好。八题合计 0.51993，其中两道专项题合计 0.26406。</div></div></div>
+<div class="footnote">J 越低越好。J = 0.5 × 面积比 + 0.3 × 时延比，原版为 0.8。均值包含保留原版的题。净改善占比按两题的 J 差值之和除以八题的 J 差值之和计算，属于本批结果分解。</div></section>
+<div id="proofs" class="section"><h2>从候选生成到实际交付，哪些环节起了作用？</h2><p>点击环节查阅证据。分组实验说明不同配置的表现，逐轮记录解释具体候选为何通过、被修补或被拒绝。</p></div>
+<section class="evidence" aria-label="按环节显示证据"><input type="radio" id="m0" name="m" aria-controls="panel-m0" checked><input type="radio" id="m1" name="m" aria-controls="panel-m1"><input type="radio" id="m2" name="m" aria-controls="panel-m2"><input type="radio" id="m3" name="m" aria-controls="panel-m3"><input type="radio" id="m4" name="m" aria-controls="panel-m4"><div class="switch"><b>查看证据</b><label for="m0">证明调度</label><label for="m1">结构改写</label><label for="m2">参数终审</label><label for="m3">反例与回退</label><label for="m4">尚待验证</label></div><div class="proof" id="panel-m0"><article><h3>case7 的关键在第一轮</h3><p>C、D 各三次首轮都生成了同一份 RTL，文件哈希完全一致，J 同为 0.70550。C 组先跑 ABC PDR，三次都超时，随后只拿到有界通过。D 组优先用 Bitwuzla 做归纳证明，三次都证明成功。</p><p>代码只有在上一步结构获得 PROVEN 后才开放后续方案。C 组下一轮转向模型，D 组继续尝试精简复位、分块预求和及两者组合，三次都交付了第 4 轮。</p><p class="action">保留算术流水线的求解器调度。比较证明覆盖率时，也记录因此能继续尝试的结构。</p><div class="linkrow"><a href="../output/v22_live_c4_c7/public/1/C/case7/summary.json">C 组记录 ↗</a><a href="../output/v22_live_c4_c7/public/1/D/case7/summary.json">D 组记录 ↗</a><a href="../src/optimizer/structures.py#L12">结构依赖 ↗</a><a href="../src/workflow/graph.py#L1191">通过条件 ↗</a></div></article><div><div class="roll"><table class=""><thead><tr><th>同一份首轮候选</th><th>C · PDR</th><th>D · Bitwuzla</th></tr></thead><tbody><tr><th>重复 1</th><td>超时 25.095 s</td><td>证明 1.438 s</td></tr>
+<tr><th>重复 2</th><td>超时 25.045 s</td><td>证明 0.846 s</td></tr>
+<tr><th>重复 3</th><td>超时 25.063 s</td><td>证明 1.509 s</td></tr>
+<tr class="pick"><th>最终平均 J</th><td>0.74545</td><td>0.63784</td></tr></tbody></table></div><p class="sub">时间只统计首个求解器。D 还同时更改了搜索策略，不能把组间全部差值归给一个开关。</p></div></div>
+<div class="proof" id="panel-m1"><article><h3>case4 的两步改写都带来了收益</h3><p>B 组只有验证和补丁改进，三次均保留原版。C 组新增对比较与减法链的识别，先共享进位链，再用异或逻辑选择余数。三次都通过终审，D 组复现了相同得分。</p><p>核对文件发现，case4 和 case7 的零 Token 实验各自产出的 RTL，分别与 D 组三次专项及一次全量交付的 SHA-256 完全一致。两题在本批默认运行的后续模型轮次都没有刷新交付结果。</p><p class="action">保留这两类通用结构。对已证明且收益明显的候选，比较直接终审与再精修一轮的收益和成本。</p><div class="linkrow"><a href="../output/v22_live_full_ad_r1/public/1/D/case4/summary.json">case4 逐轮数据 ↗</a><a href="../output/v22_verify_c4/case4/report.md">零 Token 除法 ↗</a><a href="../output/v22_verify_c7/case7/report.md">零 Token 加法 ↗</a></div></article><div><div class="roll"><table class=""><thead><tr><th>case4 结构</th><th>面积 µm²</th><th>时延 ps</th><th>J</th></tr></thead><tbody><tr><th>原版</th><td>840.560</td><td>2775.26</td><td>0.80000</td></tr>
+<tr><th>共享进位</th><td>787.360</td><td>2711.75</td><td>0.76149</td></tr>
+<tr class="pick"><th>异或选择</th><td>689.738</td><td>2662.54</td><td>0.69810</td></tr></tbody></table></div><p class="sub">全量 D 组两题共使用 69,776 Token，占公开题的 32.98%。零 Token 对照来自独立批次，未直接测得提前停止后的总耗时。</p></div></div>
+<div class="proof" id="panel-m2"><article><h3>参数复核挡住了默认位宽下的假通过</h3><p>A 在 case7 专项交付三份，全量交付一份。用 DATA_WIDTH=80、STG_WIDTH=20 复核，四份都出现形式化反例。B 组在运行时就拦下两个违规候选。</p><p>第 2 次专项的首选被拒后，B 转交合格的下一名。第 3 次没有合格替代，退回原版。这也解释了为什么加入检查后，B 的表面均值反而变差。</p><p class="action">把参数终审列为正确性保障。保留原始记录，再单列统一参数口径的重计结果。</p><div class="linkrow"><a href="../output/v22_review/trial/checks.json">复核记录 ↗</a><a href="../output/v22_live_c4_c7/public/2/B/case7/report.md">改交下一名 ↗</a><a href="../output/v22_live_c4_c7/public/3/B/case7/report.md">回退原版 ↗</a></div></article><div><div class="roll"><table class=""><thead><tr><th>case7 专项</th><th>原首选 J</th><th>复核结果</th><th>交付 J</th></tr></thead><tbody><tr><th>B · 第 2 次</th><td>0.7654</td><td>拒绝</td><td>0.77399</td></tr>
+<tr><th>B · 第 3 次</th><td>0.7756</td><td>拒绝</td><td>0.80000</td></tr>
+<tr class="pick"><th>D · 三次</th><td>0.6378</td><td>通过</td><td>0.63784</td></tr></tbody></table></div><p class="sub">D 的两个参数点为 80/20 与 72/16。有限的参数抽检不能覆盖任意位宽。</p></div></div>
+<div class="proof" id="panel-m3"><article><h3>case2 修补后交付，case3 终审后回退</h3><p>case2 首轮的四态检查发现无效舍入模式下输出的 X 范围不符。补丁显式恢复了整字未知值，修补后文件被选中，最终 J 为 0.62573。</p><p>case3 第 3 轮候选通过内部二态证明，但两套终审仿真都失败。队列里没有其他更优候选，所以交付原版。此前在独立副本上只扩大敏感列表即通过复核，未计入自动成绩。</p><p class="action">保留独立终审。对显式敏感列表且读取派生量的组合逻辑，优先在搜索循环内做四态仿真。</p><div class="linkrow"><a href="../output/v22_live_full_ad_r1/public/1/D/case2/summary.json">四态反例 ↗</a><a href="../output/v22_live_full_ad_r1/public/1/D/case2/candidates/r1_d34cb013_p1.v">修补后的 RTL ↗</a><a href="../output/v22_live_full_ad_r1/public/1/D/case3/final_verify/attempt_1_r3_ebcb8aee/unified_eval_out/summary.json">仿真差异 ↗</a></div></article><div><div class="roll"><table class=""><thead><tr><th>交付过程</th><th>case2</th><th>case3</th></tr></thead><tbody><tr><th>相关轮次</th><td>第 1 轮</td><td>第 3 轮</td></tr>
+<tr><th>修补后候选 J</th><td>0.62573</td><td>0.72199</td></tr>
+<tr><th>终审</th><td>通过</td><td>拒绝</td></tr>
+<tr class="pick"><th>交付 J</th><td>0.62573</td><td>0.80000</td></tr></tbody></table></div><p class="sub">这两项是具体案例证据。反例修补已存在于旧流程，不能把完整的版本差额都计作修补模块收益。</p></div></div>
+<div class="proof" id="panel-m4"><article><h3>规划模式有潜力，默认启用还缺对照</h3><p>开启模型规划后仅测一次。case7 从 0.63784 进一步到 0.63099，第 2 轮的规划选择与默认策略相同，第 5 轮才通过精修获得更低的 J。</p><p>20 个 D 组任务的记录中没有一次触发额外搜索机会。case7 专项的四个结构候选在 D 组均直接通过首选求解器，未依赖后续的有界证明升级。</p><p class="action">先把规划维持为可选项。固定预算，分别开关规划和后续精修，至少再做三次成对运行。</p><div class="linkrow"><a href="../output/v22_live_c4_c7_model_plans/public/1/D/case7/summary.json">模型规划记录 ↗</a><a href="../src/workflow/budget.py">额外搜索条件 ↗</a></div></article><div><div class="roll"><table class=""><thead><tr><th>case7 专项</th><th>默认 D</th><th>开启规划</th></tr></thead><tbody><tr><th>样本数</th><td>3</td><td>1</td></tr>
+<tr><th>平均 J</th><td>0.63784</td><td>0.63099</td></tr>
+<tr><th>平均 Token</th><td>26,900</td><td>43,902</td></tr>
+<tr class="pick"><th>时延 ps</th><td>440.24</td><td>419.74</td></tr></tbody></table></div><p class="sub">此次规划版比默认 D 的单次平均多用 63.2% Token，时延缩短 20.50 ps，面积增加 18.62 µm²。</p></div></div></section>
+<div class="section" id="bench"><h2>逐层增加能力，结果怎么变？</h2><p>case4、case7 各跑 3 次。每行包含 6 次任务，使用同一模型和工艺库。B、C、D 逐层累加。</p></div>
+<section class="lower">
+<div class="roll"><table class=""><thead><tr><th>变体与新增能力</th><th>case4 平均 J</th><th>case7 平均 J</th><th>两题平均 J</th><th>总 Token</th><th>累计秒数</th><th>估算费用</th></tr></thead><tbody><tr class="normal"><th>A　v2.1 快照</th><td>0.80000</td><td>0.75520</td><td>0.77760</td><td>372,992</td><td>764.3</td><td>¥1.3307</td></tr>
+<tr class="normal"><th>B　加参数终审与补丁检查</th><td>0.80000</td><td>0.78640</td><td>0.79320</td><td>347,760</td><td>797.5</td><td>¥1.3387</td></tr>
+<tr class="normal"><th>C　加确定性结构改写</th><td>0.69810</td><td>0.74545</td><td>0.72177</td><td>298,807</td><td>918.0</td><td>¥1.0920</td></tr>
+<tr class="pick"><th>D　加证明调度与搜索策略</th><td>0.69810</td><td>0.63784</td><td>0.66797</td><td>173,665</td><td>526.4</td><td>¥0.6378</td></tr></tbody></table></div>
+<p><b>从 B 到 C</b>，组合除法的改善次数由 0/3 变为 3/3。<b>从 C 到 D</b>，组合除法得分持平，流水加法平均 J 降低 14.44%，该题 Token 减少 57.63%。A 的 case7 三份结果均未通过后补参数复核，表中保留当时记录。</p>
+<details><summary>展开查看 case7 的四种结构与三次专项结果</summary>
+<div class="roll"><table class=""><thead><tr><th>结构候选</th><th>面积 µm²</th><th>时延 ps</th><th>J</th></tr></thead><tbody><tr><th>预求和，保留复位</th><td>2116.828</td><td>546.67</td><td>0.70550</td></tr>
+<tr><th>预求和，精简复位</th><td>1956.430</td><td>546.67</td><td>0.67341</td></tr>
+<tr><th>分块预求和，保留复位</th><td>2213.386</td><td>440.24</td><td>0.66993</td></tr>
+<tr class="pick"><th>分块预求和，精简复位</th><td>2052.988</td><td>440.24</td><td>0.63784</td></tr></tbody></table></div>
+<p>对照第一行，精简复位减少 160.398 µm²，时延不变。分块预求和缩短 106.43 ps，但增加 96.558 µm²。两项合用的 J 最低。四种结构均从原版生成。</p>
+<div class="roll"><table class=""><thead><tr><th>case7 交付 J</th><th>重复 1</th><th>重复 2</th><th>重复 3</th></tr></thead><tbody><tr><th>A</th><td>0.76947</td><td>0.78007</td><td>0.71606</td></tr>
+<tr><th>B</th><td>0.78522</td><td>0.77399</td><td>0.80000</td></tr>
+<tr><th>C</th><td>0.67265</td><td>0.78990</td><td>0.77379</td></tr>
+<tr class="pick"><th>D</th><td>0.63784</td><td>0.63784</td><td>0.63784</td></tr></tbody></table></div>
+</details></section>
+<div class="section" id="history"><h2>历史批次与同批基线</h2><p>各行都是独立的公开 8 题整批结果。比较版本时优先看最后两行，历史数据用于追踪变化。</p></div>
+<section class="lower">
+<div class="roll"><table class=""><thead><tr><th>版本或批次</th><th>改善</th><th>面积时延双降</th><th>平均 J</th><th>总 Token</th><th>累计秒数</th><th>估算费用</th></tr></thead><tbody><tr class="normal"><th>run1</th><td>4/8</td><td>2/8</td><td>0.78899</td><td>138,512</td><td>900.5</td><td>¥0.6450</td></tr>
+<tr class="normal"><th>run2</th><td>1/8</td><td>1/8</td><td>0.79820</td><td>116,721</td><td>724.8</td><td>¥0.4135</td></tr>
+<tr class="normal"><th>v2.1 初版 · run3_pre_fix</th><td>4/8</td><td>2/8</td><td>0.78514</td><td>237,223</td><td>1740.6</td><td>¥0.8902</td></tr>
+<tr class="normal"><th>v2.1 精调 · run3</th><td>3/8</td><td>0/8</td><td>0.78698</td><td>350,930</td><td>2176.9</td><td>¥1.2761</td></tr>
+<tr class="normal"><th>A · 同批 v2.1 快照</th><td>6/8</td><td>2/8</td><td>0.768535</td><td>256,572</td><td>549.0</td><td>¥0.9012</td></tr>
+<tr class="pick"><th>D · 同批 v2.2</th><td>6/8</td><td>5/8</td><td>0.73321</td><td>211,574</td><td>505.5</td><td>¥0.7406</td></tr></tbody></table></div>
+<p>同批 A 和 D 均使用 deepseek-flash，推理设置为 none。v2.1 初版采用 Pro 探索、Flash 修补，精调版采用 Pro 探索和修补。run1、run2 沿用原始批次名称。各批测试环境与参数检查范围存在差异，累计用时为各题耗时相加。</p>
+<p>同批 A 的 case7 若按 Gold 重计，改善由 6/8 变为 5/8，平均 J 为 0.77159。该情景未重新执行旧版候选选择。新版仍有 case3 和 case8 落后于同批 A，case5 与 A 同为原版。</p>
+<details><summary>展开公开 8 题 × 6 批次的原始 J 矩阵</summary><div class="roll"><table class=""><thead><tr><th>公开题</th><th>run1</th><th>run2</th><th>v2.1 初版</th><th>v2.1 精调</th><th>A 快照</th><th>D 完整版</th></tr></thead><tbody><tr><th>case1 · 桶形移位</th><td>0.78398</td><td>0.80000</td><td>0.80000</td><td>0.80000</td><td>0.77885</td><td><b>0.77817</b></td></tr>
+<tr><th>case2 · 浮点舍入</th><td>0.80000</td><td>0.80000</td><td>0.78590</td><td>0.71443</td><td>0.68015</td><td><b>0.62573</b></td></tr>
+<tr><th>case3 · 定点减法</th><td>0.80000</td><td>0.80000</td><td>0.78285</td><td>0.80000</td><td>0.79585</td><td><b>0.80000</b></td></tr>
+<tr><th>case4 · 组合除法</th><td>0.80000</td><td>0.80000</td><td>0.80000</td><td>0.80000</td><td>0.80000</td><td><b>0.69810</b></td></tr>
+<tr><th>case5 · 累加器</th><td>0.77741</td><td>0.80000</td><td>0.80000</td><td>0.79411</td><td>0.80000</td><td><b>0.80000</b></td></tr>
+<tr><th>case6 · 栈缓冲</th><td>0.75246</td><td>0.80000</td><td>0.74504</td><td>0.80000</td><td>0.74731</td><td><b>0.74557</b></td></tr>
+<tr><th>case7 · 流水加法</th><td>0.80000</td><td>0.80000</td><td>0.80000</td><td>0.80000</td><td>0.77556</td><td><b>0.63784</b></td></tr>
+<tr><th>case8 · 时序除法</th><td>0.79810</td><td>0.78558</td><td>0.76729</td><td>0.78730</td><td>0.77056</td><td><b>0.78024</b></td></tr></tbody></table></div></details>
+</section>
+<div class="two"><section class="lower"><h3>效果能否推广到其他电路？</h3>
+<div class="roll"><table class=""><thead><tr><th>平均 J</th><th>同批 A</th><th>同批 D</th></tr></thead><tbody><tr><th>去掉 case4、7 后的 6 题</th><td>0.76212</td><td>0.75495</td></tr>
+<tr><th>再去掉 case2 后的 5 题</th><td>0.77851</td><td>0.78080</td></tr>
+<tr class="pick"><th>模拟隐藏 4 题</th><td>0.77162</td><td>0.77162</td></tr></tbody></table></div>
+<p>去掉三个主要增益来源，余下五题平均 J 略有退步。模拟隐藏题逐题同分，均有两题改善、两题保留原版。该组 Token 从 131,603 减至 121,361。现有结果无法推断真实隐藏题得分。</p></section>
+<section class="lower"><h3>下一轮实验优先做什么？</h3>
+<p><b>保留</b>　确定性结构生成、按电路类型选择证明引擎、独立终审和原版回退。前两项改变可获得的候选，后两项保护交付质量。</p>
+<p><b>优先改进</b>　把组合逻辑的敏感列表风险检查放到修补前，针对时序数据通路限制改写范围，再用未见的长模块和多端口设计做盲测。</p>
+<p><b>单独验证</b>　冻结 D 组，保持模型、预算、工艺库及并发一致，每个开关至少配对跑 3 次。分别报告 J、证明范围、回退率和成本，避免跨轮选最优。</p></section></div>
+<footer><b>2026-12-23 · 数据来源</b>　32 条历史记录与 50 条 v2.2 实验记录。均值以逐题五位小数的 J 计算。零 Token 复核、重计情景与人工实验均不计入正式成绩。页面内容可离线阅读，原始文件链接依赖本地项目目录。
+<div class="linkrow"><a href="../output/v22_review/version_comparison.csv">82 条逐题数据 ↗</a><a href="../output/v22_live_full_ad_r1/results.json">同批全量 ↗</a><a href="../output/v22_live_c4_c7/results.json">四组消融 ↗</a><a href="../output/v22_live_c4_c7_model_plans/results.json">规划对照 ↗</a><a href="v22_independent_review.md">独立评估 ↗</a><a href="rtl-workflow-v22.html">交互流程图 ↗</a></div>
+</footer></main></body></html>
+

@@ -1,0 +1,163 @@
+{
+  "historical": {
+    "case": "case7",
+    "input": "output/live_public_run1/case7/candidates/r1_bf148769.v",
+    "alternative_engine": {
+      "engine": "smtbmc bitwuzla prove",
+      "status": "PROVEN",
+      "seconds": 3.584
+    },
+    "mock_calls": 1,
+    "stop": "max_rounds_reached(1/1)",
+    "elapsed": 9.306,
+    "history": [
+      {
+        "round": 1,
+        "strategy": "state_reg_pruning",
+        "status": "PROVEN(BEST)",
+        "area": 2535.512,
+        "delay": 528.82,
+        "d_area_pct": 1.47,
+        "d_delay_pct": -9.09,
+        "drag_dim": "area",
+        "crit_summary": "a4_ff3 [0]->reg:result[62].D(12g,ltp=12)",
+        "score_j": 0.7801,
+        "note": "Accepted into ElitePool"
+      }
+    ],
+    "tokens": [
+      0,
+      0
+    ],
+    "final": {
+      "overall_status": "PASS",
+      "delivered_is_gold": false,
+      "area_um2": 2535.512,
+      "delay_ps": 528.82,
+      "depth_ltp": 12,
+      "score_j": 0.78007,
+      "proof_scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)",
+      "attempts": [
+        {
+          "cand_id": "r1_bf148769",
+          "score_j": 0.7801,
+          "passed": true,
+          "verify_status": "PROVEN",
+          "proof_scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)"
+        }
+      ]
+    },
+    "same_as_supplied": true,
+    "steps": {
+      "l0_lint": "PROVEN",
+      "l1a_clk2ff_bmc": "BOUNDED_PASS",
+      "l1b_sby_prove_abc_pdr": "PROVEN"
+    }
+  },
+  "preserved": {
+    "case": "case7",
+    "input": "output/diagnosis_c4_c7/preserved_slices.v",
+    "alternative_engine": {
+      "engine": "smtbmc bitwuzla prove",
+      "status": "PROVEN",
+      "seconds": 1.643
+    },
+    "mock_calls": 1,
+    "stop": "max_rounds_reached(1/1)",
+    "elapsed": 32.607,
+    "history": [
+      {
+        "round": 1,
+        "strategy": "state_reg_pruning",
+        "status": "BOUNDED_PASS(BEST_T2)",
+        "area": 2050.062,
+        "delay": 438.89,
+        "d_area_pct": -17.96,
+        "d_delay_pct": -24.55,
+        "drag_dim": "delay",
+        "crit_summary": "addb [33]->pre[2] [15](10g,ltp=10)",
+        "score_j": 0.6366,
+        "note": "Accepted into ElitePool"
+      }
+    ],
+    "tokens": [
+      0,
+      0
+    ],
+    "final": {
+      "overall_status": "PASS",
+      "delivered_is_gold": false,
+      "area_um2": 2050.062,
+      "delay_ps": 438.89,
+      "depth_ltp": 10,
+      "score_j": 0.63656,
+      "proof_scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)",
+      "attempts": [
+        {
+          "cand_id": "r1_f2645081",
+          "score_j": 0.6366,
+          "passed": true,
+          "verify_status": "PROVEN",
+          "proof_scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)"
+        }
+      ]
+    },
+    "same_as_supplied": true,
+    "steps": {
+      "l0_lint": "PROVEN",
+      "l1a_clk2ff_bmc": "BOUNDED_PASS",
+      "l1b_sby_prove_abc_pdr": "TIMEOUT",
+      "l1b_sby_bmc_smtbmc_bitwuzla": "BOUNDED_PASS",
+      "l2_sim": "SIM_PASS"
+    }
+  },
+  "manual": {
+    "case": "case4",
+    "input": "output/manual_opt_public/candidates/case4.v",
+    "mock_calls": 1,
+    "stop": "max_rounds_reached(1/1)",
+    "elapsed": 23.419,
+    "history": [
+      {
+        "round": 1,
+        "strategy": "cmp_sub_fusion",
+        "status": "PROVEN(BEST)",
+        "area": 689.738,
+        "delay": 2662.54,
+        "d_area_pct": -17.94,
+        "d_delay_pct": -4.06,
+        "drag_dim": "delay",
+        "crit_summary": "A [8]->odd [6](55g,ltp=62)",
+        "score_j": 0.6981,
+        "note": "Accepted into ElitePool"
+      }
+    ],
+    "tokens": [
+      0,
+      0
+    ],
+    "final": {
+      "overall_status": "PASS",
+      "delivered_is_gold": false,
+      "area_um2": 689.738,
+      "delay_ps": 2662.54,
+      "depth_ltp": 62,
+      "score_j": 0.6981,
+      "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)",
+      "attempts": [
+        {
+          "cand_id": "r1_83c574d8",
+          "score_j": 0.6981,
+          "passed": true,
+          "verify_status": "PROVEN",
+          "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)"
+        }
+      ]
+    },
+    "same_as_supplied": true,
+    "steps": {
+      "l0_lint": "PROVEN",
+      "l1_comb_fraig": "PROVEN"
+    }
+  }
+}

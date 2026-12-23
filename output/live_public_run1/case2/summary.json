@@ -1,0 +1,99 @@
+{
+  "case_id": "case2",
+  "top": "fp_rounding",
+  "is_sequential": false,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(3/3)",
+  "rounds_executed": 3,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 115.178,
+    "comb_area_um2": 115.178,
+    "seq_area_um2": 0.0,
+    "seq_ratio": 0.0,
+    "cell_count": 80,
+    "depth_ltp": 12,
+    "delay_ps": 781.59,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "XNOR2_X1",
+        12,
+        19.152
+      ],
+      [
+        "NAND4_X4",
+        3,
+        14.364
+      ],
+      [
+        "NOR4_X4",
+        3,
+        14.364
+      ],
+      [
+        "NOR2_X1",
+        14,
+        11.172
+      ],
+      [
+        "XOR2_X1",
+        7,
+        11.172
+      ],
+      [
+        "NOR4_X1",
+        6,
+        7.98
+      ],
+      [
+        "INV_X1",
+        13,
+        6.916
+      ],
+      [
+        "AOI21_X1",
+        5,
+        5.32
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "gold",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/benchmarks/public/case2/rtl.v",
+    "delivered_is_gold": true,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "gold_baseline",
+    "trust_tier": 1,
+    "area_um2": 115.178,
+    "delay_ps": 781.59,
+    "depth_ltp": 12,
+    "score_j": 0.8,
+    "attempts": [],
+    "detail": "Delivered immutable Gold baseline (no surviving superior candidate)"
+  },
+  "tokens": {
+    "prompt_tokens": 8735,
+    "completion_tokens": 8919,
+    "total_tokens": 17654,
+    "est_cost_cny": 0.08882
+  },
+  "elapsed_seconds": 90.319,
+  "llm_calls_used": 6,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "control_data_decouple",
+      "status": "FAIL(X_STATE_MISMATCH)",
+      "note": "Formal counterexample found in l1_comb_4state"
+    },
+    {
+      "round": 2,
+      "strategy": "carry_select_precompute",
+      "status": "PARSE_ERROR",
+      "note": "No Verilog module block extracted"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/live_public_run1/case2/optimized.v"
+}

@@ -1,0 +1,40 @@
+{
+  "mode": "mock",
+  "tasks": [
+    {
+      "suite": "public",
+      "case": "case1",
+      "repeat": 1,
+      "variant": "A"
+    },
+    {
+      "suite": "public",
+      "case": "case1",
+      "repeat": 1,
+      "variant": "D"
+    }
+  ],
+  "max_rounds": 1,
+  "max_cost_cny": 10.0,
+  "model": "deepseek-flash",
+  "explore": "deepseek-flash",
+  "model_plans": false,
+  "effort": "low",
+  "beam": 2,
+  "sources": {
+    "A": "30f5362ae1dc8c4018e5daedc278ab4fa8f807e49e81367d50d4786e81abf342",
+    "D": "05aa8de9b0df474df521668ec2638b3176912534eae1f96a1fa401085ea9ac4a"
+  },
+  "techlib": "9328633cbe1a219cab0d7ba55bd1465dd9deba8a9835150172111fcdaf9509bd",
+  "inputs": {
+    "case1": "9ba6557f7dae7662dbf91949bde45b41d6e7d98403442a99eb01e34f1f237061"
+  },
+  "tools": {
+    "yosys": "/opt/oss-cad-suite/bin/yosys",
+    "iverilog": "/opt/oss-cad-suite/bin/iverilog",
+    "vvp": "/opt/oss-cad-suite/bin/vvp",
+    "sby": "/opt/oss-cad-suite/bin/sby",
+    "eqy": "/opt/oss-cad-suite/bin/eqy",
+    "bitwuzla": "/opt/oss-cad-suite/bin/bitwuzla"
+  }
+}

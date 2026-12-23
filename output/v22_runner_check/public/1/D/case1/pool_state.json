@@ -1,0 +1,88 @@
+{
+  "base_area": 45.752,
+  "base_delay": 213.25,
+  "pareto_limit": 4,
+  "gold_id": "gold",
+  "anchors": {
+    "gold": "gold",
+    "best_score": "gold",
+    "best_area": "gold",
+    "best_delay": "gold"
+  },
+  "rejected_hashes": [],
+  "candidates": {
+    "gold": {
+      "cand_id": "gold",
+      "cand_hash": "cd05bb530e78f724933c441da3a43346f470d54f76634ee27b2929fa8a9bb335",
+      "rtl_path": "/mnt/c/workspace/EDA/benchmarks/public/case1/rtl.v",
+      "parent_id": "",
+      "strategy": "baseline",
+      "round_idx": 0,
+      "verify_status": "PROVEN",
+      "proof_scope": "gold_baseline",
+      "trust_tier": 1,
+      "area_um2": 45.752,
+      "delay_ps": 213.25,
+      "depth_ltp": 5,
+      "score_j": 0.8,
+      "bottleneck": {
+        "area_um2": 45.752,
+        "comb_area_um2": 45.752,
+        "seq_area_um2": 0.0,
+        "seq_ratio": 0.0,
+        "delay_ps": 213.25,
+        "ltp_depth": 5,
+        "top_cells_by_area": [
+          [
+            "MUX2_X1",
+            10,
+            18.62
+          ],
+          [
+            "MUX2_X2",
+            5,
+            11.97
+          ],
+          [
+            "NOR2_X1",
+            3,
+            2.39
+          ],
+          [
+            "NOR3_X1",
+            2,
+            2.13
+          ]
+        ],
+        "critical_path": {
+          "start": "ctrl [2]",
+          "end": "ins_00.out",
+          "gate_count": 4,
+          "gates": [
+            "BUF_X4",
+            "MUX2_X1",
+            "MUX2_X2",
+            "MUX2_X2"
+          ],
+          "max_slew_ps": 16.2,
+          "max_fanout_node": "BUF_X4(fo=7)"
+        },
+        "rtlil_patterns": [
+          "mux_cascade(mux=24,pmux=0)"
+        ],
+        "recommended_strategies": [
+          "mux_tree_restructure"
+        ],
+        "high_fanout_nodes": [
+          "$abc$50$new_n20(fo=11)",
+          "$abc$50$new_n21(fo=9)",
+          "$abc$50$new_n22(fo=8)"
+        ],
+        "j_sensitivity": "Area -10%=>dJ-0.050; Delay -10%=>dJ-0.030"
+      },
+      "is_gold": true,
+      "quarantined": false,
+      "quarantine_reason": ""
+    }
+  }
+}

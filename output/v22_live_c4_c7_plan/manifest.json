@@ -1,0 +1,175 @@
+{
+  "mode": "plan",
+  "tasks": [
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 1,
+      "variant": "A"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 1,
+      "variant": "B"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 1,
+      "variant": "C"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 1,
+      "variant": "D"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "A"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "B"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "C"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "D"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 2,
+      "variant": "B"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 2,
+      "variant": "C"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 2,
+      "variant": "D"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 2,
+      "variant": "A"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 2,
+      "variant": "B"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 2,
+      "variant": "C"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 2,
+      "variant": "D"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 2,
+      "variant": "A"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 3,
+      "variant": "C"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 3,
+      "variant": "D"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 3,
+      "variant": "A"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 3,
+      "variant": "B"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 3,
+      "variant": "C"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 3,
+      "variant": "D"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 3,
+      "variant": "A"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 3,
+      "variant": "B"
+    }
+  ],
+  "max_rounds": null,
+  "max_cost_cny": 10.0,
+  "model": "deepseek-flash",
+  "explore": "deepseek-flash",
+  "model_plans": false,
+  "effort": "low",
+  "beam": 2,
+  "sources": {
+    "A": "30f5362ae1dc8c4018e5daedc278ab4fa8f807e49e81367d50d4786e81abf342",
+    "B": "2a9268126e543d98972b77700da534b372cbcccfdb4517007dee038333aa3504",
+    "C": "2a9268126e543d98972b77700da534b372cbcccfdb4517007dee038333aa3504",
+    "D": "2a9268126e543d98972b77700da534b372cbcccfdb4517007dee038333aa3504"
+  },
+  "techlib": "9328633cbe1a219cab0d7ba55bd1465dd9deba8a9835150172111fcdaf9509bd",
+  "inputs": {
+    "case4": "ecd1b9d14290b0e3b554fde2d111a3626cc558c720ae90b2dae9782534bd5ef1",
+    "case7": "96803674c778e4ec76494d23b69c83a2468c7a7a34420e2fa65bb3041d9b3fa6"
+  },
+  "tools": {
+    "yosys": "/opt/oss-cad-suite/bin/yosys",
+    "iverilog": "/opt/oss-cad-suite/bin/iverilog",
+    "vvp": "/opt/oss-cad-suite/bin/vvp",
+    "sby": "/opt/oss-cad-suite/bin/sby",
+    "eqy": "/opt/oss-cad-suite/bin/eqy",
+    "bitwuzla": "/opt/oss-cad-suite/bin/bitwuzla"
+  }
+}

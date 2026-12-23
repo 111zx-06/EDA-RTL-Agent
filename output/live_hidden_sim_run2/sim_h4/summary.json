@@ -1,0 +1,93 @@
+{
+  "case_id": "sim_h4",
+  "top": "iter_gcd_unit",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "api_error_rollback(APIStatusError: Error code: 402 - Insufficient Balance (request_id: 3fc22849-edd8-497a-a96d-6a5761054ae2))",
+  "rounds_executed": 1,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 356.174,
+    "comb_area_um2": 256.69,
+    "seq_area_um2": 99.484,
+    "seq_ratio": 0.2793,
+    "cell_count": 230,
+    "depth_ltp": 11,
+    "delay_ps": 554.39,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFF_X1",
+        22,
+        99.484
+      ],
+      [
+        "XNOR2_X1",
+        21,
+        33.516
+      ],
+      [
+        "AOI21_X1",
+        26,
+        27.664
+      ],
+      [
+        "OAI21_X1",
+        21,
+        22.344
+      ],
+      [
+        "NOR2_X1",
+        23,
+        18.354
+      ],
+      [
+        "AOI21_X2",
+        9,
+        16.758
+      ],
+      [
+        "NAND2_X1",
+        17,
+        13.566
+      ],
+      [
+        "OAI21_X2",
+        7,
+        13.034
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "gold",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/tests/fixtures/hidden_sim/sim_h4.v",
+    "delivered_is_gold": true,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "gold_baseline",
+    "trust_tier": 1,
+    "area_um2": 356.174,
+    "delay_ps": 554.39,
+    "depth_ltp": 11,
+    "score_j": 0.8,
+    "attempts": [],
+    "detail": "Delivered immutable Gold baseline (no surviving superior candidate)"
+  },
+  "tokens": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "est_cost_cny": 0.0
+  },
+  "elapsed_seconds": 11.747,
+  "llm_calls_used": 1,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "cmp_sub_fusion",
+      "status": "API_ERROR",
+      "note": "APIStatusError: Error code: 402 - Insufficient Balance (request_id: 3fc22849-edd8-497a-a96d-6a5761054ae2)"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/live_hidden_sim_run2/sim_h4/optimized.v"
+}

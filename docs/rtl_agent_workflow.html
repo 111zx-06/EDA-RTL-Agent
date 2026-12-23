@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verilog RTL 自动优化 Agent — 架构与工作流规划图 v2.0</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-muted: #eef2f7;
+      --border: #d5dce6;
+      --border-strong: #b6c2d3;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+
+      /* Node categories */
+      --tool: #1d4ed8;
+      --tool-bg: #eff6ff;
+      --tool-border: #60a5fa;
+
+      --llm: #6d28d9;
+      --llm-bg: #f5f3ff;
+      --llm-border: #a78bfa;
+
+      --verify: #0f766e;
+      --verify-bg: #f0fdfa;
+      --verify-border: #2dd4bf;
+
+      --ctrl: #b45309;
+      --ctrl-bg: #fffbeb;
+      --ctrl-border: #fbbf24;
+
+      /* Status colors */
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-border: #86efac;
+
+      --warn: #c2410c;
+      --warn-bg: #fff7ed;
+      --warn-border: #fdba74;
+
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+
+      --info: #0369a1;
+      --info-bg: #f0f9ff;
+      --info-border: #7dd3fc;
+
+      --neutral: #475569;
+      --neutral-bg: #f1f5f9;
+      --neutral-border: #cbd5e1;
+
+      --accent: #2563eb;
+      --accent-fg: #ffffff;
+      --edge-main: #64748b;
+      --label-bg: #ffffff;
+      --swim-stroke: #cbd5e1;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #162032;
+      --surface-muted: #1e293b;
+      --border: #2b3a52;
+      --border-strong: #415573;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+
+      --tool: #60a5fa;
+      --tool-bg: #12213d;
+      --tool-border: #3b82f6;
+
+      --llm: #c4b5fd;
+      --llm-bg: #221640;
+      --llm-border: #8b5cf6;
+
+      --verify: #5eead4;
+      --verify-bg: #0e2a2a;
+      --verify-border: #14b8a6;
+
+      --ctrl: #fcd34d;
+      --ctrl-bg: #2b210d;
+      --ctrl-border: #f59e0b;
+
+      --ok: #4ade80;
+      --ok-bg: #0e281a;
+      --ok-border: #22c55e;
+
+      --warn: #fb923c;
+      --warn-bg: #2c190c;
+      --warn-border: #f97316;
+
+      --err: #f87171;
+      --err-bg: #2d1216;
+      --err-border: #ef4444;
+
+      --info: #38bdf8;
+      --info-bg: #0c2538;
+      --info-border: #0ea5e9;
+
+      --neutral: #cbd5e1;
+      --neutral-bg: #1e293b;
+      --neutral-border: #475569;
+
+      --accent: #3b82f6;
+      --accent-fg: #ffffff;
+      --edge-main: #94a3b8;
+      --label-bg: #111827;
+      --swim-stroke: #334155;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 16px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Header */
+    .header {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .title-block h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .title-block p {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .header-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .formula-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .version-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok);
+    }
+
+    /* Controls Bar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .toolbar-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--surface-muted);
+    }
+    .btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+    }
+    .btn-icon {
+      padding: 6px 9px;
+      font-family: var(--font-mono);
+      min-width: 32px;
+    }
+    .zoom-readout {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      min-width: 44px;
+      text-align: center;
+    }
+
+    /* Legend */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      border-radius: 0 0 14px 14px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 2px solid transparent;
+      display: inline-block;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1180px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Canvas Card */
+    .canvas-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .canvas-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .canvas-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .canvas-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .canvas-scroll {
+      overflow: auto;
+      padding: 12px;
+      background: var(--surface);
+      max-height: 78vh;
+    }
+    .svg-stage {
+      transform-origin: top left;
+      transition: width 0.16s ease;
+    }
+    .svg-view {
+      display: none;
+    }
+    .svg-view.active {
+      display: block;
+    }
+    svg text {
+      user-select: none;
+      font-family: var(--font-sans);
+    }
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* SVG Interactive States */
+    .flow-node {
+      cursor: pointer;
+      transition: opacity 0.2s ease, filter 0.14s ease;
+    }
+    .flow-node:hover .node-box {
+      filter: brightness(0.98);
+      stroke-width: 2.8px;
+    }
+    [data-theme="dark"] .flow-node:hover .node-box {
+      filter: brightness(1.14);
+    }
+    .flow-node.selected .node-box {
+      stroke-width: 3.4px !important;
+      filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.35));
+    }
+    .flow-node.dimmed,
+    .flow-edge.dimmed {
+      opacity: 0.18;
+    }
+    .flow-edge {
+      transition: opacity 0.2s ease;
+    }
+
+    /* Detail Side Panel */
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 12px;
+    }
+    .inspector {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .insp-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--neutral-bg);
+      color: var(--neutral);
+    }
+    .pill-tool { background: var(--tool-bg); border-color: var(--tool-border); color: var(--tool); }
+    .pill-llm { background: var(--llm-bg); border-color: var(--llm-border); color: var(--llm); }
+    .pill-verify { background: var(--verify-bg); border-color: var(--verify-border); color: var(--verify); }
+    .pill-ctrl { background: var(--ctrl-bg); border-color: var(--ctrl-border); color: var(--ctrl); }
+    .pill-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+    .pill-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+    .pill-err { background: var(--err-bg); border-color: var(--err-border); color: var(--err); }
+    .pill-info { background: var(--info-bg); border-color: var(--info-border); color: var(--info); }
+
+    .insp-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .insp-file {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+    .insp-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    .insp-section {
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .insp-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .insp-val {
+      font-size: 12px;
+      color: var(--text);
+    }
+    .insp-kv {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .kv-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .kv-k {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: block;
+    }
+    .kv-v {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .redline-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--warn);
+      line-height: 1.5;
+    }
+
+    /* Quick Stats Card */
+    .quick-card {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .quick-card h3 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .fact-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    /* Bottom Reference Tabs */
+    .ref-card {
+      overflow: hidden;
+    }
+    .tab-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-pane {
+      display: none;
+      padding: 16px;
+      overflow-x: auto;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-muted);
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .schema-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 12px;
+    }
+    .schema-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .schema-box h4 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      font-family: var(--font-mono);
+      color: var(--accent);
+    }
+    .schema-box pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 11.2px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .footer-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      padding-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Header -->
+    <header class="card header">
+      <div class="header-top">
+        <div class="title-block">
+          <h1>Verilog RTL 自动优化闭环 Agent — 架构与工作流规划图</h1>
+          <p>
+            LangGraph (14 高内聚节点) + DeepSeek + Yosys/ABC (Nangate45) + SBY/EQY/Icarus Verilog · 零外网 CDN 离线独立版 · 点击任意节点查看输入/输出/路由与实现状态
+          </p>
+        </div>
+        <div class="header-badges">
+          <span class="formula-pill">S_opt = 0.5·Area + 0.3·Delay + 0.1·Token + 0.1·Time</span>
+          <span class="formula-pill">J = 0.5·(A/A₀) + 0.3·(D/D₀)</span>
+          <span class="version-pill">Architecture v2.0</span>
+          <button id="theme-toggle" class="btn" title="切换深浅色主题">🌙 深色</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <!-- View Switcher -->
+        <div class="btn-group">
+          <span class="toolbar-label">架构视图：</span>
+          <button class="btn view-btn active" data-view="overview">1. 整体架构视图</button>
+          <button class="btn view-btn" data-view="verification">2. 验证子流程视图</button>
+          <button class="btn view-btn" data-view="search">3. 优化搜索与终审回滚视图</button>
+        </div>
+
+        <!-- Zoom Controls -->
+        <div class="btn-group">
+          <span class="toolbar-label">缩放：</span>
+          <button id="zoom-out" class="btn btn-icon" title="缩小">−</button>
+          <span id="zoom-readout" class="zoom-readout">100%</span>
+          <button id="zoom-in" class="btn btn-icon" title="放大">+</button>
+          <button id="zoom-fit" class="btn" title="适配当前容器宽度">适配宽度</button>
+        </div>
+      </div>
+
+      <div class="toolbar" style="padding-top:8px;">
+        <!-- Milestone Filter -->
+        <div class="btn-group">
+          <span class="toolbar-label">里程碑高亮：</span>
+          <button class="btn filter-btn active" data-filter="all">全流程总览</button>
+          <button class="btn filter-btn" data-filter="M0">M0 基线与裁判加固</button>
+          <button class="btn filter-btn" data-filter="M1">M1 静态分析与综合瓶颈</button>
+          <button class="btn filter-btn" data-filter="M2">M2 分层验证与防假PASS</button>
+          <button class="btn filter-btn" data-filter="M3">M3 多锚点搜索与闭环</button>
+          <button class="btn filter-btn" data-filter="M4">M4 终审回滚与未知泛化</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+
+      <!-- Left: Interactive Multi-View SVG Canvas -->
+      <section class="card canvas-card">
+        <div class="canvas-head">
+          <div>
+            <div id="canvas-title" class="canvas-title">视图 1：整体架构视图（14 节点 LangGraph 完整闭环）</div>
+            <div id="canvas-sub" class="canvas-sub">涵盖 Phase 1 确定性诊断、Phase 2 预算闸门 + 多锚点搜索 + 7 状态分层验证 + 差量修复、Phase 3 独立终审回滚与报告</div>
+          </div>
+          <span class="pill pill-info">可横向滚动 / 大屏缩放</span>
+        </div>
+
+        <div id="canvas-scroll" class="canvas-scroll">
+          <div id="svg-stage" class="svg-stage" style="width:100%;">
+
+            <!-- ==================== VIEW 1: OVERVIEW (1420 x 1130) ==================== -->
+            <svg id="svg-overview" class="svg-view active" viewBox="0 0 1420 1130" width="100%" role="img" aria-label="RTL Agent 整体架构视图">
+              <defs>
+                <filter id="ov-shadow" x="-6%" y="-6%" width="112%" height="118%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08" />
+                </filter>
+                <marker id="m-main" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--edge-main)" />
+                </marker>
+                <marker id="m-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+                </marker>
+                <marker id="m-warn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn)" />
+                </marker>
+                <marker id="m-err" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--err)" />
+                </marker>
+                <marker id="m-tool" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--tool)" />
+                </marker>
+                <marker id="m-verify" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--verify)" />
+                </marker>
+                <marker id="m-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+                </marker>
+              </defs>
+
+              <!-- Background Phase Bands (Right Canvas) -->
+              <rect x="154" y="18" width="1246" height="146" rx="12" fill="var(--surface-alt)" stroke="var(--swim-stroke)" stroke-dasharray="6 4" />
+              <rect x="154" y="198" width="1246" height="714" rx="12" fill="var(--surface-alt)" stroke="var(--accent)" stroke-opacity="0.38" stroke-dasharray="6 4" />
+              <rect x="154" y="946" width="1246" height="164" rx="12" fill="var(--surface-alt)" stroke="var(--ok-border)" stroke-dasharray="6 4" />
+
+              <!-- Left Vertical Phase Rail (x=20..146, zero edge crossings!) -->
+              <g class="phase-rail">
+                <rect x="20" y="18" width="126" height="146" rx="10" fill="var(--tool-bg)" stroke="var(--tool-border)" stroke-width="1.5" />
+                <text x="83" y="68" text-anchor="middle" font-size="12" font-weight="800" fill="var(--tool)">PHASE 1</text>
+                <text x="83" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">M0 / M1</text>
+                <text x="83" y="110" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">基线与诊断</text>
+                <text x="83" y="128" text-anchor="middle" font-size="10" fill="var(--text-muted)">0 Token 确定性</text>
+
+                <rect x="20" y="198" width="126" height="714" rx="10" fill="var(--llm-bg)" stroke="var(--llm-border)" stroke-width="1.5" />
+                <text x="83" y="492" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--llm)">PHASE 2</text>
+                <text x="83" y="516" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">M2 / M3</text>
+                <text x="83" y="538" text-anchor="middle" font-size="10.8" fill="var(--text-secondary)">LangGraph 闭环</text>
+                <text x="83" y="562" text-anchor="middle" font-size="10" fill="var(--text-muted)">前置预算闸门</text>
+                <text x="83" y="579" text-anchor="middle" font-size="10" fill="var(--text-muted)">多锚点搜索</text>
+                <text x="83" y="596" text-anchor="middle" font-size="10" fill="var(--text-muted)">7 状态分层验证</text>
+                <text x="83" y="613" text-anchor="middle" font-size="10" fill="var(--text-muted)">差量局部修复</text>
+
+                <rect x="20" y="946" width="126" height="164" rx="10" fill="var(--ok-bg)" stroke="var(--ok-border)" stroke-width="1.5" />
+                <text x="83" y="998" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ok)">PHASE 3</text>
+                <text x="83" y="1020" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">M4</text>
+                <text x="83" y="1040" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">终审回滚与交付</text>
+                <text x="83" y="1058" text-anchor="middle" font-size="10" fill="var(--text-muted)">全败保底 Gold</text>
+              </g>
+
+              <!-- Verification Pyramid Sub-container -->
+              <rect x="204" y="388" width="550" height="344" rx="12" fill="var(--surface)" stroke="var(--verify-border)" stroke-width="1.5" stroke-dasharray="5 4" />
+              <rect x="216" y="396" width="262" height="22" rx="6" fill="var(--verify-bg)" stroke="var(--verify-border)" stroke-width="1" />
+              <text x="347" y="411" text-anchor="middle" font-size="11" font-weight="700" fill="var(--verify)">M2 分层验证金字塔 · 7 状态裁决格</text>
+
+              <!-- ==================== EDGES (Rounded Orthogonal Paths) ==================== -->
+              <!-- Phase 1: gold_input -> init_analyze -> baseline_synth -->
+              <path class="flow-edge" data-ms="M0 M1" d="M 474 91 L 544 91" fill="none" stroke="var(--tool)" stroke-width="2" marker-end="url(#m-tool)" />
+              <path class="flow-edge" data-ms="M1" d="M 864 91 L 934 91" fill="none" stroke="var(--tool)" stroke-width="2" marker-end="url(#m-tool)" />
+
+              <!-- baseline_synth -> plan_budget (corridor y=180, down x=310) -->
+              <path class="flow-edge" data-ms="M1 M3" d="M 1109 142 L 1109 172 Q 1109 180 1101 180 L 318 180 Q 310 180 310 188 L 310 248" fill="none" stroke="var(--tool)" stroke-width="2" marker-end="url(#m-tool)" />
+              <g class="flow-edge" data-ms="M1 M3">
+                <rect x="612" y="169" width="218" height="22" rx="6" fill="var(--label-bg)" stroke="var(--tool-border)" />
+                <text x="721" y="184" text-anchor="middle" font-size="10.5" fill="var(--tool)">基线入池 + 瓶颈卡 + 语义护栏</text>
+              </g>
+
+              <!-- plan_budget -> cand_gen -->
+              <path class="flow-edge" data-ms="M3" d="M 524 297 L 634 297" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#m-ok)" />
+              <g class="flow-edge" data-ms="M3">
+                <rect x="541" y="286" width="76" height="21" rx="5" fill="var(--label-bg)" stroke="var(--ok-border)" />
+                <text x="579" y="300" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ok)">预算放行</text>
+              </g>
+
+              <!-- Left outer bypass: plan_budget -> final_verifier (corridor x=174) -->
+              <path class="flow-edge" data-ms="M3 M4" d="M 204 297 L 182 297 Q 174 297 174 305 L 174 1007 Q 174 1015 182 1015 L 204 1015" fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="6 3" marker-end="url(#m-warn)" />
+              <g class="flow-edge" data-ms="M3 M4">
+                <rect x="160" y="556" width="28" height="140" rx="6" fill="var(--label-bg)" stroke="var(--warn-border)" />
+                <text x="174" y="626" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--warn)" transform="rotate(-90 174 626)">超预算 / API 耗尽</text>
+              </g>
+
+              <!-- cand_gen -> l0_lint (corridor y=368, x=530) -->
+              <path class="flow-edge" data-ms="M2 M3" d="M 809 346 L 809 360 Q 809 368 801 368 L 538 368 Q 530 368 530 376 L 530 434" fill="none" stroke="var(--verify)" stroke-width="2" marker-end="url(#m-verify)" />
+              <g class="flow-edge" data-ms="M2 M3">
+                <rect x="615" y="357" width="96" height="21" rx="5" fill="var(--label-bg)" stroke="var(--verify-border)" />
+                <text x="663" y="371" text-anchor="middle" font-size="10.5" fill="var(--verify)">新候选 RTL</text>
+              </g>
+
+              <!-- l0 -> l1 -> l2 -->
+              <path class="flow-edge" data-ms="M2" d="M 504 504 L 504 536" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#m-ok)" />
+              <g class="flow-edge" data-ms="M2">
+                <rect x="514" y="510" width="54" height="19" rx="4" fill="var(--label-bg)" stroke="var(--ok-border)" />
+                <text x="541" y="523" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ok)">PASS</text>
+              </g>
+
+              <path class="flow-edge" data-ms="M2" d="M 504 606 L 504 638" fill="none" stroke="var(--warn)" stroke-width="2" marker-end="url(#m-warn)" />
+              <g class="flow-edge" data-ms="M2">
+                <rect x="514" y="612" width="194" height="19" rx="4" fill="var(--label-bg)" stroke="var(--warn-border)" />
+                <text x="611" y="625" text-anchor="middle" font-size="9.8" font-weight="600" fill="var(--warn)">BOUNDED / TIMEOUT / ERROR</text>
+              </g>
+
+              <!-- L1 PROVEN bypass (x=236 -> cand_synth left edge) -->
+              <path class="flow-edge" data-ms="M2 M3" d="M 276 571 L 244 571 Q 236 571 236 579 L 236 828 Q 236 836 244 836 L 276 836" fill="none" stroke="var(--ok)" stroke-width="2.2" marker-end="url(#m-ok)" />
+              <g class="flow-edge" data-ms="M2 M3">
+                <rect x="222" y="688" width="28" height="114" rx="6" fill="var(--label-bg)" stroke="var(--ok-border)" />
+                <text x="236" y="745" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ok)" transform="rotate(-90 236 745)">PROVEN · Tier 1</text>
+              </g>
+
+              <!-- L2 SIM_PASS -> cand_synth -->
+              <path class="flow-edge" data-ms="M2 M3" d="M 430 708 L 430 786" fill="none" stroke="var(--verify)" stroke-width="2" marker-end="url(#m-verify)" />
+              <g class="flow-edge" data-ms="M2 M3">
+                <rect x="334" y="744" width="192" height="20" rx="5" fill="var(--label-bg)" stroke="var(--verify-border)" />
+                <text x="430" y="758" text-anchor="middle" font-size="10" font-weight="600" fill="var(--verify)">SIM_PASS / BOUNDED+SIM</text>
+              </g>
+
+              <!-- L2 INCONCLUSIVE / TIMEOUT -> stop_ctrl (corridor y=754, down x=1040) -->
+              <path class="flow-edge" data-ms="M2 M3" d="M 640 708 L 640 746 Q 640 754 648 754 L 1032 754 Q 1040 754 1040 762 L 1040 786" fill="none" stroke="var(--edge-main)" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m-main)" />
+              <g class="flow-edge" data-ms="M2 M3">
+                <rect x="742" y="743" width="184" height="21" rx="5" fill="var(--label-bg)" stroke="var(--border)" />
+                <text x="834" y="757" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">INCONCLUSIVE / TIMEOUT</text>
+              </g>
+
+              <!-- FAIL bus (l0/l1/l2 right edge x=732 -> x=786 -> cex_extract left edge x=834) -->
+              <path class="flow-edge" data-ms="M2 M3" d="M 732 469 L 778 469 Q 786 469 786 477 L 786 564 Q 786 572 794 572 L 834 572" fill="none" stroke="var(--err)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#m-err)" />
+              <path class="flow-edge" data-ms="M2 M3" d="M 732 572 L 834 572" fill="none" stroke="var(--err)" stroke-width="2" stroke-dasharray="5 3" />
+              <path class="flow-edge" data-ms="M2 M3" d="M 732 673 L 778 673 Q 786 673 786 665 L 786 572" fill="none" stroke="var(--err)" stroke-width="2" stroke-dasharray="5 3" />
+              <g class="flow-edge" data-ms="M2 M3">
+                <rect x="748" y="514" width="76" height="20" rx="5" fill="var(--label-bg)" stroke="var(--err-border)" />
+                <text x="786" y="528" text-anchor="middle" font-size="10" font-weight="700" fill="var(--err)">任意 FAIL</text>
+              </g>
+
+              <!-- cex_extract -> patch_repair -->
+              <path class="flow-edge" data-ms="M2 M3" d="M 1046 572 L 1106 572" fill="none" stroke="var(--err)" stroke-width="2" marker-end="url(#m-err)" />
+
+              <!-- patch_repair -> l0_lint re-verify loop (corridor y=406, x=646) -->
+              <path class="flow-edge" data-ms="M2 M3" d="M 1215 528 L 1215 414 Q 1215 406 1207 406 L 654 406 Q 646 406 646 414 L 646 434" fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#m-warn)" />
+              <g class="flow-edge" data-ms="M2 M3">
+                <rect x="850" y="395" width="212" height="21" rx="5" fill="var(--label-bg)" stroke="var(--warn-border)" />
+                <text x="956" y="409" text-anchor="middle" font-size="10.2" font-weight="600" fill="var(--warn)">补丁重验 L0→L1→L2 (≤2次)</text>
+              </g>
+
+              <!-- cex_extract / patch_repair exhausted -> stop_ctrl (corridor y=706 -> x=1160) -->
+              <path class="flow-edge" data-ms="M3" d="M 940 616 L 940 698 Q 940 706 948 706 L 1152 706 Q 1160 706 1160 714 L 1160 786" fill="none" stroke="var(--edge-main)" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#m-main)" />
+              <path class="flow-edge" data-ms="M3" d="M 1215 616 L 1215 698 Q 1215 706 1207 706 L 1160 706" fill="none" stroke="var(--edge-main)" stroke-width="1.8" stroke-dasharray="4 3" />
+              <g class="flow-edge" data-ms="M3">
+                <rect x="968" y="695" width="166" height="21" rx="5" fill="var(--label-bg)" stroke="var(--border)" />
+                <text x="1051" y="709" text-anchor="middle" font-size="10" fill="var(--text-secondary)">超限 / 失配 / 不可修弃置</text>
+              </g>
+
+              <!-- cand_synth -> elite_pool -> stop_ctrl -->
+              <path class="flow-edge" data-ms="M1 M3" d="M 576 836 L 626 836" fill="none" stroke="var(--tool)" stroke-width="2" marker-end="url(#m-tool)" />
+              <path class="flow-edge" data-ms="M3" d="M 926 836 L 976 836" fill="none" stroke="var(--ctrl)" stroke-width="2" marker-end="url(#m-main)" />
+
+              <!-- stop_ctrl -> plan_budget outer loop (x=1376, top corridor y=218, x=430) -->
+              <path class="flow-edge" data-ms="M3" d="M 1284 836 L 1368 836 Q 1376 836 1376 828 L 1376 226 Q 1376 218 1368 218 L 438 218 Q 430 218 430 226 L 430 248" fill="none" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#m-accent)" />
+              <g class="flow-edge" data-ms="M3">
+                <rect x="774" y="207" width="318" height="22" rx="6" fill="var(--label-bg)" stroke="var(--accent)" />
+                <text x="933" y="222" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">继续下轮：轮换父锚点 / 策略 + 滑动窗口摘要</text>
+              </g>
+
+              <!-- stop_ctrl -> final_verifier (corridor y=926, x=400) -->
+              <path class="flow-edge" data-ms="M3 M4" d="M 1130 886 L 1130 918 Q 1130 926 1122 926 L 408 926 Q 400 926 400 934 L 400 970" fill="none" stroke="var(--ok)" stroke-width="2.2" marker-end="url(#m-ok)" />
+              <g class="flow-edge" data-ms="M3 M4">
+                <rect x="652" y="915" width="236" height="22" rx="6" fill="var(--label-bg)" stroke="var(--ok-border)" />
+                <text x="770" y="930" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ok)">收敛 / 早停 / 达轮次或预算上限</text>
+              </g>
+
+              <!-- final_verifier rollback self-loop -->
+              <path class="flow-edge" data-ms="M4" d="M 486 1060 L 486 1082 Q 486 1090 478 1090 L 322 1090 Q 314 1090 314 1082 L 314 1060" fill="none" stroke="var(--err)" stroke-width="1.9" stroke-dasharray="4 3" marker-end="url(#m-err)" />
+              <g class="flow-edge" data-ms="M4">
+                <rect x="270" y="1079" width="260" height="21" rx="5" fill="var(--label-bg)" stroke="var(--err-border)" />
+                <text x="400" y="1093" text-anchor="middle" font-size="10" font-weight="600" fill="var(--err)">失败移除 → 取下一名 / 全败回退 Gold</text>
+              </g>
+
+              <!-- final_verifier -> report_gen -> deliverable -->
+              <path class="flow-edge" data-ms="M4" d="M 596 1015 L 696 1015" fill="none" stroke="var(--ok)" stroke-width="2.2" marker-end="url(#m-ok)" />
+              <g class="flow-edge" data-ms="M4">
+                <rect x="608" y="1004" width="76" height="21" rx="5" fill="var(--label-bg)" stroke="var(--ok-border)" />
+                <text x="646" y="1018" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ok)">终审锁定</text>
+              </g>
+              <path class="flow-edge" data-ms="M4" d="M 986 1015 L 1056 1015" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#m-ok)" />
+
+              <!-- ==================== NODES (Card + Left Accent Stripe + Corner Badge) ==================== -->
+              <!-- Phase 1 -->
+              <g class="flow-node" data-id="gold_input" data-ms="M0 M1">
+                <rect class="node-box" x="204" y="40" width="270" height="102" rx="10" fill="var(--surface)" stroke="var(--tool-border)" stroke-width="1.8" filter="url(#ov-shadow)" />
+                <rect x="204" y="40" width="6" height="102" rx="3" fill="var(--tool)" />
+                <rect x="408" y="50" width="54" height="18" rx="9" fill="var(--ok-bg)" stroke="var(--ok-border)" />
+                <text x="435" y="63" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ok)">只读</text>
+                <text x="222" y="64" font-size="12.5" font-weight="700" fill="var(--tool)">Gold RTL 输入</text>
+                <text x="222" y="88" font-size="11.2" fill="var(--text)">公开 case1~8 · 未知 hidden1~4</text>
+                <text x="222" y="108" font-size="10.8" fill="var(--text-secondary)">无预设 TB 依赖 · SHA-256 锁定</text>
+                <text x="222" y="128" font-size="10.2" font-weight="600" fill="var(--ok)">已锁定不可变</text>
+              </g>
+
+              <g class="flow-node" data-id="init_analyze" data-ms="M1">
+                <rect class="node-box" x="544" y="40" width="320" height="102" rx="10" fill="var(--surface)" stroke="var(--tool-border)" stroke-width="1.8" filter="url(#ov-shadow)" />
+                <rect x="544" y="40" width="6" height="102" rx="3" fill="var(--tool)" />
+                <rect x="798" y="50" width="54" height="18" rx="9" fill="var(--tool-bg)" stroke="var(--tool-border)" />
+                <text x="825" y="63" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--tool)">0 Tok</text>
+                <text x="562" y="64" font-size="12.5" font-weight="700" fill="var(--tool)">InitAndAnalyze</text>
+                <text x="562" y="88" font-size="11.2" fill="var(--text)">InputManager + RTLAnalyzer</text>
+                <text x="562" y="108" font-size="10.8" fill="var(--text-secondary)">端口/signed/参数默认值 · clk/rst 极性</text>
+                <text x="562" y="128" font-size="10.2" font-weight="600" fill="var(--warn)">待开发 (M1)</text>
+              </g>
+
+              <g class="flow-node" data-id="baseline_synth" data-ms="M0 M1">
+                <rect class="node-box" x="934" y="40" width="350" height="102" rx="10" fill="var(--surface)" stroke="var(--tool-border)" stroke-width="1.8" filter="url(#ov-shadow)" />
+                <rect x="934" y="40" width="6" height="102" rx="3" fill="var(--tool)" />
+                <rect x="1218" y="50" width="54" height="18" rx="9" fill="var(--info-bg)" stroke="var(--info-border)" />
+                <text x="1245" y="63" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--info)">0 Tok</text>
+                <text x="952" y="64" font-size="12.5" font-weight="700" fill="var(--tool)">BaselineSynthAndDiagnose</text>
+                <text x="952" y="88" font-size="11.2" fill="var(--text)">BaselineSynthesis + BottleneckAnalyzer</text>
+                <text x="952" y="108" font-size="10.8" fill="var(--text-secondary)">Area / LTP / Delay(ps) / 关键路径 Top-K</text>
+                <text x="952" y="128" font-size="10.2" font-weight="600" fill="var(--info)">口径已在 unified_eval 实测</text>
+              </g>
+
+              <!-- Phase 2A -->
+              <g class="flow-node" data-id="plan_budget" data-ms="M3">
+                <rect class="node-box" x="204" y="248" width="320" height="98" rx="10" fill="var(--surface)" stroke="var(--ctrl-border)" stroke-width="1.8" filter="url(#ov-shadow)" />
+                <rect x="204" y="248" width="6" height="98" rx="3" fill="var(--ctrl)" />
+                <rect x="458" y="258" width="54" height="18" rx="9" fill="var(--ctrl-bg)" stroke="var(--ctrl-border)" />
+                <text x="485" y="271" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ctrl)">闸门</text>
+                <text x="222" y="272" font-size="12.5" font-weight="700" fill="var(--ctrl)">PlanAndBudgetGate</text>
+                <text x="222" y="296" font-size="11.2" fill="var(--text)">前置预算校验 + StrategySelector</text>
+                <text x="222" y="315" font-size="10.8" fill="var(--text-secondary)">In/Out 分账 · 选父锚点与策略族</text>
+                <text x="222" y="333" font-size="10.2" font-weight="600" fill="var(--warn)">待开发 (M3)</text>
+              </g>
+
+              <g class="flow-node" data-id="cand_gen" data-ms="M3">
+                <rect class="node-box" x="634" y="248" width="350" height="98" rx="10" fill="var(--surface)" stroke="var(--llm-border)" stroke-width="2" filter="url(#ov-shadow)" />
+                <rect x="634" y="248" width="6" height="98" rx="3" fill="var(--llm)" />
+                <rect x="918" y="258" width="54" height="18" rx="9" fill="var(--llm-bg)" stroke="var(--llm-border)" />
+                <text x="945" y="271" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--llm)">LLM</text>
+                <text x="652" y="272" font-size="12.5" font-weight="700" fill="var(--llm)">CandidateGenerator</text>
+                <text x="652" y="296" font-size="11.2" fill="var(--text)">DeepSeek RTL 微架构优化生成</text>
+                <text x="652" y="315" font-size="10.8" fill="var(--text-secondary)">固定前缀护栏 + 紧凑瓶颈卡 + 去重</text>
+                <text x="652" y="333" font-size="10.2" font-weight="600" fill="var(--warn)">先 Mock 测试 · 后接 DeepSeek</text>
+              </g>
+
+              <!-- Phase 2B: Verification Pyramid -->
+              <g class="flow-node" data-id="l0_lint" data-ms="M2">
+                <rect class="node-box" x="276" y="434" width="456" height="70" rx="10" fill="var(--surface)" stroke="var(--verify-border)" stroke-width="1.8" filter="url(#ov-shadow)" />
+                <rect x="276" y="434" width="6" height="70" rx="3" fill="var(--verify)" />
+                <rect x="668" y="444" width="52" height="18" rx="9" fill="var(--verify-bg)" stroke="var(--verify-border)" />
+                <text x="694" y="457" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--verify)">L0</text>
+                <text x="294" y="457" font-size="12.2" font-weight="700" fill="var(--verify)">L0Lint · 语法 / 接口 / 参数 / signed / 红线</text>
+                <text x="294" y="478" font-size="10.8" fill="var(--text-secondary)">iverilog + verilator + Yosys check + 拦截网表回写</text>
+                <text x="294" y="494" font-size="10" font-weight="600" fill="var(--warn)">毫秒级 · 0 Token · 违规直判 FAIL</text>
+              </g>
+
+              <g class="flow-node" data-id="l1_formal" data-ms="M2">
+                <rect class="node-box" x="276" y="536" width="456" height="70" rx="10" fill="var(--surface)" stroke="var(--verify-border)" stroke-width="1.8" filter="url(#ov-shadow)" />
+                <rect x="276" y="536" width="6" height="70" rx="3" fill="var(--verify)" />
+                <rect x="668" y="546" width="52" height="18" rx="9" fill="var(--verify-bg)" stroke="var(--verify-border)" />
+                <text x="694" y="559" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--verify)">L1</text>
+                <text x="294" y="559" font-size="12.2" font-weight="700" fill="var(--verify)">L1Formal · 通用形式化验证 (无手写 Miter)</text>
+                <text x="294" y="580" font-size="10.8" fill="var(--text-secondary)">组合 dead-X/&amp;fraig/-keepdc · 时序 BMC+SBY+EQY</text>
+                <text x="294" y="596" font-size="10" font-weight="600" fill="var(--verify)">PROVEN / BOUNDED_PASS / FAIL / TIMEOUT / ERROR</text>
+              </g>
+
+              <g class="flow-node" data-id="l2_sim" data-ms="M2">
+                <rect class="node-box" x="276" y="638" width="456" height="70" rx="10" fill="var(--surface)" stroke="var(--verify-border)" stroke-width="1.8" filter="url(#ov-shadow)" />
+                <rect x="276" y="638" width="6" height="70" rx="3" fill="var(--verify)" />
+                <rect x="668" y="648" width="52" height="18" rx="9" fill="var(--verify-bg)" stroke="var(--verify-border)" />
+                <text x="694" y="661" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--verify)">L2</text>
+                <text x="294" y="661" font-size="12.2" font-weight="700" fill="var(--verify)">L2Simulation · 增强四态仿真 (防假 PASS)</text>
+                <text x="294" y="682" font-size="10.8" fill="var(--text-secondary)">极性识别 + 5 项活性自检 + xorshift32 + 最早 t_min</text>
+                <text x="294" y="698" font-size="10" font-weight="600" fill="var(--verify)">SIM_PASS / FAIL / TIMEOUT / INCONCLUSIVE</text>
+              </g>
+
+              <!-- Counterexample & Patch Repair -->
+              <g class="flow-node" data-id="cex_extract" data-ms="M2 M3">
+                <rect class="node-box" x="834" y="528" width="212" height="88" rx="10" fill="var(--surface)" stroke="var(--err-border)" stroke-width="1.8" filter="url(#ov-shadow)" />
+                <rect x="834" y="528" width="6" height="88" rx="3" fill="var(--err)" />
+                <text x="850" y="553" font-size="11.8" font-weight="700" fill="var(--err)">CounterexampleExtractor</text>
+                <text x="850" y="576" font-size="10.8" fill="var(--text)">SAT Witness / VCD 窗口</text>
+                <text x="850" y="596" font-size="10.4" fill="var(--text-secondary)">压缩 ≤15 行 · 8 类错误分流</text>
+              </g>
+
+              <g class="flow-node" data-id="patch_repair" data-ms="M3">
+                <rect class="node-box" x="1106" y="528" width="218" height="88" rx="10" fill="var(--surface)" stroke="var(--llm-border)" stroke-width="2" filter="url(#ov-shadow)" />
+                <rect x="1106" y="528" width="6" height="88" rx="3" fill="var(--llm)" />
+                <rect x="1264" y="538" width="48" height="17" rx="8" fill="var(--llm-bg)" stroke="var(--llm-border)" />
+                <text x="1288" y="550" text-anchor="middle" font-size="9" font-weight="700" fill="var(--llm)">LLM</text>
+                <text x="1122" y="553" font-size="12" font-weight="700" fill="var(--llm)">PatchRepair</text>
+                <text x="1122" y="576" font-size="10.8" fill="var(--text)">SEARCH/REPLACE 差量</text>
+                <text x="1122" y="596" font-size="10.4" fill="var(--text-secondary)">单候选 ≤2 次 · 省输出 Token</text>
+              </g>
+
+              <!-- Phase 2C -->
+              <g class="flow-node" data-id="cand_synth" data-ms="M1 M3">
+                <rect class="node-box" x="276" y="786" width="300" height="100" rx="10" fill="var(--surface)" stroke="var(--tool-border)" stroke-width="1.8" filter="url(#ov-shadow)" />
+                <rect x="276" y="786" width="6" height="100" rx="3" fill="var(--tool)" />
+                <rect x="514" y="796" width="50" height="18" rx="9" fill="var(--tool-bg)" stroke="var(--tool-border)" />
+                <text x="539" y="809" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--tool)">0 Tok</text>
+                <text x="294" y="810" font-size="12" font-weight="700" fill="var(--tool)">CandidateSynthAndDiagnose</text>
+                <text x="294" y="834" font-size="10.9" fill="var(--text)">Yosys + ABC + Nangate45</text>
+                <text x="294" y="853" font-size="10.5" fill="var(--text-secondary)">计算新 Area/LTP/Delay 与 J 分</text>
+                <text x="294" y="871" font-size="10.1" fill="var(--text-muted)">过滤异常 (Area≤0 / J&gt;1.20)</text>
+              </g>
+
+              <g class="flow-node" data-id="elite_pool" data-ms="M3">
+                <rect class="node-box" x="626" y="786" width="300" height="100" rx="10" fill="var(--surface)" stroke="var(--ctrl-border)" stroke-width="1.8" filter="url(#ov-shadow)" />
+                <rect x="626" y="786" width="6" height="100" rx="3" fill="var(--ctrl)" />
+                <rect x="864" y="796" width="50" height="18" rx="9" fill="var(--ctrl-bg)" stroke="var(--ctrl-border)" />
+                <text x="889" y="809" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ctrl)">Pool</text>
+                <text x="644" y="810" font-size="12" font-weight="700" fill="var(--ctrl)">EvaluateAndUpdatePool</text>
+                <text x="644" y="834" font-size="10.9" fill="var(--text)">Gold / Score / Area / Delay / Pareto</text>
+                <text x="644" y="853" font-size="10.5" fill="var(--text-secondary)">Tier 1/2/3 信任隔离 + Pending</text>
+                <text x="644" y="871" font-size="10.1" fill="var(--text-muted)">原子持久化 pool_state.json</text>
+              </g>
+
+              <g class="flow-node" data-id="stop_ctrl" data-ms="M3">
+                <rect class="node-box" x="976" y="786" width="308" height="100" rx="10" fill="var(--surface)" stroke="var(--ctrl-border)" stroke-width="1.8" filter="url(#ov-shadow)" />
+                <rect x="976" y="786" width="6" height="100" rx="3" fill="var(--ctrl)" />
+                <rect x="1222" y="796" width="50" height="18" rx="9" fill="var(--ctrl-bg)" stroke="var(--ctrl-border)" />
+                <text x="1247" y="809" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ctrl)">控制</text>
+                <text x="994" y="810" font-size="12" font-weight="700" fill="var(--ctrl)">StopController</text>
+                <text x="994" y="834" font-size="10.9" fill="var(--text)">预算账本结算 + 收敛早停</text>
+                <text x="994" y="853" font-size="10.5" fill="var(--text-secondary)">patience=2 · ΔJ&lt;0.5% · 轮次上限</text>
+                <text x="994" y="871" font-size="10.1" fill="var(--text-muted)">滑动窗口压缩最近 3 轮</text>
+              </g>
+
+              <!-- Phase 3 -->
+              <g class="flow-node" data-id="final_verifier" data-ms="M0 M4">
+                <rect class="node-box" x="204" y="970" width="392" height="90" rx="10" fill="var(--surface)" stroke="var(--ok-border)" stroke-width="2.2" filter="url(#ov-shadow)" />
+                <rect x="204" y="970" width="6" height="90" rx="3" fill="var(--ok)" />
+                <rect x="526" y="980" width="58" height="18" rx="9" fill="var(--ok-bg)" stroke="var(--ok-border)" />
+                <text x="555" y="993" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ok)">终审</text>
+                <text x="222" y="994" font-size="12.5" font-weight="700" fill="var(--ok)">FinalVerifier · 独立终审与回滚</text>
+                <text x="222" y="1017" font-size="11" fill="var(--text)">公开：unified_eval --formal --eqy --tb-mode both</text>
+                <text x="222" y="1036" font-size="10.5" fill="var(--text-secondary)">未知：2×超时 L1 + 3×seed L2 + 非默认参数探针</text>
+              </g>
+
+              <g class="flow-node" data-id="report_gen" data-ms="M4">
+                <rect class="node-box" x="696" y="970" width="290" height="90" rx="10" fill="var(--surface)" stroke="var(--tool-border)" stroke-width="1.8" filter="url(#ov-shadow)" />
+                <rect x="696" y="970" width="6" height="90" rx="3" fill="var(--tool)" />
+                <text x="714" y="994" font-size="12.5" font-weight="700" fill="var(--tool)">ReportGenerator</text>
+                <text x="714" y="1017" font-size="11" fill="var(--text)">report.md + summary.json + 轨迹</text>
+                <text x="714" y="1036" font-size="10.5" fill="var(--text-secondary)">标注每题 ProofScope 与成本账本</text>
+              </g>
+
+              <g class="flow-node" data-id="deliverable" data-ms="M4">
+                <rect class="node-box" x="1056" y="970" width="268" height="90" rx="10" fill="var(--ok-bg)" stroke="var(--ok-border)" stroke-width="2.2" filter="url(#ov-shadow)" />
+                <rect x="1056" y="970" width="6" height="90" rx="3" fill="var(--ok)" />
+                <text x="1074" y="994" font-size="12.5" font-weight="700" fill="var(--ok)">最优可读合法 RTL</text>
+                <text x="1074" y="1017" font-size="11" fill="var(--text)">optimized.v (UTF-8 无 BOM + LF)</text>
+                <text x="1074" y="1036" font-size="10.5" fill="var(--ok)">保底守住 Hidden a &gt; 40% 得分</text>
+              </g>
+            </svg>
+
+            <!-- ==================== VIEW 2: VERIFICATION SUBFLOW (1380 x 860) ==================== -->
+            <svg id="svg-verification" class="svg-view" viewBox="0 0 1380 860" width="100%" role="img" aria-label="分层等价性验证子流程视图">
+              <defs>
+                <filter id="vf-shadow" x="-6%" y="-6%" width="112%" height="118%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08" />
+                </filter>
+                <marker id="v-main" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--edge-main)" /></marker>
+                <marker id="v-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" /></marker>
+                <marker id="v-err" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--err)" /></marker>
+                <marker id="v-warn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn)" /></marker>
+              </defs>
+
+              <!-- Background Bands -->
+              <rect x="154" y="18" width="1206" height="126" rx="12" fill="var(--surface-alt)" stroke="var(--swim-stroke)" stroke-dasharray="6 4" />
+              <rect x="154" y="172" width="1206" height="202" rx="12" fill="var(--surface-alt)" stroke="var(--swim-stroke)" stroke-dasharray="6 4" />
+              <rect x="154" y="406" width="1206" height="158" rx="12" fill="var(--surface-alt)" stroke="var(--swim-stroke)" stroke-dasharray="6 4" />
+              <rect x="154" y="596" width="1206" height="244" rx="12" fill="var(--surface-alt)" stroke="var(--err-border)" stroke-dasharray="6 4" />
+
+              <!-- Left Vertical Layer Rail -->
+              <g class="phase-rail">
+                <rect x="20" y="18" width="126" height="126" rx="10" fill="var(--verify-bg)" stroke="var(--verify-border)" stroke-width="1.5" />
+                <text x="83" y="62" text-anchor="middle" font-size="13" font-weight="800" fill="var(--verify)">L0 快筛</text>
+                <text x="83" y="84" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">语法 / 接口</text>
+                <text x="83" y="102" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">参数 / 红线</text>
+
+                <rect x="20" y="172" width="126" height="202" rx="10" fill="var(--verify-bg)" stroke="var(--verify-border)" stroke-width="1.5" />
+                <text x="83" y="250" text-anchor="middle" font-size="13" font-weight="800" fill="var(--verify)">L1 形式化</text>
+                <text x="83" y="274" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">design -stash 隔离</text>
+                <text x="83" y="292" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">无门控断言</text>
+                <text x="83" y="310" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">无缩域 assume</text>
+
+                <rect x="20" y="406" width="126" height="158" rx="10" fill="var(--tool-bg)" stroke="var(--tool-border)" stroke-width="1.5" />
+                <text x="83" y="468" text-anchor="middle" font-size="13" font-weight="800" fill="var(--tool)">L2 仿真</text>
+                <text x="83" y="492" text-anchor="middle" font-size="10.3" fill="var(--text-secondary)">5 项防假 PASS</text>
+                <text x="83" y="510" text-anchor="middle" font-size="10.3" fill="var(--text-secondary)">全局最早 t_min</text>
+
+                <rect x="20" y="596" width="126" height="244" rx="10" fill="var(--ctrl-bg)" stroke="var(--ctrl-border)" stroke-width="1.5" />
+                <text x="83" y="698" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ctrl)">裁决与分流</text>
+                <text x="83" y="722" text-anchor="middle" font-size="10.3" fill="var(--err)">FAIL 不可覆盖</text>
+                <text x="83" y="740" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">7 状态偏序格</text>
+              </g>
+
+              <!-- Edges -->
+              <!-- L0.1 -> L0.2 -> L0.3 -->
+              <path class="flow-edge" data-ms="M2" d="M 454 82 L 514 82" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#v-ok)" />
+              <path class="flow-edge" data-ms="M2" d="M 814 82 L 874 82" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#v-ok)" />
+
+              <!-- L0.3 bottom -> distribute to L1-Comb / L1-Seq / L1-4State (corridor y=158) -->
+              <path class="flow-edge" data-ms="M2" d="M 1039 124 L 1039 158" fill="none" stroke="var(--ok)" stroke-width="2" />
+              <path class="flow-edge" data-ms="M2" d="M 1039 158 L 347 158 Q 339 158 339 166 L 339 194" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#v-ok)" />
+              <path class="flow-edge" data-ms="M2" d="M 689 158 L 689 194" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#v-ok)" />
+              <path class="flow-edge" data-ms="M2" d="M 1039 158 L 1039 194" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#v-ok)" />
+              <g class="flow-edge" data-ms="M2">
+                <rect x="466" y="148" width="110" height="20" rx="5" fill="var(--label-bg)" stroke="var(--ok-border)" />
+                <text x="521" y="162" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ok)">L0 全部通过</text>
+              </g>
+
+              <!-- Right FAIL / Redline Bus (x=1304 -> cex_extract right/top edge) -->
+              <path class="flow-edge" data-ms="M2" d="M 1204 82 L 1296 82 Q 1304 82 1304 90 L 1304 684 Q 1304 692 1296 692 L 1264 692" fill="none" stroke="var(--err)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#v-err)" />
+              <path class="flow-edge" data-ms="M2" d="M 1204 274 L 1304 274" fill="none" stroke="var(--err)" stroke-width="1.8" stroke-dasharray="5 3" />
+              <path class="flow-edge" data-ms="M2" d="M 339 42 L 339 30 Q 339 24 347 24 L 1296 24 Q 1304 24 1304 32 L 1304 90" fill="none" stroke="var(--err)" stroke-width="1.6" stroke-dasharray="4 3" />
+              <path class="flow-edge" data-ms="M2" d="M 664 42 L 664 24" fill="none" stroke="var(--err)" stroke-width="1.6" stroke-dasharray="4 3" />
+              <g class="flow-edge" data-ms="M2">
+                <rect x="1290" y="346" width="28" height="118" rx="6" fill="var(--label-bg)" stroke="var(--err-border)" />
+                <text x="1304" y="405" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--err)" transform="rotate(-90 1304 405)">FAIL / 红线直达</text>
+              </g>
+
+              <!-- L1 PROVEN left bypass (x=168 -> conflict_lattice left edge) -->
+              <path class="flow-edge" data-ms="M2" d="M 184 274 L 176 274 Q 168 274 168 282 L 168 684 Q 168 692 176 692 L 184 692" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#v-ok)" />
+              <g class="flow-edge" data-ms="M2">
+                <rect x="155" y="432" width="26" height="96" rx="5" fill="var(--label-bg)" stroke="var(--ok-border)" />
+                <text x="168" y="480" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ok)" transform="rotate(-90 168 480)">PROVEN 直达</text>
+              </g>
+
+              <!-- L1 -> L2.1 unified bus (corridor y=388 -> enters L2.1 top x=339) -->
+              <path class="flow-edge" data-ms="M2" d="M 339 354 L 339 428" fill="none" stroke="var(--warn)" stroke-width="2" marker-end="url(#v-warn)" />
+              <path class="flow-edge" data-ms="M2" d="M 689 354 L 689 380 Q 689 388 681 388 L 339 388" fill="none" stroke="var(--warn)" stroke-width="2" />
+              <path class="flow-edge" data-ms="M2" d="M 1044 354 L 1044 380 Q 1044 388 1036 388 L 681 388" fill="none" stroke="var(--warn)" stroke-width="2" />
+              <g class="flow-edge" data-ms="M2">
+                <rect x="734" y="377" width="248" height="21" rx="5" fill="var(--label-bg)" stroke="var(--warn-border)" />
+                <text x="858" y="391" text-anchor="middle" font-size="10" font-weight="600" fill="var(--warn)">BOUNDED / TIMEOUT / ERROR → 进 L2 补强</text>
+              </g>
+
+              <!-- L2.1 -> L2.2 -> L2.3 -->
+              <path class="flow-edge" data-ms="M2" d="M 494 485 L 534 485" fill="none" stroke="var(--edge-main)" stroke-width="2" marker-end="url(#v-main)" />
+              <path class="flow-edge" data-ms="M2" d="M 844 485 L 884 485" fill="none" stroke="var(--edge-main)" stroke-width="2" marker-end="url(#v-main)" />
+
+              <!-- L2.3 bottom -> conflict_lattice top (corridor y=580, down x=524) -->
+              <path class="flow-edge" data-ms="M2" d="M 1044 542 L 1044 572 Q 1044 580 1036 580 L 532 580 Q 524 580 524 588 L 524 620" fill="none" stroke="var(--edge-main)" stroke-width="2" marker-end="url(#v-main)" />
+              <g class="flow-edge" data-ms="M2">
+                <rect x="708" y="569" width="212" height="21" rx="5" fill="var(--label-bg)" stroke="var(--border)" />
+                <text x="814" y="583" text-anchor="middle" font-size="10" fill="var(--text-secondary)">汇总全部子检查结果入裁决格</text>
+              </g>
+
+              <!-- conflict_lattice -> cex_extract -->
+              <path class="flow-edge" data-ms="M2" d="M 864 692 L 944 692" fill="none" stroke="var(--err)" stroke-width="2" marker-end="url(#v-err)" />
+              <g class="flow-edge" data-ms="M2">
+                <rect x="870" y="681" width="68" height="20" rx="5" fill="var(--label-bg)" stroke="var(--err-border)" />
+                <text x="904" y="695" text-anchor="middle" font-size="9.8" font-weight="700" fill="var(--err)">任意 FAIL</text>
+              </g>
+
+              <!-- L0 Nodes -->
+              <g class="flow-node" data-id="l0_syntax" data-ms="M2">
+                <rect class="node-box" x="184" y="42" width="270" height="82" rx="9" fill="var(--surface)" stroke="var(--verify-border)" stroke-width="1.8" filter="url(#vf-shadow)" />
+                <rect x="184" y="42" width="5" height="82" rx="2.5" fill="var(--verify)" />
+                <text x="200" y="67" font-size="12" font-weight="700" fill="var(--verify)">L0.1 语法与可展开检查</text>
+                <text x="200" y="90" font-size="10.8" fill="var(--text)">iverilog -t null + verilator</text>
+                <text x="200" y="109" font-size="10.4" fill="var(--text-secondary)">Yosys check -assert 无组合环</text>
+              </g>
+
+              <g class="flow-node" data-id="l0_iface" data-ms="M0 M2">
+                <rect class="node-box" x="514" y="42" width="300" height="82" rx="9" fill="var(--surface)" stroke="var(--verify-border)" stroke-width="1.8" filter="url(#vf-shadow)" />
+                <rect x="514" y="42" width="5" height="82" rx="2.5" fill="var(--verify)" />
+                <text x="530" y="67" font-size="12" font-weight="700" fill="var(--verify)">L0.2 接口 / 参数默认值 / signed</text>
+                <text x="530" y="90" font-size="10.8" fill="var(--text)">源码 AST + Yosys JSON 双校验</text>
+                <text x="530" y="109" font-size="10.4" fill="var(--text-secondary)">拦截篡改默认位宽与丢失 signed</text>
+              </g>
+
+              <g class="flow-node" data-id="l0_redline" data-ms="M0 M2">
+                <rect class="node-box" x="874" y="42" width="330" height="82" rx="9" fill="var(--surface)" stroke="var(--verify-border)" stroke-width="1.8" filter="url(#vf-shadow)" />
+                <rect x="874" y="42" width="5" height="82" rx="2.5" fill="var(--verify)" />
+                <text x="890" y="67" font-size="12" font-weight="700" fill="var(--verify)">L0.3 网表红线与非默认参数探针</text>
+                <text x="890" y="90" font-size="10.8" fill="var(--text)">拦截 $_AND_ / _123_ / 映射包装</text>
+                <text x="890" y="109" font-size="10.4" fill="var(--text-secondary)">先验 Gold 合法参数 · 防定宽硬化</text>
+              </g>
+
+              <!-- L1 Nodes -->
+              <g class="flow-node" data-id="l1_comb" data-ms="M2">
+                <rect class="node-box" x="184" y="194" width="310" height="160" rx="10" fill="var(--surface)" stroke="var(--verify-border)" stroke-width="1.8" filter="url(#vf-shadow)" />
+                <rect x="184" y="194" width="5" height="160" rx="2.5" fill="var(--verify)" />
+                <text x="200" y="219" font-size="12.2" font-weight="700" fill="var(--verify)">L1-Comb 组合电路验证</text>
+                <text x="200" y="244" font-size="10.8" fill="var(--text)">• 含 X/Z：dead-X 可达性证明</text>
+                <text x="200" y="264" font-size="10.8" fill="var(--text)">  或 Yosys -keepdc SAT (无界)</text>
+                <text x="200" y="286" font-size="10.8" fill="var(--text)">• 纯二态：&amp;fraig -y + SAT</text>
+                <text x="200" y="306" font-size="10.8" fill="var(--text)">  / SBY smtbmc bitwuzla</text>
+                <text x="200" y="330" font-size="10.5" font-weight="700" fill="var(--ok)">→ PROVEN (full_4state / xfree)</text>
+                <text x="200" y="346" font-size="10" fill="var(--text-muted)">严禁使用 -ignore_gold_x</text>
+              </g>
+
+              <g class="flow-node" data-id="l1_seq" data-ms="M2">
+                <rect class="node-box" x="534" y="194" width="310" height="160" rx="10" fill="var(--surface)" stroke="var(--verify-border)" stroke-width="1.8" filter="url(#vf-shadow)" />
+                <rect x="534" y="194" width="5" height="160" rx="2.5" fill="var(--verify)" />
+                <text x="550" y="219" font-size="12.2" font-weight="700" fill="var(--verify)">L1-Seq 时序自动验证</text>
+                <text x="550" y="244" font-size="10.8" fill="var(--text)">• L1a：4-step clk2fflogic BMC</text>
+                <text x="550" y="264" font-size="10.8" fill="var(--text)">  (免猜复位名，捕极性/初拍差异)</text>
+                <text x="550" y="286" font-size="10.8" fill="var(--text)">• L1b：自动生成无门控 miter.sv</text>
+                <text x="550" y="306" font-size="10.8" fill="var(--text)">  + SBY abc pdr / bitwuzla</text>
+                <text x="550" y="330" font-size="10.5" font-weight="700" fill="var(--ok)">→ PROVEN (2state_post_reset)</text>
+                <text x="550" y="346" font-size="10" fill="var(--text-muted)">禁 if(valid) 门控与 divisor!=0</text>
+              </g>
+
+              <g class="flow-node" data-id="l1_4state_eqy" data-ms="M0 M2">
+                <rect class="node-box" x="884" y="194" width="320" height="160" rx="10" fill="var(--surface)" stroke="var(--verify-border)" stroke-width="1.8" filter="url(#vf-shadow)" />
+                <rect x="884" y="194" width="5" height="160" rx="2.5" fill="var(--verify)" />
+                <text x="900" y="219" font-size="12.2" font-weight="700" fill="var(--verify)">L1-4State / EQY 专项引擎</text>
+                <text x="900" y="244" font-size="10.8" fill="var(--text)">• 含 X / 未复位时序：Yosys</text>
+                <text x="900" y="264" font-size="10.8" fill="var(--text)">  memory_map + opt_dff -keepdc</text>
+                <text x="900" y="284" font-size="10.8" fill="var(--text)">  + sat -seq K -set-init-undef</text>
+                <text x="900" y="306" font-size="10.8" fill="var(--text)">• EQY：结构保留局部改写复核</text>
+                <text x="900" y="330" font-size="10.5" font-weight="700" fill="var(--warn)">→ BOUNDED_PASS (禁虚标无界)</text>
+                <text x="900" y="346" font-size="10" fill="var(--text-muted)">强制继续进 L2 四态补强</text>
+              </g>
+
+              <!-- L2 Nodes -->
+              <g class="flow-node" data-id="l2_sig" data-ms="M1 M2">
+                <rect class="node-box" x="184" y="428" width="310" height="114" rx="10" fill="var(--surface)" stroke="var(--tool-border)" stroke-width="1.8" filter="url(#vf-shadow)" />
+                <rect x="184" y="428" width="5" height="114" rx="2.5" fill="var(--tool)" />
+                <text x="200" y="454" font-size="12" font-weight="700" fill="var(--tool)">L2.1 信号与极性自动识别</text>
+                <text x="200" y="478" font-size="10.8" fill="var(--text)">主真源：RTLIL $adff / $sdff / $dffe</text>
+                <text x="200" y="498" font-size="10.8" fill="var(--text)">识别 clk/rst 极性 + 门控使能</text>
+                <text x="200" y="520" font-size="10.2" font-weight="600" fill="var(--warn)">低置信度/多钟/无复位 → 显式降级</text>
+              </g>
+
+              <g class="flow-node" data-id="l2_stim" data-ms="M2">
+                <rect class="node-box" x="534" y="428" width="310" height="114" rx="10" fill="var(--surface)" stroke="var(--verify-border)" stroke-width="1.8" filter="url(#vf-shadow)" />
+                <rect x="534" y="428" width="5" height="114" rx="2.5" fill="var(--verify)" />
+                <text x="550" y="454" font-size="12" font-weight="700" fill="var(--verify)">L2.2 四阶段增强激励生成</text>
+                <text x="550" y="478" font-size="10.8" fill="var(--text)">1. clk=0 + 复位稳定释放</text>
+                <text x="550" y="498" font-size="10.8" fill="var(--text)">2. 0 / 全1 / 边界 / 奇偶 / 除零 / 反压</text>
+                <text x="550" y="518" font-size="10.8" fill="var(--text)">3. 异步短脉冲重复位 · 4. xorshift32</text>
+              </g>
+
+              <g class="flow-node" data-id="l2_check" data-ms="M2">
+                <rect class="node-box" x="884" y="428" width="320" height="114" rx="10" fill="var(--surface)" stroke="var(--verify-border)" stroke-width="1.8" filter="url(#vf-shadow)" />
+                <rect x="884" y="428" width="5" height="114" rx="2.5" fill="var(--verify)" />
+                <text x="900" y="454" font-size="12" font-weight="700" fill="var(--verify)">L2.3 五项防假 PASS + 全局对比</text>
+                <text x="900" y="478" font-size="10.8" fill="var(--text)">沿数 / 释放 / 运行拍 / 输入翻转 / 输出活性</text>
+                <text x="900" y="498" font-size="10.8" fill="var(--text)">4 态逐位比对取全局最早 t_min</text>
+                <text x="900" y="520" font-size="10.2" font-weight="600" fill="var(--warn)">任一活性失败 → INCONCLUSIVE</text>
+              </g>
+
+              <!-- Lattice & CEX -->
+              <g class="flow-node" data-id="conflict_lattice" data-ms="M0 M2">
+                <rect class="node-box" x="184" y="620" width="680" height="136" rx="10" fill="var(--surface)" stroke="var(--ctrl-border)" stroke-width="2" filter="url(#vf-shadow)" />
+                <rect x="184" y="620" width="6" height="136" rx="3" fill="var(--ctrl)" />
+                <text x="204" y="648" font-size="12.8" font-weight="700" fill="var(--ctrl)">7 状态冲突裁决格（Conflict Resolution Lattice）</text>
+                <rect x="204" y="662" width="640" height="34" rx="7" fill="var(--err-bg)" stroke="var(--err-border)" />
+                <text x="524" y="684" text-anchor="middle" font-size="12" font-weight="700" fill="var(--err)">FAIL &gt; ERROR &gt; INCONCLUSIVE &gt; TIMEOUT &gt; { SIM_PASS &lt; BOUNDED_PASS &lt; PROVEN }</text>
+                <text x="204" y="718" font-size="11" fill="var(--text-secondary)">• 修复 unified_eval.py 原 L551 严重度反转 Bug（ERROR/TIMEOUT 覆盖 FAIL）</text>
+                <text x="204" y="738" font-size="11" fill="var(--text-secondary)">• 严格区分 DONE (FAIL) 反例与工具崩溃 ERROR · 保留全部子检查明细</text>
+              </g>
+
+              <g class="flow-node" data-id="cex_extract" data-ms="M2 M3">
+                <rect class="node-box" x="944" y="620" width="320" height="136" rx="10" fill="var(--surface)" stroke="var(--err-border)" stroke-width="2" filter="url(#vf-shadow)" />
+                <rect x="944" y="620" width="6" height="136" rx="3" fill="var(--err)" />
+                <text x="962" y="648" font-size="12.5" font-weight="700" fill="var(--err)">CounterexampleExtractor</text>
+                <text x="962" y="674" font-size="11" fill="var(--text)">SAT Witness / SBY trace / VCD</text>
+                <text x="962" y="696" font-size="10.8" fill="var(--text-secondary)">窗口 [t_min-2T .. t_min+T] 全 I/O</text>
+                <text x="962" y="718" font-size="10.8" fill="var(--text-secondary)">压缩 ≤15 行 → 8 类错误差异化路由</text>
+                <text x="962" y="740" font-size="10.2" font-weight="700" fill="var(--err)">绝不向 LLM 倾倒完整 VCD</text>
+              </g>
+
+              <!-- Outcome Strip Badges inside Lattice Lane -->
+              <g class="flow-edge" data-ms="M2">
+                <rect x="184" y="778" width="166" height="44" rx="8" fill="var(--ok-bg)" stroke="var(--ok-border)" />
+                <text x="267" y="797" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--ok)">PROVEN</text>
+                <text x="267" y="813" text-anchor="middle" font-size="10" fill="var(--text-secondary)">→ Tier 1 主池</text>
+
+                <rect x="364" y="778" width="180" height="44" rx="8" fill="var(--info-bg)" stroke="var(--info-border)" />
+                <text x="454" y="797" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--info)">BOUNDED + SIM</text>
+                <text x="454" y="813" text-anchor="middle" font-size="10" fill="var(--text-secondary)">→ Tier 2 Pending</text>
+
+                <rect x="558" y="778" width="166" height="44" rx="8" fill="var(--verify-bg)" stroke="var(--verify-border)" />
+                <text x="641" y="797" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--verify)">SIM_PASS</text>
+                <text x="641" y="813" text-anchor="middle" font-size="10" fill="var(--text-secondary)">→ Tier 3 Pending</text>
+
+                <rect x="738" y="778" width="278" height="44" rx="8" fill="var(--neutral-bg)" stroke="var(--neutral-border)" />
+                <text x="877" y="797" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--neutral)">TIMEOUT / ERROR / INCONCLUSIVE</text>
+                <text x="877" y="813" text-anchor="middle" font-size="10" fill="var(--text-secondary)">→ 禁入池 · 换引擎或安全回退</text>
+
+                <rect x="1030" y="778" width="234" height="44" rx="8" fill="var(--err-bg)" stroke="var(--err-border)" />
+                <text x="1147" y="797" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--err)">FAIL (不可逆)</text>
+                <text x="1147" y="813" text-anchor="middle" font-size="10" fill="var(--text-secondary)">→ 写黑名单 · 限次局部修复</text>
+              </g>
+            </svg>
+
+            <!-- ==================== VIEW 3: SEARCH & ROLLBACK (1380 x 800) ==================== -->
+            <svg id="svg-search" class="svg-view" viewBox="0 0 1380 800" width="100%" role="img" aria-label="多锚点优化搜索与终审回滚视图">
+              <defs>
+                <filter id="sr-shadow" x="-6%" y="-6%" width="112%" height="118%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08" />
+                </filter>
+                <marker id="s-main" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--edge-main)" /></marker>
+                <marker id="s-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" /></marker>
+                <marker id="s-err" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--err)" /></marker>
+                <marker id="s-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ctrl)" /></marker>
+              </defs>
+
+              <!-- Background Bands -->
+              <rect x="154" y="18" width="1206" height="234" rx="12" fill="var(--surface-alt)" stroke="var(--ctrl-border)" stroke-dasharray="6 4" />
+              <rect x="154" y="282" width="1206" height="192" rx="12" fill="var(--surface-alt)" stroke="var(--swim-stroke)" stroke-dasharray="6 4" />
+              <rect x="154" y="504" width="1206" height="276" rx="12" fill="var(--surface-alt)" stroke="var(--ok-border)" stroke-dasharray="6 4" />
+
+              <!-- Left Vertical Phase Rail -->
+              <g class="phase-rail">
+                <rect x="20" y="18" width="126" height="234" rx="10" fill="var(--ctrl-bg)" stroke="var(--ctrl-border)" stroke-width="1.5" />
+                <text x="83" y="114" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ctrl)">ElitePool</text>
+                <text x="83" y="138" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">轻量多锚点池</text>
+                <text x="83" y="156" text-anchor="middle" font-size="10.2" fill="var(--text-muted)">Pareto K ≤ 4</text>
+                <text x="83" y="174" text-anchor="middle" font-size="10.2" fill="var(--text-muted)">Tier 1/2/3 隔离</text>
+
+                <rect x="20" y="282" width="126" height="192" rx="10" fill="var(--llm-bg)" stroke="var(--llm-border)" stroke-width="1.5" />
+                <text x="83" y="362" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--llm)">决策与预算</text>
+                <text x="83" y="386" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">策略切换</text>
+                <text x="83" y="404" text-anchor="middle" font-size="10.2" fill="var(--text-muted)">调用前闸门</text>
+
+                <rect x="20" y="504" width="126" height="276" rx="10" fill="var(--ok-bg)" stroke="var(--ok-border)" stroke-width="1.5" />
+                <text x="83" y="624" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ok)">终审与回滚</text>
+                <text x="83" y="648" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">结构化 Verdict</text>
+                <text x="83" y="666" text-anchor="middle" font-size="10.2" fill="var(--text-muted)">全败保底 Gold</text>
+              </g>
+
+              <!-- Edges -->
+              <!-- Pool bottom -> strategy_sel top (corridor y=266, down x=354) -->
+              <path class="flow-edge" data-ms="M3" d="M 594 228 L 594 258 Q 594 266 586 266 L 362 266 Q 354 266 354 274 L 354 310" fill="none" stroke="var(--ctrl)" stroke-width="2" marker-end="url(#s-ctrl)" />
+              <g class="flow-edge" data-ms="M3">
+                <rect x="386" y="255" width="176" height="21" rx="5" fill="var(--label-bg)" stroke="var(--ctrl-border)" />
+                <text x="474" y="269" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ctrl)">读取历史锚点与未试策略</text>
+              </g>
+
+              <!-- strategy_sel -> plan_budget -> cand_gen -->
+              <path class="flow-edge" data-ms="M3" d="M 524 379 L 584 379" fill="none" stroke="var(--edge-main)" stroke-width="2" marker-end="url(#s-main)" />
+              <path class="flow-edge" data-ms="M3" d="M 914 379 L 974 379" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#s-ok)" />
+              <g class="flow-edge" data-ms="M3">
+                <rect x="920" y="368" width="48" height="20" rx="5" fill="var(--label-bg)" stroke="var(--ok-border)" />
+                <text x="944" y="382" text-anchor="middle" font-size="9.8" font-weight="700" fill="var(--ok)">放行</text>
+              </g>
+
+              <!-- cand_gen right -> return to pool row (x=1344, corridor y=266) -->
+              <path class="flow-edge" data-ms="M3" d="M 1314 379 L 1336 379 Q 1344 379 1344 371 L 1344 136 Q 1344 128 1336 128 L 1314 128" fill="none" stroke="var(--edge-main)" stroke-width="1.9" stroke-dasharray="5 3" marker-end="url(#s-main)" />
+              <g class="flow-edge" data-ms="M3">
+                <rect x="1330" y="198" width="28" height="128" rx="6" fill="var(--label-bg)" stroke="var(--border)" />
+                <text x="1344" y="262" text-anchor="middle" font-size="10" fill="var(--text-secondary)" transform="rotate(-90 1344 262)">验过按信任层入池</text>
+              </g>
+
+              <!-- plan_budget bottom -> fv_queue top (corridor y=488, down x=304) -->
+              <path class="flow-edge" data-ms="M3 M4" d="M 749 448 L 749 480 Q 749 488 741 488 L 312 488 Q 304 488 304 496 L 304 534" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#s-ok)" />
+              <g class="flow-edge" data-ms="M3 M4">
+                <rect x="424" y="477" width="214" height="21" rx="5" fill="var(--label-bg)" stroke="var(--ok-border)" />
+                <text x="531" y="491" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ok)">收敛 / 预算阻断 → 进入终审队列</text>
+              </g>
+
+              <!-- Rollback Chain -->
+              <path class="flow-edge" data-ms="M4" d="M 424 598 L 474 598" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#s-ok)" />
+              <path class="flow-edge" data-ms="M4" d="M 744 598 L 794 598" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#s-ok)" />
+              <path class="flow-edge" data-ms="M4" d="M 1064 598 L 1114 598" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#s-ok)" />
+              <g class="flow-edge" data-ms="M4">
+                <rect x="1068" y="576" width="42" height="17" rx="4" fill="var(--label-bg)" stroke="var(--ok-border)" />
+                <text x="1089" y="588" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ok)">PASS</text>
+              </g>
+
+              <!-- Fail rollback loop (corridor y=724) -->
+              <path class="flow-edge" data-ms="M4" d="M 929 662 L 929 716 Q 929 724 921 724 L 312 724 Q 304 724 304 716 L 304 662" fill="none" stroke="var(--err)" stroke-width="2.1" stroke-dasharray="5 3" marker-end="url(#s-err)" />
+              <g class="flow-edge" data-ms="M4">
+                <rect x="434" y="712" width="366" height="24" rx="6" fill="var(--label-bg)" stroke="var(--err-border)" />
+                <text x="617" y="728" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--err)">FAIL / DISQUALIFIED / ERROR → 移除隔离 → 弹出下一名重审</text>
+              </g>
+
+              <!-- Pool Cards -->
+              <g class="flow-node" data-id="pool_gold" data-ms="M0 M3">
+                <rect class="node-box" x="184" y="44" width="240" height="184" rx="10" fill="var(--surface)" stroke="var(--ok-border)" stroke-width="2" filter="url(#sr-shadow)" />
+                <rect x="184" y="44" width="5" height="184" rx="2.5" fill="var(--ok)" />
+                <text x="200" y="72" font-size="12.5" font-weight="700" fill="var(--ok)">Gold (不可变保底)</text>
+                <text x="200" y="96" font-size="11" font-weight="600" fill="var(--text)">J = 0.8000 · Tier 1</text>
+                <text x="200" y="124" font-size="10.8" fill="var(--text-secondary)">• 默认初始化入池</text>
+                <text x="200" y="146" font-size="10.8" fill="var(--text-secondary)">• 探索重启源 (R1 / 连2无升)</text>
+                <text x="200" y="168" font-size="10.8" fill="var(--text-secondary)">• 终审全败时绝对回退目标</text>
+                <text x="200" y="204" font-size="10.2" font-weight="700" fill="var(--ok)">严禁修改原始文件</text>
+              </g>
+
+              <g class="flow-node" data-id="pool_anchors" data-ms="M3">
+                <rect class="node-box" x="454" y="44" width="280" height="184" rx="10" fill="var(--surface)" stroke="var(--ctrl-border)" stroke-width="1.8" filter="url(#sr-shadow)" />
+                <rect x="454" y="44" width="5" height="184" rx="2.5" fill="var(--ctrl)" />
+                <text x="470" y="72" font-size="12.5" font-weight="700" fill="var(--ctrl)">Tier 1 命名锚点 (PROVEN)</text>
+                <text x="470" y="100" font-size="11.2" font-weight="700" fill="var(--text)">• Best-Score：最小 J</text>
+                <text x="470" y="124" font-size="11.2" font-weight="700" fill="var(--text)">• Best-Area：最小 Area</text>
+                <text x="470" y="148" font-size="11.2" font-weight="700" fill="var(--text)">• Best-Delay：最小 Delay</text>
+                <text x="470" y="180" font-size="10.4" fill="var(--text-secondary)">三级去重：SHA-256 + 黑名单 + PPA</text>
+                <text x="470" y="204" font-size="10.4" fill="var(--text-secondary)">异常指标 (Area≤0 / J&gt;1.20) 拒收</text>
+              </g>
+
+              <g class="flow-node" data-id="pool_pareto" data-ms="M3">
+                <rect class="node-box" x="764" y="44" width="250" height="184" rx="10" fill="var(--surface)" stroke="var(--ctrl-border)" stroke-width="1.8" filter="url(#sr-shadow)" />
+                <rect x="764" y="44" width="5" height="184" rx="2.5" fill="var(--ctrl)" />
+                <text x="780" y="72" font-size="12.5" font-weight="700" fill="var(--ctrl)">Pareto Front (K ≤ 4)</text>
+                <text x="780" y="96" font-size="11" fill="var(--text)">(Area, Delay) 非支配集合</text>
+                <text x="780" y="124" font-size="10.8" fill="var(--text-secondary)">• 平衡面积与延时权衡</text>
+                <text x="780" y="146" font-size="10.8" fill="var(--text-secondary)">• 防止单点贪心早熟收敛</text>
+                <text x="780" y="168" font-size="10.8" fill="var(--text-secondary)">• 低 Token 开销优于 NSGA-II</text>
+                <text x="780" y="204" font-size="10.2" font-weight="600" fill="var(--ctrl)">原子落盘 pool_state.json</text>
+              </g>
+
+              <g class="flow-node" data-id="pool_pending" data-ms="M2 M3">
+                <rect class="node-box" x="1044" y="44" width="270" height="184" rx="10" fill="var(--surface)" stroke="var(--warn-border)" stroke-width="1.8" stroke-dasharray="5 3" filter="url(#sr-shadow)" />
+                <rect x="1044" y="44" width="5" height="184" rx="2.5" fill="var(--warn)" />
+                <text x="1060" y="72" font-size="12.5" font-weight="700" fill="var(--warn)">Pending 隔离区 (Tier 2 / 3)</text>
+                <text x="1060" y="98" font-size="11" fill="var(--text)">• Tier 2: BOUNDED + SIM</text>
+                <text x="1060" y="120" font-size="11" fill="var(--text)">• Tier 3: 仅 SIM_PASS</text>
+                <text x="1060" y="150" font-size="10.6" fill="var(--text-secondary)">绝不覆盖 Tier 1 最优条目</text>
+                <text x="1060" y="172" font-size="10.6" fill="var(--text-secondary)">若 ΔJ≥3%，终审加时升级复验</text>
+                <text x="1060" y="204" font-size="10.2" font-weight="700" fill="var(--warn)">禁虚标为无界等价证明</text>
+              </g>
+
+              <!-- Strategy & Budget Row -->
+              <g class="flow-node" data-id="strategy_sel" data-ms="M3">
+                <rect class="node-box" x="184" y="310" width="340" height="138" rx="10" fill="var(--surface)" stroke="var(--ctrl-border)" stroke-width="1.8" filter="url(#sr-shadow)" />
+                <rect x="184" y="310" width="5" height="138" rx="2.5" fill="var(--ctrl)" />
+                <text x="200" y="338" font-size="12.5" font-weight="700" fill="var(--ctrl)">StrategySelector · 锚点与策略切换</text>
+                <text x="200" y="366" font-size="10.9" fill="var(--text)">有提升 → 利用 Best-Score</text>
+                <text x="200" y="388" font-size="10.9" fill="var(--text)">无提升 → 轮换 Area / Delay / Gold</text>
+                <text x="200" y="412" font-size="10.4" fill="var(--text-secondary)">映射 CSE / 共享 / Carry-Select / 前缀树</text>
+                <text x="200" y="432" font-size="10.1" fill="var(--info)">泛化自 manual_opt_case2 · 零硬编码</text>
+              </g>
+
+              <g class="flow-node" data-id="plan_budget" data-ms="M3">
+                <rect class="node-box" x="584" y="310" width="330" height="138" rx="10" fill="var(--surface)" stroke="var(--ctrl-border)" stroke-width="1.8" filter="url(#sr-shadow)" />
+                <rect x="584" y="310" width="5" height="138" rx="2.5" fill="var(--ctrl)" />
+                <text x="600" y="338" font-size="12.5" font-weight="700" fill="var(--ctrl)">BudgetGate · 调用前硬预算闸门</text>
+                <text x="600" y="366" font-size="10.9" fill="var(--text)">Tier S / M / L 分档 In/Out 分账上限</text>
+                <text x="600" y="388" font-size="10.9" fill="var(--text)">预估本次 Token &amp; 耗时，超额前阻断</text>
+                <text x="600" y="414" font-size="10.4" fill="var(--text-secondary)">杜绝轮末才发现超额</text>
+                <text x="600" y="432" font-size="10.1" font-weight="600" fill="var(--warn)">保护 50 元额度与 20% Token/Time 分</text>
+              </g>
+
+              <g class="flow-node" data-id="cand_gen" data-ms="M3">
+                <rect class="node-box" x="974" y="310" width="340" height="138" rx="10" fill="var(--surface)" stroke="var(--llm-border)" stroke-width="2" filter="url(#sr-shadow)" />
+                <rect x="974" y="310" width="5" height="138" rx="2.5" fill="var(--llm)" />
+                <text x="990" y="338" font-size="12.5" font-weight="700" fill="var(--llm)">LLM 生成 + 缓存 + 退避重试</text>
+                <text x="990" y="366" font-size="10.9" fill="var(--text)">固定前缀护栏 → 高前缀缓存命中</text>
+                <text x="990" y="388" font-size="10.9" fill="var(--text)">滑动窗口最近 3 轮 · 429 指数退避</text>
+                <text x="990" y="414" font-size="10.4" fill="var(--text-secondary)">内容寻址缓存于 output/.cache/</text>
+                <text x="990" y="432" font-size="10.1" font-weight="600" fill="var(--llm)">先 MockLLM 0-Token 验通</text>
+              </g>
+
+              <!-- Rollback Row -->
+              <g class="flow-node" data-id="fv_queue" data-ms="M4">
+                <rect class="node-box" x="184" y="534" width="240" height="128" rx="10" fill="var(--surface)" stroke="var(--ctrl-border)" stroke-width="1.8" filter="url(#sr-shadow)" />
+                <rect x="184" y="534" width="5" height="128" rx="2.5" fill="var(--ctrl)" />
+                <text x="200" y="562" font-size="12.2" font-weight="700" fill="var(--ctrl)">1. 候选排序队列</text>
+                <text x="200" y="588" font-size="10.8" fill="var(--text)">(trust_tier ↑, J ↑, A ↑, D ↑)</text>
+                <text x="200" y="610" font-size="10.6" fill="var(--text-secondary)">弹出当前最优候选 C</text>
+                <text x="200" y="636" font-size="10.3" font-weight="700" fill="var(--ok)">队列空 → 自动回退 Gold</text>
+              </g>
+
+              <g class="flow-node" data-id="final_verifier" data-ms="M0 M4">
+                <rect class="node-box" x="474" y="534" width="270" height="128" rx="10" fill="var(--surface)" stroke="var(--verify-border)" stroke-width="2" filter="url(#sr-shadow)" />
+                <rect x="474" y="534" width="5" height="128" rx="2.5" fill="var(--verify)" />
+                <text x="490" y="562" font-size="12.2" font-weight="700" fill="var(--verify)">2. 独立加严终审</text>
+                <text x="490" y="588" font-size="10.8" fill="var(--text)">公开：双轨 + EQY + 双TB</text>
+                <text x="490" y="610" font-size="10.8" fill="var(--text)">未知：2×超时 L1 + 3×seed L2</text>
+                <text x="490" y="636" font-size="10.3" font-weight="600" fill="var(--warn)">+ 合法非默认参数复核</text>
+              </g>
+
+              <g class="flow-node" data-id="fv_judge" data-ms="M0 M4">
+                <rect class="node-box" x="794" y="534" width="270" height="128" rx="10" fill="var(--surface)" stroke="var(--ctrl-border)" stroke-width="1.8" filter="url(#sr-shadow)" />
+                <rect x="794" y="534" width="5" height="128" rx="2.5" fill="var(--ctrl)" />
+                <text x="810" y="562" font-size="12.2" font-weight="700" fill="var(--ctrl)">3. 结构化 FinalVerdict</text>
+                <text x="810" y="588" font-size="10.8" fill="var(--text)">校验 static_audit == CLEAN</text>
+                <text x="810" y="610" font-size="10.8" fill="var(--text)">无 FAIL 且满足交付信任层</text>
+                <text x="810" y="636" font-size="10.3" font-weight="700" fill="var(--err)">禁仅依据进程退出码判成功</text>
+              </g>
+
+              <g class="flow-node" data-id="deliverable" data-ms="M4">
+                <rect class="node-box" x="1114" y="534" width="200" height="128" rx="10" fill="var(--ok-bg)" stroke="var(--ok-border)" stroke-width="2.2" filter="url(#sr-shadow)" />
+                <rect x="1114" y="534" width="5" height="128" rx="2.5" fill="var(--ok)" />
+                <text x="1130" y="562" font-size="12.2" font-weight="700" fill="var(--ok)">4. 正式交付</text>
+                <text x="1130" y="588" font-size="11.2" font-weight="600" fill="var(--text)">optimized.v</text>
+                <text x="1130" y="610" font-size="10.5" fill="var(--text-secondary)">+ 证明范围标签</text>
+                <text x="1130" y="636" font-size="10.3" font-weight="600" fill="var(--ok)">+ 回滚审计轨迹</text>
+              </g>
+            </svg>
+
+          </div>
+        </div>
+
+        <!-- Node Type Legend -->
+        <div class="legend-bar">
+          <div class="legend-items">
+            <span class="legend-chip"><span class="swatch" style="background:var(--tool-bg);border-color:var(--tool-border);"></span>确定性工具节点 (0 Token)</span>
+            <span class="legend-chip"><span class="swatch" style="background:var(--llm-bg);border-color:var(--llm-border);"></span>LLM 生成/修复节点 (计 Token)</span>
+            <span class="legend-chip"><span class="swatch" style="background:var(--verify-bg);border-color:var(--verify-border);"></span>验证节点 (L0/L1/L2/终审)</span>
+            <span class="legend-chip"><span class="swatch" style="background:var(--ctrl-bg);border-color:var(--ctrl-border);"></span>控制/策略/候选池节点</span>
+            <span class="legend-chip"><span class="swatch" style="background:var(--err-bg);border-color:var(--err-border);"></span>反例/失败隔离路径</span>
+          </div>
+          <span>实线=主路径 · 虚线=反馈/回滚/异常路径</span>
+        </div>
+      </section>
+
+      <!-- Right: Node Inspector & Fact Check Card -->
+      <aside class="side-col">
+        <div class="card inspector">
+          <div class="insp-badges">
+            <span id="d-ms" class="pill pill-info">M3</span>
+            <span id="d-type" class="pill pill-llm">LLM 节点</span>
+            <span id="d-impl" class="pill pill-warn">待开发</span>
+          </div>
+          <h2 id="d-title" class="insp-title"></h2>
+          <div id="d-file" class="insp-file"></div>
+          <p id="d-desc" class="insp-desc"></p>
+
+          <div class="insp-kv">
+            <div class="kv-box"><span class="kv-k">消耗 Token</span><span id="d-tok" class="kv-v"></span></div>
+            <div class="kv-box"><span class="kv-k">结果缓存</span><span id="d-cache" class="kv-v"></span></div>
+            <div class="kv-box"><span class="kv-k">允许并行</span><span id="d-par" class="kv-v"></span></div>
+          </div>
+
+          <div class="insp-section">
+            <div class="insp-label">输入数据</div>
+            <div id="d-in" class="insp-val"></div>
+          </div>
+          <div class="insp-section">
+            <div class="insp-label">输出数据</div>
+            <div id="d-out" class="insp-val"></div>
+          </div>
+          <div class="insp-section">
+            <div class="insp-label">执行工具</div>
+            <div id="d-tools" class="insp-val mono"></div>
+          </div>
+          <div class="insp-section">
+            <div class="insp-label">成功 / 失败 / 异常路由</div>
+            <div id="d-route" class="insp-val"></div>
+          </div>
+          <div id="d-redline" class="redline-box"></div>
+        </div>
+
+        <div class="card quick-card">
+          <h3>仓内实测事实核查速览</h3>
+          <div class="fact-row">
+            <span>公开 8 题双轨基线自检</span>
+            <span class="pill pill-ok">已实测 8/8 PASS</span>
+          </div>
+          <div class="fact-row">
+            <span>case2 人工优化（仅默认参数）</span>
+            <span class="pill pill-ok">-5.31% A / -52.88% D</span>
+          </div>
+          <div class="fact-row">
+            <span>原宣称“9/9 负例拦死”</span>
+            <span class="pill pill-err">缺仓内脚本/日志</span>
+          </div>
+          <div class="fact-row">
+            <span>scripts/unified_eval.py</span>
+            <span class="pill pill-warn">8 项缺陷待修 (M0-Fix)</span>
+          </div>
+          <div class="fact-row">
+            <span>src/ 五大核心子包</span>
+            <span class="pill">待开发 (仅空 __init__)</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Technical Reference Tabs -->
+    <section class="card ref-card">
+      <div class="tab-header">
+        <button class="btn tab-btn active" data-tab="statuses">A. 7 状态验证路由与信任分层矩阵</button>
+        <button class="btn tab-btn" data-tab="schemas">B. 关键数据结构与状态流转</button>
+        <button class="btn tab-btn" data-tab="roadmap">C. M0–M4 进度与诚实盘点</button>
+      </div>
+
+      <!-- Tab A -->
+      <div id="tab-statuses" class="tab-pane active">
+        <table>
+          <thead>
+            <tr>
+              <th>状态 (VerificationStatus)</th>
+              <th>语义定义与典型范围</th>
+              <th>后续路由</th>
+              <th>ElitePool 资格 / 层级</th>
+              <th>重验与最终交付条件</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill pill-ok">PROVEN</span></td>
+              <td>明确模型和约束下完成无界等价证明（<code>full_4state_unbounded</code> / <code>2state_unbounded_xfree</code> / <code>2state_post_reset_unbounded</code>）</td>
+              <td>直达 <code>CandidateSynthAndDiagnose</code></td>
+              <td><strong>Tier 1</strong> 主池（Best-* / Pareto）</td>
+              <td>默认参数已证则终审补跑非默认参数；公开题还须过 <code>unified_eval --formal --eqy --tb-mode both</code></td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-info">BOUNDED_PASS</span></td>
+              <td>有限深度 K 内无反例（如含 X/未复位时序 <code>sat -seq 12 -keepdc</code>）</td>
+              <td>强制进 <code>L2Simulation</code> 补强</td>
+              <td><strong>Tier 2</strong> Pending 隔离区（不覆盖 Tier 1）</td>
+              <td>终审加时尝试升级无界证明；交付报告须如实标注“有界验证”</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-verify">SIM_PASS</span></td>
+              <td>增强四态仿真向量全过且 5 项防假 PASS 自检全过</td>
+              <td>进综合（标注低信任）</td>
+              <td><strong>Tier 3</strong> Pending 隔离区（不覆盖 Tier 1/2）</td>
+              <td>终审须补跑 L1 + 3×seed L2 + 非默认参数；严禁表述为“完整等价证明”</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-err">FAIL</span></td>
+              <td>确凿不等价反例（DONE (FAIL) / SAT FAIL!）或 L0 接口/红线违规</td>
+              <td>强制进 <code>CounterexampleExtractor</code></td>
+              <td><strong>绝对禁入池</strong>；写入 <code>rejected_hashes</code></td>
+              <td>不可被后续 PASS/TIMEOUT 覆盖；终审触发即隔离移除并回滚下一名</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-warn">TIMEOUT</span></td>
+              <td>触发进程时间上限（<code>TimeoutExpired</code>），无证明也无反例</td>
+              <td>L1→L2 降级；L2→记账丢弃</td>
+              <td>禁入池</td>
+              <td>终审可 2× 超时重试或切换引擎；不得作为等价通过交付</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-err">ERROR</span></td>
+              <td>工具缺失、崩溃、脚本语法错等非反例异常</td>
+              <td>区分环境故障 vs 候选语法错</td>
+              <td>禁入池</td>
+              <td>绝不盲目送 LLM 改逻辑；检查环境/有限重试后跳过或回退</td>
+            </tr>
+            <tr>
+              <td><span class="pill">INCONCLUSIVE</span></td>
+              <td>活性自检未过（如 <code>clk_edges=0</code>/复位未释放）或信号识别置信度低</td>
+              <td>不进综合；试 L1 <code>clk2fflogic</code></td>
+              <td>禁入池</td>
+              <td>禁止标 <code>SIM_PASS</code>；无法可靠确认则安全回退 Gold</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tab B -->
+      <div id="tab-schemas" class="tab-pane">
+        <div class="schema-grid">
+          <div class="schema-box">
+            <h4>AgentState (LangGraph 核心轻量状态)</h4>
+            <pre>run_id, case_id, gold_path, work_dir
+rtl_profile: RTLProfile
+semantic_guardrails: SemanticGuardrails
+baseline_metrics / baseline_bottleneck
+round_idx, max_rounds, no_improve_streak
+active_parent_id, active_strategy, strategy_history
+pool_path: "pool_state.json"   # 大文件仅存路径
+cand_id, cand_path, cand_hash, repair_count
+verify_status: VerificationStatus
+proof_scope: str
+subcheck_results: dict         # l0/l1_*/l2_sim
+failure_class, counterexample  # ≤15行
+prompt_tokens_used, completion_tokens_used
+token_budget_in, token_budget_out, elapsed_seconds
+final_verdict: FinalVerdict</pre>
+          </div>
+          <div class="schema-box">
+            <h4>RTLProfile &amp; SemanticGuardrails</h4>
+            <pre>top: str
+is_sequential: bool
+ports: [{name, dir, width, width_expr, signed}]
+params: [{name, default_value}]
+clocks: [{name, polarity, ff_count}]
+resets: [{name, active, sync, gated_by}]
+signal_confidence: HIGH | MEDIUM | LOW
+has_4state_xz: bool
+unreset_regs: list[str]
+has_casex_casez / has_div_op
+guardrails:
+  forbidden_actions: [不改Gold, 不写网表, 不硬化参数]</pre>
+          </div>
+          <div class="schema-box">
+            <h4>BottleneckReport (~200–350 Tokens)</h4>
+            <pre>area_um2, comb_area_um2, seq_area_um2, seq_ratio
+delay_ps, ltp_depth
+top_cells_by_area: [(cell, count, area), ...]
+critical_path:
+  start, end (含 post-map FF 反标)
+  gates: [cell_types...]
+  max_slew_ps, max_fanout_node
+rtlil_patterns:
+  - late_control_into_wide_inc_chain
+  - cmp_sub_chain / mux_cascade / dup_reg
+recommended_strategies: list[str]</pre>
+          </div>
+          <div class="schema-box">
+            <h4>EliteCandidate &amp; FinalVerdict</h4>
+            <pre>EliteCandidate:
+  cand_id, rtl_hash, path, parent_id, strategy
+  role: Gold|Best-Score|Best-Area|Best-Delay|Pareto|Pending
+  trust_tier: 1 (PROVEN) | 2 (BOUNDED+SIM) | 3 (SIM)
+  area_um2, delay_ps, ltp_depth, score_j
+  proof_scope, param_coverage
+FinalVerdict:
+  delivered_id, delivered_path, is_gold_fallback
+  overall_status, proof_scope, trust_tier
+  rollback_history: [{cand_id, reason, evidence}]
+  token_ledger, total_runtime_s</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab C -->
+      <div id="tab-roadmap" class="tab-pane">
+        <table>
+          <thead>
+            <tr>
+              <th>里程碑</th>
+              <th>当前状态</th>
+              <th>核心交付与修复内容</th>
+              <th>核实依据 / 验收门槛</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>M0 基线与裁判加固</strong></td>
+              <td><span class="pill pill-warn">基线已完成 / M0-Fix 待做</span></td>
+              <td>已完成 8 题双轨基线与 case2 人工验证；待修复 <code>unified_eval.py</code> 8 项缺陷（EQY/双TB/聚合优先级/退出码/静态拦截/参数默认值/全局最早差异/无TB模式）并补建永久负例回归</td>
+              <td><code>output/unified_baseline_dual/</code>、<code>output/manual_opt_case2/</code>；原“9/9 负例”需补 <code>tests/test_m0_unified_eval.py</code></td>
+            </tr>
+            <tr>
+              <td><strong>M1 静态分析与综合诊断</strong></td>
+              <td><span class="pill">待开发</span></td>
+              <td><code>src/utils/</code> + <code>src/synthesis/</code>：<code>RTLProfile</code>、<code>SemanticGuardrails</code>、统一 Yosys+ABC 口径、post-map FF 反标、<code>BottleneckReport</code> 压缩与内容寻址缓存</td>
+              <td><code>tests/test_m1_analysis_synth.py</code>：8/8 属性正确，指标误差 &lt;1e-3，摘要 ≤400 Tokens</td>
+            </tr>
+            <tr>
+              <td><strong>M2 分层验证与防假PASS</strong></td>
+              <td><span class="pill">待开发</span></td>
+              <td><code>src/verifier/</code>：L0 完整接口与网表拦截、L1 通用形式化（含 <code>-keepdc</code>/<code>&amp;fraig</code>/<code>clk2fflogic</code>）、L2 5 项活性自检 + 全局最早差异、7 状态裁决格、≤15 行反例提取</td>
+              <td><code>tests/test_m2_verifier.py</code>：T1–T8 全过，负例拦截率 100%，时钟不跳/复位不放必判 <code>INCONCLUSIVE</code></td>
+            </tr>
+            <tr>
+              <td><strong>M3 多锚点搜索与闭环</strong></td>
+              <td><span class="pill">待开发</span></td>
+              <td><code>src/optimizer/</code> + <code>src/workflow/</code>：DeepSeek/Mock 客户端、固定前缀 Prompt、策略选择器、<code>SEARCH/REPLACE</code>、多锚点信任隔离池、前置预算闸门、14 节点 LangGraph</td>
+              <td>Mock 全分支 (T9–T11) → case2 单题冒烟 → 公开 8 题全量 8/8 合法等价交付</td>
+            </tr>
+            <tr>
+              <td><strong>M4 终审回滚与未知泛化</strong></td>
+              <td><span class="pill">规划中</span></td>
+              <td>自建 4 个无预置 TB 模拟 Hidden 时序电路（90–240 行、7–21 端口）压测、小预算消融实验、终审回滚验收与课程报告归档</td>
+              <td><code>tests/test_m4_hidden_generalization.py</code>：同源 4/4 PASS、故障 8/8 拦截、总花费远低于 50 元</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      文档配套：<span class="mono">docs/architecture_design.md</span> · <span class="mono">docs/development_roadmap.md</span> · 零外部依赖离线版（支持直接双击浏览器独立打开与投影答辩）
+    </div>
+  </div>
+
+  <script>
+    const NODE_DATA = {
+      gold_input: {
+        ms: "M0 / M1", type: "tool", typeLabel: "只读输入", impl: "已锁定不可变", implCls: "pill-ok",
+        title: "唯一行为真相：Gold RTL 输入",
+        file: "benchmarks/public/case1..8/rtl.v | 未知 hidden1..4",
+        desc: "系统的唯一行为参照是传入的原始 Verilog/SV RTL。公开题与隐藏未知题走同一无先验入口，不依赖预置 Testbench。",
+        inData: "原始 .v/.sv 源码路径",
+        outData: "只读 Gold 文本与 SHA-256 指纹",
+        tools: "Filesystem (Read-Only) + SHA-256",
+        route: "成功 → InitAndAnalyze；缺失/不可读 → 终止报错",
+        tok: "0", cache: "只读哈希", par: "支持多题",
+        redline: "铁律 1：严禁修改原始 Gold RTL，严禁“顺手修复”原始缺陷（如 default: 1'bx、复位不清 FULL、除零返 0）。"
+      },
+      init_analyze: {
+        ms: "M1", type: "tool", typeLabel: "确定性工具", impl: "待开发", implCls: "pill-warn",
+        title: "InitAndAnalyze（InputManager + RTLAnalyzer）",
+        file: "src/utils/rtl_analyzer.py + src/utils/schemas.py",
+        desc: "合并输入管理与静态结构分析：用确定性解析 + Yosys RTLIL 深度提取模块画像与语义保护护栏。",
+        inData: "gold_path, 运行配置",
+        outData: "RTLProfile, SemanticGuardrails",
+        tools: "Python AST/Regex + Yosys write_json",
+        route: "成功 → BaselineSynthAndDiagnose；Gold 语法致命错 → ReportGenerator",
+        tok: "0", cache: "SHA-256 缓存", par: "否",
+        redline: "零硬编码公开题模块名或端口名；时钟/复位极性优先从 $dff/$adff/$sdff 引脚溯源并标置信度。"
+      },
+      baseline_synth: {
+        ms: "M0 / M1", type: "tool", typeLabel: "确定性工具", impl: "口径已实测", implCls: "pill-info",
+        title: "BaselineSynthAndDiagnose（基线综合 + 瓶颈提取）",
+        file: "src/synthesis/evaluator.py + src/synthesis/bottleneck.py",
+        desc: "以与裁判 100% 一致的 Yosys + ABC + Nangate45 口径综合基线，并压缩为 ~200–350 Token 瓶颈摘要卡。",
+        inData: "gold_path, RTLProfile",
+        outData: "baseline_metrics, baseline_bottleneck, Gold 入池",
+        tools: "yosys, abc (-constr BUF_X1/load 10), stat -json, ltp -noff",
+        route: "成功 → PlanAndBudgetGate；综合致命错 → ReportGenerator",
+        tok: "0", cache: "内容寻址缓存", par: "否",
+        redline: "严禁将几百行原始综合日志直接喂给 LLM；关键路径匿名终点须经 post-map JSON 反标回 RTL 寄存器。"
+      },
+      plan_budget: {
+        ms: "M3", type: "ctrl", typeLabel: "控制节点", impl: "待开发", implCls: "pill-warn",
+        title: "PlanAndBudgetGate（前置预算闸门 + 策略选择）",
+        file: "src/workflow/budget.py + src/optimizer/strategy.py",
+        desc: "在每一次 LLM 调用前预估并校验输入/输出 Token 与剩余耗时，同时决定本轮父候选锚点与优化策略族。",
+        inData: "pool_state.json, 预算账本, strategy_history, BottleneckReport",
+        outData: "active_parent_id, active_strategy, 放行/拦截信号",
+        tools: "确定性规则引擎 + 分档预算表 (Tier S/M/L)",
+        route: "放行 → CandidateGenerator；预算不足/无策略 → FinalVerifier",
+        tok: "0", cache: "否", par: "否",
+        redline: "杜绝“一轮跑完才发现烧超预算”；必须把 prompt_tokens 与 completion_tokens 分账独立管控。"
+      },
+      cand_gen: {
+        ms: "M3", type: "llm", typeLabel: "LLM 节点", impl: "待开发", implCls: "pill-warn",
+        title: "CandidateGenerator（DeepSeek RTL 微架构优化）",
+        file: "src/optimizer/prompts.py + src/optimizer/llm_client.py",
+        desc: "基于固定前缀护栏、父候选 RTL、紧凑瓶颈卡和滑动窗口历史，生成可读、等价且保留参数头的 RTL 改写。",
+        inData: "父候选 RTL, BottleneckReport, SemanticGuardrails, sliding_history",
+        outData: "cand_path, cand_hash, Token 消耗明细",
+        tools: "DeepSeek OpenAI 兼容 API（或 MockLLMClient）",
+        route: "有效新代码 → L0Lint；哈希重复 → StopController；API 耗尽 → FinalVerifier",
+        tok: "计费 (核心)", cache: "前缀缓存", par: "可选 ≤2",
+        redline: "坚持可读 RTL 级改写，严禁调用 ABC 网表回写；高峰期 429/超时采用指数退避重试 ≤2 次。"
+      },
+      l0_lint: {
+        ms: "M2", type: "verify", typeLabel: "验证节点", impl: "待开发", implCls: "pill-warn",
+        title: "L0Lint（语法、接口、参数默认值、signed 与红线）",
+        file: "src/verifier/l0_lint.py",
+        desc: "毫秒级拦截语法错误、端口/signed 破坏、参数默认值篡改、门级网表回写及参数定宽硬化风险。",
+        inData: "cand_path, gold_path, RTLProfile",
+        outData: "subcheck_results.l0 (PASS / FAIL / ERROR)",
+        tools: "iverilog -g2012 -t null, verilator, Yosys check -assert",
+        route: "PASS → L1Formal；FAIL → CounterexampleExtractor；ERROR → StopController",
+        tok: "0", cache: "是", par: "否",
+        redline: "任何接口/参数默认值不符或网表回写特征直接标 FAIL，严禁进入综合打分或 ElitePool。"
+      },
+      l1_formal: {
+        ms: "M2", type: "verify", typeLabel: "验证节点", impl: "待开发", implCls: "pill-warn",
+        title: "L1Formal（零手写 Miter 通用形式化验证）",
+        file: "src/verifier/l1_formal.py",
+        desc: "按 RTLProfile 动态生成隔离命名空间的验证脚本：组合走 dead-X/&fraig/-keepdc，时序走 clk2fflogic BMC + SBY PDR/SMT。",
+        inData: "gold_path, cand_path, RTLProfile",
+        outData: "subcheck_results.l1_*, verify_status, proof_scope",
+        tools: "Yosys SAT/-keepdc/&fraig, sby (abc pdr/bitwuzla/boolector), 可选 eqy",
+        route: "PROVEN → CandidateSynth；FAIL → CounterexampleExtractor；BOUNDED/TIMEOUT/ERROR → L2Simulation",
+        tok: "0", cache: "是", par: "子引擎可并行",
+        redline: "绝不将控制/握手断言放入 if(valid) 门控；绝不擅加 assume(divisor!=0)；严禁使用未安装的 suprove。"
+      },
+      l2_sim: {
+        ms: "M2", type: "verify", typeLabel: "验证节点", impl: "待开发", implCls: "pill-warn",
+        title: "L2Simulation（增强四态自动仿真与防假 PASS）",
+        file: "src/verifier/l2_sim.py",
+        desc: "仅在 L1 未给出无界证明（有界/超时/不支持）时补强。内置 5 项活性自检与全局最早差异 t_min 定位。",
+        inData: "gold_path, cand_path, RTLProfile",
+        outData: "subcheck_results.l2_sim, 最终聚合 verify_status",
+        tools: "自动 TB 生成器 + iverilog + vvp + 4态 VCD 比较器",
+        route: "SIM_PASS / BOUNDED+SIM → CandidateSynth；FAIL → CounterexampleExtractor；其他 → StopController",
+        tok: "0", cache: "是", par: "多种子可并行",
+        redline: "时钟不跳变、复位未释放、运行拍数不足一律判 INCONCLUSIVE，严禁假 SIM_PASS！"
+      },
+      cex_extract: {
+        ms: "M2 / M3", type: "tool", typeLabel: "确定性工具", impl: "待开发", implCls: "pill-warn",
+        title: "CounterexampleExtractor（精简反例与错误分类）",
+        file: "src/verifier/counterexample.py",
+        desc: "将 L0 报错、L1 SAT Witness、SBY trace.vcd 或 L2 VCD 压缩为 ≤15 行高信噪比诊断并归入 8 类错误。",
+        inData: "L0/L1/L2 日志、trace.vcd / gold.vcd / cand.vcd",
+        outData: "CounterexampleSummary (≤15行), failure_class",
+        tools: "SAT Witness 解析器 + vcd2csv 风格多周期窗口提取",
+        route: "可修复且 repair_count<2 且预算够 → PatchRepair；否则入黑名单 → StopController",
+        tok: "0", cache: "否", par: "否",
+        redline: "禁止向 LLM 倾倒完整 VCD 或数百行 SMT 日志；超时/工具崩溃绝不瞎送 LLM 改逻辑。"
+      },
+      patch_repair: {
+        ms: "M3", type: "llm", typeLabel: "LLM 节点", impl: "待开发", implCls: "pill-warn",
+        title: "PatchRepair（SEARCH/REPLACE 差量局部修复）",
+        file: "src/optimizer/patcher.py",
+        desc: "按错误类型触发：接口错误优先确定性恢复头部，语义/语法错误走 SEARCH/REPLACE 补丁节省输出 Token。",
+        inData: "cand_path, CounterexampleSummary, failure_class",
+        outData: "补丁后 cand_path, repair_count+1",
+        tools: "SEARCH/REPLACE 解析器 + DeepSeek API",
+        route: "应用成功 → 强制回 L0Lint 重验全链；失配/超限 → StopController",
+        tok: "计费 (精简)", cache: "前缀缓存", par: "否",
+        redline: "单候选最多修复 2 次；任何修复后的 RTL 必须重新经过完整的 L0→L1→(L2) 验证。"
+      },
+      cand_synth: {
+        ms: "M1 / M3", type: "tool", typeLabel: "确定性工具", impl: "待开发", implCls: "pill-warn",
+        title: "CandidateSynthAndDiagnose（候选综合与瓶颈更新）",
+        file: "src/synthesis/evaluator.py + src/synthesis/bottleneck.py",
+        desc: "复用与基线完全一致的 Yosys+ABC+Nangate45 脚本，计算 J=0.5·A/A0+0.3·D/D0 并提取新关键路径。",
+        inData: "cand_path, RTLProfile, baseline_metrics",
+        outData: "cand_metrics, cand_bottleneck, cand_score_j",
+        tools: "yosys, abc -constr, stat -json, ltp -noff",
+        route: "指标合法 → EvaluateAndUpdatePool；异常(Area≤0/超时) → StopController",
+        tok: "0", cache: "内容寻址缓存", par: "否",
+        redline: "只有通过等价性门槛的合法候选才能参与综合打分，严禁未验先评。"
+      },
+      elite_pool: {
+        ms: "M3", type: "ctrl", typeLabel: "控制节点", impl: "待开发", implCls: "pill-warn",
+        title: "EvaluateAndUpdatePool（多锚点信任隔离池）",
+        file: "src/workflow/elite_pool.py",
+        desc: "维护 Gold / Best-Score / Best-Area / Best-Delay / Pareto Front (K≤4) / Pending，严格按 Tier 1/2/3 隔离。",
+        inData: "cand_*, verify_status, proof_scope, pool_state.json",
+        outData: "更新后 pool_state.json, best_candidate_id, no_improve_streak",
+        tools: "Pareto 支配过滤 + 三级去重 + 原子写盘",
+        route: "统一 → StopController",
+        tok: "0", cache: "持久化", par: "否",
+        redline: "Tier 2/3 低信任度候选绝不能覆盖 Tier 1 (PROVEN) 最优；每次更新原子落盘保障安全回滚。"
+      },
+      stop_ctrl: {
+        ms: "M3", type: "ctrl", typeLabel: "控制节点", impl: "待开发", implCls: "pill-warn",
+        title: "StopController（账本结算与早停收敛）",
+        file: "src/workflow/budget.py + src/workflow/graph.py",
+        desc: "汇总 Token 与墙钟耗时，判定是否触达轮次上限、patience=2 早停、低边际收益 ΔJ<0.5% 或预算阈值，压缩历史。",
+        inData: "预算账本, no_improve_streak, round_idx, ΔJ",
+        outData: "stop_reason, 压缩后 sliding_history (≤3轮)",
+        tools: "确定性早停与滑动窗口规则",
+        route: "终止 → FinalVerifier；继续 → PlanAndBudgetGate",
+        tok: "0", cache: "否", par: "否",
+        redline: "必须捕获上游异常优雅收敛进终审，绝不允许无限循环烧穿 50 元额度。"
+      },
+      final_verifier: {
+        ms: "M0 / M4", type: "verify", typeLabel: "验证 + 控制", impl: "M0-Fix 待加固", implCls: "pill-warn",
+        title: "FinalVerifier（独立终审与逐名失败回滚）",
+        file: "src/workflow/final_verifier.py + scripts/unified_eval.py",
+        desc: "按 (trust_tier, J, A, D) 弹出候选做加严独立终审：失败即隔离移除并取下一名重审，全部失败回退原始 Gold。",
+        inData: "排序后的 ElitePool 候选队列",
+        outData: "FinalVerdict（交付路径、证明范围、回滚轨迹）",
+        tools: "unified_eval.py (--formal --eqy --tb-mode both --strict-exit) / 未知题加严L1+3×seed L2",
+        route: "PASS → ReportGenerator；FAIL/DISQUALIFIED → 移除取下一名；队列空 → 回退 Gold",
+        tok: "0", cache: "否", par: "多轨可并行",
+        redline: "必须依据结构化 FinalVerdict 判定，严禁仅依赖进程退出码；绝不允许将静态违规或 FAIL 候选交付。"
+      },
+      report_gen: {
+        ms: "M4", type: "tool", typeLabel: "确定性工具", impl: "待开发", implCls: "pill-warn",
+        title: "ReportGenerator（评测报告与数据归档）",
+        file: "src/utils/report_writer.py",
+        desc: "生成 Markdown/JSON 评测报告，如实列出 Gold→Opt 面积/LTP/延时变化、Token/Time 账本、ProofScope 与回滚轨迹。",
+        inData: "AgentState, FinalVerdict, pool_state.json",
+        outData: "report.md, summary.json, trajectory.json",
+        tools: "Python 报告生成器 (UTF-8 无 BOM + LF)",
+        route: "→ 交付节点 / END",
+        tok: "0", cache: "否", par: "否",
+        redline: "禁止把有限仿真通过描述为“完整等价证明”；禁止虚构实验数据；大体积 VCD 留 .gitignore 目录。"
+      },
+      deliverable: {
+        ms: "M4", type: "ctrl", typeLabel: "最终交付", impl: "规划中", implCls: "pill",
+        title: "最终交付：最优可读合法 RTL",
+        file: "output/<run_id>/<case>/optimized.v",
+        desc: "通过独立终审且保留完整接口/参数头的纯可读 RTL 文件。最坏情况下为原封不动的 Gold RTL。",
+        inData: "FinalVerdict 锁定的最优 RTL",
+        outData: "可编译、可替换实例化的 optimized.v",
+        tools: "原子文件导出 (LF)",
+        route: "END",
+        tok: "0", cache: "否", par: "否",
+        redline: "保底守住 Hidden Case a > 40% 功能等价分；严禁交付门级扁平网表。"
+      },
+      // View 2 extras
+      l0_syntax: {
+        ms: "M2", type: "verify", typeLabel: "L0 子步骤", impl: "待开发", implCls: "pill-warn",
+        title: "L0.1 语法与可展开合法性检查",
+        file: "src/verifier/l0_lint.py",
+        desc: "使用 iverilog 与 verilator 检查语法/位宽告警，并通过 Yosys check -assert 排查多驱动与组合环。",
+        inData: "cand_path", outData: "语法错误行号 / PASS", tools: "iverilog, verilator, yosys",
+        route: "PASS → L0.2；FAIL → 裁决格 / CounterexampleExtractor",
+        tok: "0", cache: "是", par: "否",
+        redline: "区分候选语法错 (FAIL) 与工具缺失 (ERROR)。"
+      },
+      l0_iface: {
+        ms: "M0 / M2", type: "verify", typeLabel: "L0 子步骤", impl: "待修补 (M0-Fix)", implCls: "pill-warn",
+        title: "L0.2 接口、参数默认值与 signed 强校验",
+        file: "src/verifier/l0_lint.py + scripts/unified_eval.py",
+        desc: "弥补原 unified_eval.py 只比对参数名不比默认值的漏洞，双重对齐顶层名、端口顺序/方向/位宽、signed 与参数默认值。",
+        inData: "gold_path, cand_path", outData: "接口差异明细 / PASS", tools: "AST 解析 + Yosys JSON",
+        route: "PASS → L0.3；不匹配 → FAIL (可尝试确定性恢复头部)",
+        tok: "0", cache: "是", par: "否",
+        redline: "任何修改 parameter 默认值（如 DAT_WIDTH=24→8）或丢失 signed 的候选一律拦截。"
+      },
+      l0_redline: {
+        ms: "M0 / M2", type: "verify", typeLabel: "L0 子步骤", impl: "待升级", implCls: "pill-warn",
+        title: "L0.3 门级网表红线与非默认参数探针",
+        file: "src/verifier/l0_lint.py",
+        desc: "拦截 $_AND_、高密度 _123_、包装模块回写；先在 Gold 上筛选合法非默认参数组合，再探测候选参数泛化能力。",
+        inData: "gold_path, cand_path, RTLProfile", outData: "redline_flags, valid_alt_params", tools: "静态扫描 + Yosys chparam",
+        route: "违规 → FAIL (DISQUALIFIED)；通过 → L1",
+        tok: "0", cache: "是", par: "否",
+        redline: "严禁把后端强综合网表伪装为 RTL 源码；探针需先验 Gold 防硬编码切片误杀。"
+      },
+      l1_comb: {
+        ms: "M2", type: "verify", typeLabel: "L1 引擎", impl: "待开发", implCls: "pill-warn",
+        title: "L1-Comb 组合电路形式化路由",
+        file: "src/verifier/l1_formal.py",
+        desc: "含 'x'/'z' 优先做 dead-X 可达性污点证明，不可排除则走 Yosys -keepdc 四态 SAT；纯二态走 &fraig -y 加速。",
+        inData: "gold_path, cand_path, RTLProfile", outData: "PROVEN / FAIL / TIMEOUT / ERROR", tools: "yosys (sat/-keepdc/&fraig), sby bitwuzla",
+        route: "PROVEN → 综合；FAIL → 反例；TIMEOUT/ERROR → L2",
+        tok: "0", cache: "是", par: "可并行",
+        redline: "严禁使用 -ignore_gold_x 掩盖四态差异。"
+      },
+      l1_seq: {
+        ms: "M2", type: "verify", typeLabel: "L1 引擎", impl: "待开发", implCls: "pill-warn",
+        title: "L1-Seq 时序电路自动形式化路由",
+        file: "src/verifier/l1_formal.py",
+        desc: "L1a 跑 4-step clk2fflogic BMC（无需猜复位名）；L1b 高置信度时自动生成无门控 miter.sv + SBY PDR/SMT。",
+        inData: "gold_path, cand_path, RTLProfile", outData: "PROVEN / BOUNDED_PASS / FAIL / TIMEOUT", tools: "yosys clk2fflogic, sby (abc pdr/bitwuzla/boolector)",
+        route: "PROVEN → 综合；FAIL → 反例；其他 → L2",
+        tok: "0", cache: "是", par: "可并行",
+        redline: "绝不把 valid/o_en 断言写进 if(valid) 门控内；绝不添加 divisor!=0 等缩域 assume。"
+      },
+      l1_4state_eqy: {
+        ms: "M0 / M2", type: "verify", typeLabel: "L1 专项引擎", impl: "待集成 EQY", implCls: "pill-warn",
+        title: "L1-4State (-keepdc) 与 EQY 可选加速",
+        file: "src/verifier/l1_formal.py + scripts/unified_eval.py",
+        desc: "针对含 'x' 或未复位寄存器的时序电路叠加 Yosys -keepdc -seq K -set-init-undef；EQY 用于局部结构保留改写复核。",
+        inData: "gold_path, cand_path, RTLProfile", outData: "BOUNDED_PASS / PROVEN / FAIL / TIMEOUT", tools: "yosys -keepdc sat, eqy",
+        route: "BOUNDED_PASS 必进 L2 补强；FAIL → 反例",
+        tok: "0", cache: "是", par: "可并行",
+        redline: "有界 -seq K 通过严禁虚标为无界 PROVEN；EQY 跨级重定时分区易失败，作辅助而非唯一门禁。"
+      },
+      l2_sig: {
+        ms: "M1 / M2", type: "tool", typeLabel: "L2 子步骤", impl: "待开发", implCls: "pill-warn",
+        title: "L2.1 时钟、复位、门控使能与极性自动识别",
+        file: "src/utils/rtl_analyzer.py",
+        desc: "以展开后 RTLIL $dff/$adff/$sdff/$dffe/$dlatch 引脚溯源为第一真源，准确区分同步/异步、高/低有效与门控使能。",
+        inData: "Gold RTLIL JSON", outData: "clocks, resets, gated_enables, confidence", tools: "Yosys write_json",
+        route: "HIGH/MEDIUM → 生成 TB；LOW → 降级 INCONCLUSIVE 并靠 clk2fflogic",
+        tok: "0", cache: "随 RTLProfile", par: "否",
+        redline: "禁止像 opti_demo gen_auto_tb 那样把所有复位都当高有效或漏初始化 clk=0。"
+      },
+      l2_stim: {
+        ms: "M2", type: "verify", typeLabel: "L2 子步骤", impl: "待开发", implCls: "pill-warn",
+        title: "L2.2 四阶段通用增强激励生成器",
+        file: "src/verifier/l2_sim.py",
+        desc: "阶段1 初始化与复位释放；阶段2 0/全1/边界/单比特/奇偶/除零/反压；阶段3 异步短复位脉冲；阶段4 xorshift32 随机。",
+        inData: "RTLProfile, seed", outData: "rendered_tb.v", tools: "Python 模板引擎",
+        route: "→ iverilog + vvp 双版本独立仿真",
+        tok: "0", cache: "按结构复用", par: "多种子并行",
+        redline: "多时钟使用互质半周期 (#5/#7)；禁用会锁奇偶性的 LCG。"
+      },
+      l2_check: {
+        ms: "M2", type: "verify", typeLabel: "L2 子步骤", impl: "待开发", implCls: "pill-warn",
+        title: "L2.3 五项防假 PASS 自检与全局最早差异",
+        file: "src/verifier/l2_sim.py",
+        desc: "校验时钟沿数、复位释放、有效运行拍、输入翻转覆盖、输出活性；全输出扫描取全局最早差异 t_min 及 [t_min-2T..t_min+T] 快照。",
+        inData: "gold.vcd, cand.vcd, RTLProfile", outData: "SIM_PASS / FAIL / INCONCLUSIVE + window_table", tools: "Python VCD 四态比较器",
+        route: "→ 7 状态冲突裁决格",
+        tok: "0", cache: "否", par: "否",
+        redline: "彻底修复原 unified_eval.py 按端口顺序早退与恒 0 假 PASS 两大缺陷。"
+      },
+      conflict_lattice: {
+        ms: "M0 / M2", type: "ctrl", typeLabel: "核心裁决器", impl: "待修复", implCls: "pill-warn",
+        title: "7 状态不可逆冲突裁决格",
+        file: "src/verifier/pipeline.py + scripts/unified_eval.py",
+        desc: "严格聚合多子检查结果：FAIL > ERROR > INCONCLUSIVE > TIMEOUT > {SIM_PASS < BOUNDED_PASS < PROVEN}。",
+        inData: "全部子检查状态字典", outData: "最终 VerificationStatus + proof_scope", tools: "确定性偏序格函数",
+        route: "含 FAIL → CounterexampleExtractor；其余按表路由",
+        tok: "0", cache: "否", par: "否",
+        redline: "修复原 unified_eval.py L551 把 ERROR/TIMEOUT 置于 FAIL 之前的严重度反转 Bug！"
+      },
+      // View 3 extras
+      pool_gold: {
+        ms: "M0 / M3", type: "ctrl", typeLabel: "池保底锚点", impl: "设计已锁定", implCls: "pill-ok",
+        title: "Gold（不可变原始基线）",
+        file: "benchmarks/public/case*/rtl.v",
+        desc: "永远保留在池中，J=0.8000，既是探索重启源，也是全部候选终审失败时的绝对回退目标。",
+        inData: "gold_path, baseline_metrics", outData: "保底候选记录", tools: "ElitePool",
+        route: "保底交付 / 重启生成",
+        tok: "0", cache: "持久", par: "否", redline: "绝不覆盖、绝不删除。"
+      },
+      pool_anchors: {
+        ms: "M3", type: "ctrl", typeLabel: "Tier 1 主池", impl: "待开发", implCls: "pill-warn",
+        title: "Tier 1 命名锚点（Best-Score / Area / Delay）",
+        file: "src/workflow/elite_pool.py",
+        desc: "仅接收无界 PROVEN 候选，分别追踪加权最优、面积最优、延时最优三个分支锚点。",
+        inData: "PROVEN 候选及综合指标", outData: "更新后的锚点集合", tools: "ElitePool + 三级去重",
+        route: "→ StrategySelector / FinalVerifier",
+        tok: "0", cache: "落盘", par: "否", redline: "非法异常指标 (Area≤0 / J>1.20) 严禁入池。"
+      },
+      pool_pareto: {
+        ms: "M3", type: "ctrl", typeLabel: "多样性前沿", impl: "待开发", implCls: "pill-warn",
+        title: "Pareto Front（非支配前沿 K ≤ 4）",
+        file: "src/workflow/elite_pool.py",
+        desc: "在 (Area, Delay) 空间保留非支配候选，以极低 Token 成本避免单点贪心早熟收敛。",
+        inData: "合法候选指标", outData: "非支配前沿快照", tools: "Pareto 支配计算",
+        route: "→ StrategySelector / 持久化",
+        tok: "0", cache: "落盘", par: "否", redline: "不采用高成本完整 NSGA-II 或宽束深层 Beam Search。"
+      },
+      pool_pending: {
+        ms: "M2 / M3", type: "ctrl", typeLabel: "隔离候选区", impl: "待开发", implCls: "pill-warn",
+        title: "Pending 信任隔离区（Tier 2 / Tier 3）",
+        file: "src/workflow/elite_pool.py",
+        desc: "隔离存放 BOUNDED_PASS+SIM 与仅 SIM_PASS 的候选，禁止覆盖 Tier 1 最优。",
+        inData: "Tier 2/3 合法候选", outData: "待终审升级队列", tools: "信任隔离排序",
+        route: "→ FinalVerifier 加时复验升级",
+        tok: "0", cache: "落盘", par: "否", redline: "报告中严禁把 Pending 层级虚标为无界 PROVEN。"
+      },
+      strategy_sel: {
+        ms: "M3", type: "ctrl", typeLabel: "决策引擎", impl: "待开发", implCls: "pill-warn",
+        title: "StrategySelector（动态策略与锚点切换）",
+        file: "src/optimizer/strategy.py",
+        desc: "结合 BottleneckReport 检出的通用特征动态选择优化策略族，并在连续无提升后轮换父锚点。",
+        inData: "BottleneckReport, strategy_history, pool_state", outData: "active_parent_id, active_strategy", tools: "通用特征→策略映射表",
+        route: "→ BudgetGate",
+        tok: "0", cache: "否", par: "否", redline: "禁止针对公开 8 题写专用策略规则。"
+      },
+      fv_queue: {
+        ms: "M4", type: "ctrl", typeLabel: "终审队列", impl: "待开发", implCls: "pill-warn",
+        title: "1. 候选排序队列",
+        file: "src/workflow/final_verifier.py",
+        desc: "按 (trust_tier_rank ↑, J ↑, area_um2 ↑, delay_ps ↑) 构建不可变终审队列，逐一弹出复核。",
+        inData: "ElitePool 全部候选", outData: "当前待审候选 C（或空→Gold）", tools: "确定性排序器",
+        route: "弹出 C → 独立终审；队列空 → 回退 Gold",
+        tok: "0", cache: "否", par: "否", redline: "低层级候选若大幅更优 (ΔJ≥3%)，允许终审加时尝试升级证明。"
+      },
+      fv_judge: {
+        ms: "M0 / M4", type: "ctrl", typeLabel: "判定门禁", impl: "待开发", implCls: "pill-warn",
+        title: "3. 结构化 FinalVerdict 判定",
+        file: "src/workflow/final_verifier.py",
+        desc: "仅依据 JSON 结构化状态（static_audit==CLEAN、无 FAIL、达到交付信任层级）作出放行或隔离移除裁决。",
+        inData: "终审 JSON 报告", outData: "PASS 放行 / 隔离移除回滚指令", tools: "Schema 校验器",
+        route: "PASS → 正式交付；失败 → 移除 C 回到队列取下一名",
+        tok: "0", cache: "否", par: "否", redline: "绝不仅凭子进程退出码 0 判定成功。"
+      }
+    };
+
+    // Theme toggle
+    const themeBtn = document.getElementById("theme-toggle");
+    themeBtn.addEventListener("click", () => {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+      themeBtn.textContent = dark ? "🌙 深色" : "☀️ 浅色";
+    });
+
+    // View switcher
+    const VIEW_META = {
+      overview: {
+        title: "视图 1：整体架构视图（14 节点 LangGraph 完整闭环）",
+        sub: "涵盖 Phase 1 确定性诊断、Phase 2 预算闸门 + 多锚点搜索 + 7 状态分层验证 + 差量修复、Phase 3 独立终审回滚与报告",
+        defaultNode: "plan_budget"
+      },
+      verification: {
+        title: "视图 2：分层验证子流程视图（L0 / L1 / L2 + 7 状态裁决格）",
+        sub: "展开参数默认值/signed/网表拦截、组合/时序形式化分支、5 项防假 PASS 自检、全局最早差异定位与 FAIL 不可覆盖机制",
+        defaultNode: "conflict_lattice"
+      },
+      search: {
+        title: "视图 3：优化搜索与独立终审回滚视图",
+        sub: "展开轻量级多锚点 Pareto Pool（Tier 1/2/3 隔离）、策略切换、调用前预算闸门与逐名终审失败回滚链",
+        defaultNode: "pool_anchors"
+      }
+    };
+
+    const viewBtns = document.querySelectorAll(".view-btn");
+    const svgViews = {
+      overview: document.getElementById("svg-overview"),
+      verification: document.getElementById("svg-verification"),
+      search: document.getElementById("svg-search")
+    };
+    let currentView = "overview";
+
+    function switchView(view) {
+      currentView = view;
+      viewBtns.forEach(b => b.classList.toggle("active", b.dataset.view === view));
+      Object.entries(svgViews).forEach(([k, el]) => el.classList.toggle("active", k === view));
+      document.getElementById("canvas-title").textContent = VIEW_META[view].title;
+      document.getElementById("canvas-sub").textContent = VIEW_META[view].sub;
+      selectNode(VIEW_META[view].defaultNode);
+      applyFilter(currentFilter);
+    }
+    viewBtns.forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+
+    // Zoom controls
+    const stage = document.getElementById("svg-stage");
+    const zoomReadout = document.getElementById("zoom-readout");
+    let zoomPct = 100;
+    function setZoom(pct) {
+      zoomPct = Math.max(60, Math.min(200, pct));
+      stage.style.width = zoomPct + "%";
+      zoomReadout.textContent = zoomPct + "%";
+    }
+    document.getElementById("zoom-in").addEventListener("click", () => setZoom(zoomPct + 15));
+    document.getElementById("zoom-out").addEventListener("click", () => setZoom(zoomPct - 15));
+    document.getElementById("zoom-fit").addEventListener("click", () => setZoom(100));
+
+    // Milestone filter
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    let currentFilter = "all";
+    function applyFilter(ms) {
+      currentFilter = ms;
+      filterBtns.forEach(b => b.classList.toggle("active", b.dataset.filter === ms));
+      document.querySelectorAll(".flow-node, .flow-edge").forEach(el => {
+        if (ms === "all") {
+          el.classList.remove("dimmed");
+        } else {
+          const tags = (el.dataset.ms || "").split(/\s+/);
+          el.classList.toggle("dimmed", !tags.includes(ms));
+        }
+      });
+    }
+    filterBtns.forEach(b => b.addEventListener("click", () => applyFilter(b.dataset.filter)));
+
+    // Node inspector
+    const TYPE_CLS = { tool: "pill-tool", llm: "pill-llm", verify: "pill-verify", ctrl: "pill-ctrl" };
+    function selectNode(id) {
+      const d = NODE_DATA[id];
+      if (!d) return;
+      document.querySelectorAll(".flow-node").forEach(n => n.classList.toggle("selected", n.dataset.id === id));
+      document.getElementById("d-ms").textContent = d.ms;
+      const tEl = document.getElementById("d-type");
+      tEl.textContent = d.typeLabel;
+      tEl.className = "pill " + (TYPE_CLS[d.type] || "");
+      const iEl = document.getElementById("d-impl");
+      iEl.textContent = d.impl;
+      iEl.className = "pill " + (d.implCls || "");
+      document.getElementById("d-title").textContent = d.title;
+      document.getElementById("d-file").textContent = d.file;
+      document.getElementById("d-desc").textContent = d.desc;
+      document.getElementById("d-tok").textContent = d.tok;
+      document.getElementById("d-cache").textContent = d.cache;
+      document.getElementById("d-par").textContent = d.par;
+      document.getElementById("d-in").textContent = d.inData;
+      document.getElementById("d-out").textContent = d.outData;
+      document.getElementById("d-tools").textContent = d.tools;
+      document.getElementById("d-route").textContent = d.route;
+      document.getElementById("d-redline").textContent = "红线 / 关键约束：" + d.redline;
+    }
+    document.querySelectorAll(".flow-node").forEach(n => {
+      n.addEventListener("click", () => selectNode(n.dataset.id));
+    });
+
+    // Reference tabs
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanes = {
+      statuses: document.getElementById("tab-statuses"),
+      schemas: document.getElementById("tab-schemas"),
+      roadmap: document.getElementById("tab-roadmap")
+    };
+    tabBtns.forEach(b => b.addEventListener("click", () => {
+      const target = b.dataset.tab;
+      tabBtns.forEach(x => x.classList.toggle("active", x.dataset.tab === target));
+      Object.entries(tabPanes).forEach(([k, el]) => el.classList.toggle("active", k === target));
+    }));
+
+    // Initial selection
+    selectNode("plan_budget");
+  </script>
+</body>
+</html>

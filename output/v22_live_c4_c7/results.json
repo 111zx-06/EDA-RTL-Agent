@@ -1,0 +1,580 @@
+{
+  "mode": "live",
+  "estimated_cny": 4.399190000000001,
+  "rows": [
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 1,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 0,
+      "passed": 0,
+      "tokens": 40952,
+      "elapsed": 66.01,
+      "failures": {
+        "FAIL(COMB_NEQ)": 1,
+        "FAIL(SYNTAX_ERROR)": 1
+      },
+      "scope": "gold_baseline"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 1,
+      "variant": "B",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 0,
+      "passed": 0,
+      "tokens": 48054,
+      "elapsed": 100.168,
+      "failures": {
+        "SYNTAX_ERROR": 2,
+        "COMB_NEQ": 4,
+        "PATCH_TRUNCATED": 1
+      },
+      "scope": "gold_baseline"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 1,
+      "variant": "C",
+      "interrupted": false,
+      "score": 0.6981,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 29036,
+      "elapsed": 78.144,
+      "failures": {
+        "COMB_NEQ": 5
+      },
+      "scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 1,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.6981,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 31141,
+      "elapsed": 76.843,
+      "failures": {
+        "COMB_NEQ": 4
+      },
+      "scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.76947,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 90771,
+      "elapsed": 206.458,
+      "failures": {
+        "FAIL(SEQ_NEQ)": 1
+      },
+      "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "B",
+      "interrupted": false,
+      "score": 0.78522,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 87925,
+      "elapsed": 206.289,
+      "failures": {
+        "SYNTAX_ERROR": 3,
+        "SEQ_NEQ": 3,
+        "PATCH_TRUNCATED": 1
+      },
+      "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS) + alt[PROVEN,PROVEN]"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "C",
+      "interrupted": false,
+      "score": 0.67265,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 64619,
+      "elapsed": 262.938,
+      "failures": {
+        "SYNTAX_ERROR": 2,
+        "SEQ_NEQ": 5,
+        "PATCH_TRUNCATED": 1
+      },
+      "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS) + alt[BOUNDED_PASS,BOUNDED_PASS]"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.63784,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 28291,
+      "elapsed": 108.792,
+      "failures": {
+        "SEQ_NEQ": 2
+      },
+      "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS) + alt[PROVEN,PROVEN]"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 2,
+      "variant": "B",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 0,
+      "passed": 0,
+      "tokens": 43611,
+      "elapsed": 62.28,
+      "failures": {
+        "COMB_NEQ": 6,
+        "SYNTAX_ERROR": 1,
+        "PATCH_TRUNCATED": 1
+      },
+      "scope": "gold_baseline"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 2,
+      "variant": "C",
+      "interrupted": false,
+      "score": 0.6981,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 42629,
+      "elapsed": 89.71,
+      "failures": {
+        "SYNTAX_ERROR": 1,
+        "COMB_NEQ": 5
+      },
+      "scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 2,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.6981,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 35879,
+      "elapsed": 88.883,
+      "failures": {
+        "COMB_NEQ": 5
+      },
+      "scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 2,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 0,
+      "passed": 0,
+      "tokens": 42436,
+      "elapsed": 64.251,
+      "failures": {
+        "FAIL(COMB_NEQ)": 2
+      },
+      "scope": "gold_baseline"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 2,
+      "variant": "B",
+      "interrupted": false,
+      "score": 0.77399,
+      "gold": false,
+      "attempts": 2,
+      "passed": 1,
+      "tokens": 66996,
+      "elapsed": 176.712,
+      "failures": {
+        "SYNTAX_ERROR": 2,
+        "SEQ_NEQ": 2
+      },
+      "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS) + alt[PROVEN,PROVEN]"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 2,
+      "variant": "C",
+      "interrupted": false,
+      "score": 0.7899,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 63712,
+      "elapsed": 183.729,
+      "failures": {
+        "SEQ_NEQ": 3,
+        "SYNTAX_ERROR": 2
+      },
+      "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS) + alt[PROVEN,PROVEN]"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 2,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.63784,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 27604,
+      "elapsed": 68.584,
+      "failures": {
+        "SEQ_NEQ": 3
+      },
+      "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS) + alt[PROVEN,PROVEN]"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 2,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.78007,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 54002,
+      "elapsed": 143.767,
+      "failures": {},
+      "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 3,
+      "variant": "C",
+      "interrupted": false,
+      "score": 0.6981,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 36656,
+      "elapsed": 96.708,
+      "failures": {
+        "COMB_NEQ": 5
+      },
+      "scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 3,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.6981,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 25944,
+      "elapsed": 81.736,
+      "failures": {
+        "COMB_NEQ": 3
+      },
+      "scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 3,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 0,
+      "passed": 0,
+      "tokens": 52419,
+      "elapsed": 94.121,
+      "failures": {
+        "FAIL(COMB_NEQ)": 3
+      },
+      "scope": "gold_baseline"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 3,
+      "variant": "B",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 0,
+      "passed": 0,
+      "tokens": 43796,
+      "elapsed": 95.164,
+      "failures": {
+        "COMB_NEQ": 7,
+        "PATCH_TRUNCATED": 1
+      },
+      "scope": "gold_baseline"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 3,
+      "variant": "C",
+      "interrupted": false,
+      "score": 0.77379,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 62155,
+      "elapsed": 206.784,
+      "failures": {
+        "SEQ_NEQ": 5
+      },
+      "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS) + alt[PROVEN,PROVEN]"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 3,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.63784,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 24806,
+      "elapsed": 101.56,
+      "failures": {
+        "SYNTAX_ERROR": 1,
+        "SEQ_NEQ": 1
+      },
+      "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS) + alt[PROVEN,PROVEN]"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 3,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.71606,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 92412,
+      "elapsed": 189.664,
+      "failures": {
+        "PATCH_TRUNCATED": 1,
+        "FAIL(SYNTAX_ERROR)": 1
+      },
+      "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 3,
+      "variant": "B",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 1,
+      "passed": 0,
+      "tokens": 57378,
+      "elapsed": 156.911,
+      "failures": {
+        "SEQ_NEQ": 3
+      },
+      "scope": "gold_baseline"
+    }
+  ],
+  "groups": [
+    {
+      "suite": "public",
+      "variant": "A",
+      "incomplete": [],
+      "cases": {
+        "case4": {
+          "n": 3,
+          "median_J": 0.8,
+          "worst_J": 0.8,
+          "improved": 0,
+          "gold": 3,
+          "final_pass_rate": null,
+          "tokens": 135807,
+          "seconds": 224.382,
+          "failures": {
+            "FAIL(COMB_NEQ)": 6,
+            "FAIL(SYNTAX_ERROR)": 1
+          }
+        },
+        "case7": {
+          "n": 3,
+          "median_J": 0.76947,
+          "worst_J": 0.78007,
+          "improved": 3,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 237185,
+          "seconds": 539.889,
+          "failures": {
+            "FAIL(SEQ_NEQ)": 1,
+            "PATCH_TRUNCATED": 1,
+            "FAIL(SYNTAX_ERROR)": 1
+          }
+        }
+      },
+      "mean_J": 0.7776000000000001,
+      "stable_count": 1
+    },
+    {
+      "suite": "public",
+      "variant": "B",
+      "incomplete": [],
+      "cases": {
+        "case4": {
+          "n": 3,
+          "median_J": 0.8,
+          "worst_J": 0.8,
+          "improved": 0,
+          "gold": 3,
+          "final_pass_rate": null,
+          "tokens": 135461,
+          "seconds": 257.612,
+          "failures": {
+            "SYNTAX_ERROR": 3,
+            "COMB_NEQ": 17,
+            "PATCH_TRUNCATED": 3
+          }
+        },
+        "case7": {
+          "n": 3,
+          "median_J": 0.78522,
+          "worst_J": 0.8,
+          "improved": 2,
+          "gold": 1,
+          "final_pass_rate": 0.5,
+          "tokens": 212299,
+          "seconds": 539.912,
+          "failures": {
+            "SYNTAX_ERROR": 5,
+            "SEQ_NEQ": 8,
+            "PATCH_TRUNCATED": 1
+          }
+        }
+      },
+      "mean_J": 0.7932016666666667,
+      "stable_count": 1
+    },
+    {
+      "suite": "public",
+      "variant": "C",
+      "incomplete": [],
+      "cases": {
+        "case4": {
+          "n": 3,
+          "median_J": 0.6981,
+          "worst_J": 0.6981,
+          "improved": 3,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 108321,
+          "seconds": 264.562,
+          "failures": {
+            "COMB_NEQ": 15,
+            "SYNTAX_ERROR": 1
+          }
+        },
+        "case7": {
+          "n": 3,
+          "median_J": 0.77379,
+          "worst_J": 0.7899,
+          "improved": 3,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 190486,
+          "seconds": 653.451,
+          "failures": {
+            "SYNTAX_ERROR": 4,
+            "SEQ_NEQ": 13,
+            "PATCH_TRUNCATED": 1
+          }
+        }
+      },
+      "mean_J": 0.7217733333333334,
+      "stable_count": 2
+    },
+    {
+      "suite": "public",
+      "variant": "D",
+      "incomplete": [],
+      "cases": {
+        "case4": {
+          "n": 3,
+          "median_J": 0.6981,
+          "worst_J": 0.6981,
+          "improved": 3,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 92964,
+          "seconds": 247.462,
+          "failures": {
+            "COMB_NEQ": 12
+          }
+        },
+        "case7": {
+          "n": 3,
+          "median_J": 0.63784,
+          "worst_J": 0.63784,
+          "improved": 3,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 80701,
+          "seconds": 278.93600000000004,
+          "failures": {
+            "SEQ_NEQ": 6,
+            "SYNTAX_ERROR": 1
+          }
+        }
+      },
+      "mean_J": 0.66797,
+      "stable_count": 2
+    }
+  ]
+}

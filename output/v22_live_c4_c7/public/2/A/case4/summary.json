@@ -1,0 +1,125 @@
+{
+  "case_id": "case4",
+  "top": "div_16bit",
+  "is_sequential": false,
+  "error_message": null,
+  "stop_reason": "patience_exhausted(no_improve_streak=4)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 840.56,
+    "comb_area_um2": 840.56,
+    "seq_area_um2": 0.0,
+    "seq_ratio": 0.0,
+    "cell_count": 740,
+    "depth_ltp": 67,
+    "delay_ps": 2775.26,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "NOR2_X1",
+        134,
+        106.932
+      ],
+      [
+        "XNOR2_X1",
+        65,
+        103.74
+      ],
+      [
+        "MUX2_X1",
+        42,
+        78.204
+      ],
+      [
+        "AOI21_X1",
+        61,
+        64.904
+      ],
+      [
+        "OAI21_X1",
+        60,
+        63.84
+      ],
+      [
+        "NAND2_X1",
+        76,
+        60.648
+      ],
+      [
+        "OR2_X1",
+        33,
+        35.112
+      ],
+      [
+        "AND2_X1",
+        30,
+        31.92
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "gold",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/benchmarks/public/case4/rtl.v",
+    "delivered_is_gold": true,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "gold_baseline",
+    "trust_tier": 1,
+    "area_um2": 840.56,
+    "delay_ps": 2775.26,
+    "depth_ltp": 67,
+    "score_j": 0.8,
+    "attempts": [],
+    "detail": "Delivered immutable Gold baseline (no surviving superior candidate)"
+  },
+  "tokens": {
+    "prompt_tokens": 32411,
+    "completion_tokens": 10025,
+    "total_tokens": 42436,
+    "est_cost_cny": 0.14502
+  },
+  "elapsed_seconds": 64.251,
+  "llm_calls_used": 9,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "cmp_sub_fusion",
+      "status": "FAIL(COMB_NEQ)",
+      "note": "Formal counterexample found in l1_comb_fraig"
+    },
+    {
+      "round": 2,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "PROVEN(POOL)",
+      "area": 667.394,
+      "delay": 4017.94,
+      "d_area_pct": -20.6,
+      "d_delay_pct": 44.78,
+      "drag_dim": "delay",
+      "crit_summary": "B [1]->odd [7](79g,ltp=89)",
+      "score_j": 0.8313,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 3,
+      "strategy": "pareto_repair_delay",
+      "status": "FAIL(COMB_NEQ)",
+      "note": "Formal counterexample found in l1_comb_fraig"
+    },
+    {
+      "round": 4,
+      "strategy": "carry_select_precompute",
+      "status": "PROVEN(POOL)",
+      "area": 869.82,
+      "delay": 2711.08,
+      "d_area_pct": 3.48,
+      "d_delay_pct": -2.31,
+      "drag_dim": "area",
+      "crit_summary": "A [9]->odd [7](60g,ltp=67)",
+      "score_j": 0.8105,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v22_live_c4_c7/public/2/A/case4/optimized.v"
+}

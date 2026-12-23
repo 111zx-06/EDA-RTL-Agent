@@ -1,0 +1,325 @@
+{
+  "label": "baseline",
+  "tb_mode": "unified",
+  "baseline_only": true,
+  "formal_enabled": true,
+  "techlib": "/mnt/c/workspace/EDA/pdk/NangateOpenCellLibrary_typical.lib",
+  "cases": [
+    {
+      "id": "case1",
+      "top": "barrel_shifter",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case1/rtl.v",
+      "tb": "/mnt/c/workspace/EDA/benchmarks/unified/tb/case1_tb.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 45.752,
+        "depth_ltp": 5,
+        "delay_ps": 213.25,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/benchmarks/public/case1/rtl.v",
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 45.752,
+        "depth_ltp": 5,
+        "delay_ps": 213.25,
+        "detail": "ok"
+      },
+      "static_audit": {
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "4-state VCD match across outputs: out"
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      }
+    },
+    {
+      "id": "case2",
+      "top": "fp_rounding",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case2/rtl.v",
+      "tb": "/mnt/c/workspace/EDA/benchmarks/unified/tb/case2_tb.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 115.178,
+        "depth_ltp": 12,
+        "delay_ps": 781.59,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/benchmarks/public/case2/rtl.v",
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 115.178,
+        "depth_ltp": 12,
+        "delay_ps": 781.59,
+        "detail": "ok"
+      },
+      "static_audit": {
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "4-state VCD match across outputs: abs_rounded_o, sign_o, exact_zero_o"
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS, yosys_extra:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          },
+          "yosys_extra": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      }
+    },
+    {
+      "id": "case3",
+      "top": "fixed_point_subtractor",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case3/rtl.v",
+      "tb": "/mnt/c/workspace/EDA/benchmarks/unified/tb/case3_tb.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 518.966,
+        "depth_ltp": 32,
+        "delay_ps": 995.16,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/benchmarks/public/case3/rtl.v",
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 518.966,
+        "depth_ltp": 32,
+        "delay_ps": 995.16,
+        "detail": "ok"
+      },
+      "static_audit": {
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "4-state VCD match across outputs: c"
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      }
+    },
+    {
+      "id": "case4",
+      "top": "div_16bit",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case4/rtl.v",
+      "tb": "/mnt/c/workspace/EDA/benchmarks/unified/tb/case4_tb.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 840.56,
+        "depth_ltp": 67,
+        "delay_ps": 2775.26,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/benchmarks/public/case4/rtl.v",
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 840.56,
+        "depth_ltp": 67,
+        "delay_ps": 2775.26,
+        "detail": "ok"
+      },
+      "static_audit": {
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "4-state VCD match across outputs: result, odd"
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS, yosys_extra:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          },
+          "yosys_extra": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      }
+    },
+    {
+      "id": "case5",
+      "top": "verified_accu",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case5/rtl.v",
+      "tb": "/mnt/c/workspace/EDA/benchmarks/unified/tb/case5_tb.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 172.634,
+        "depth_ltp": 10,
+        "delay_ps": 361.95,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/benchmarks/public/case5/rtl.v",
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 172.634,
+        "depth_ltp": 10,
+        "delay_ps": 361.95,
+        "detail": "ok"
+      },
+      "static_audit": {
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "4-state VCD match across outputs: valid_out, data_out"
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      }
+    },
+    {
+      "id": "case6",
+      "top": "LIFObuffer",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case6/rtl.v",
+      "tb": "/mnt/c/workspace/EDA/benchmarks/unified/tb/case6_tb.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 256.158,
+        "depth_ltp": 6,
+        "delay_ps": 304.14,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/benchmarks/public/case6/rtl.v",
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 256.158,
+        "depth_ltp": 6,
+        "delay_ps": 304.14,
+        "detail": "ok"
+      },
+      "static_audit": {
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "4-state VCD match across outputs: EMPTY, FULL, dataOut"
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS, yosys_extra:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          },
+          "yosys_extra": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      }
+    },
+    {
+      "id": "case7",
+      "top": "verified_adder_64bit",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case7/rtl.v",
+      "tb": "/mnt/c/workspace/EDA/benchmarks/unified/tb/case7_tb.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 2498.804,
+        "depth_ltp": 18,
+        "delay_ps": 581.7,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/benchmarks/public/case7/rtl.v",
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 2498.804,
+        "depth_ltp": 18,
+        "delay_ps": 581.7,
+        "detail": "ok"
+      },
+      "static_audit": {
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "4-state VCD match across outputs: result, o_en"
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      }
+    },
+    {
+      "id": "case8",
+      "top": "verified_radix2_div",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case8/rtl.v",
+      "tb": "/mnt/c/workspace/EDA/benchmarks/unified/tb/case8_tb.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 445.018,
+        "depth_ltp": 11,
+        "delay_ps": 476.51,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/benchmarks/public/case8/rtl.v",
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 445.018,
+        "depth_ltp": 11,
+        "delay_ps": 476.51,
+        "detail": "ok"
+      },
+      "static_audit": {
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "4-state VCD match across outputs: res_valid, result"
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      }
+    }
+  ]
+}

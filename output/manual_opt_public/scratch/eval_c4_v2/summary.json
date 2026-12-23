@@ -1,0 +1,84 @@
+{
+  "label": "candidate",
+  "tb_mode": "both",
+  "baseline_only": false,
+  "formal_enabled": true,
+  "eqy_enabled": true,
+  "overall_verdict": "PASS",
+  "techlib": "/mnt/c/workspace/EDA/pdk/NangateOpenCellLibrary_typical.lib",
+  "cases": [
+    {
+      "id": "case4",
+      "top": "div_16bit",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case4/rtl.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 840.56,
+        "depth_ltp": 67,
+        "delay_ps": 2775.26,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/output/manual_opt_public/scratch/c4_v2/case4.v",
+      "static_audit": {
+        "top_preserved": true,
+        "port_signature_match": true,
+        "signed_signature_match": true,
+        "param_header_match": true,
+        "param_defaults_match": true,
+        "is_netlist_like": false,
+        "non_default_param_hazard": false,
+        "disqualified": false,
+        "metrics": {
+          "lines": 71,
+          "yosys_wire_hits": 0,
+          "yosys_cell_hits": 0,
+          "bitblast_assign_hits": 0
+        },
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "unified:PASS, official:PASS",
+        "subchecks": {
+          "unified": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: result, odd",
+            "liveness": {
+              "end_time": 35320,
+              "stimulus_steps": 3531,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          },
+          "official": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: result, odd"
+          }
+        }
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS, yosys_extra:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          },
+          "yosys_extra": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      },
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 927.808,
+        "depth_ltp": 54,
+        "delay_ps": 2557.95,
+        "detail": "ok"
+      },
+      "case_verdict": "PASS"
+    }
+  ]
+}

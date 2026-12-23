@@ -1,0 +1,811 @@
+{
+  "case_id": "sim_h1",
+  "top": "pipe_mac_alu",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "patience_exhausted(no_improve_streak=4)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 997.5,
+    "comb_area_um2": 609.14,
+    "seq_area_um2": 388.36,
+    "seq_ratio": 0.3893,
+    "cell_count": 575,
+    "depth_ltp": 19,
+    "delay_ps": 793.46,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFFR_X1",
+        73,
+        388.36
+      ],
+      [
+        "XNOR2_X1",
+        59,
+        94.164
+      ],
+      [
+        "MUX2_X1",
+        36,
+        67.032
+      ],
+      [
+        "OAI21_X1",
+        52,
+        55.328
+      ],
+      [
+        "NAND2_X1",
+        69,
+        55.062
+      ],
+      [
+        "AOI21_X1",
+        37,
+        39.368
+      ],
+      [
+        "XOR2_X1",
+        22,
+        35.112
+      ],
+      [
+        "NOR2_X1",
+        42,
+        33.516
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "gold",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/tests/fixtures/hidden_sim/sim_h1.v",
+    "delivered_is_gold": true,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "gold_baseline",
+    "trust_tier": 1,
+    "area_um2": 997.5,
+    "delay_ps": 793.46,
+    "depth_ltp": 19,
+    "score_j": 0.8,
+    "attempts": [],
+    "detail": "Delivered immutable Gold baseline (no surviving superior candidate)"
+  },
+  "agent_variant": "D",
+  "arithmetic": {},
+  "parameter_checks": [
+    {
+      "params": {
+        "W": 8
+      },
+      "status": "valid",
+      "ports": {
+        "clk_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "arst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "in_vld": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_sel": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "use_acc": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_a": [
+          "input",
+          8,
+          0,
+          0,
+          0
+        ],
+        "op_b": [
+          "input",
+          8,
+          0,
+          0,
+          0
+        ],
+        "out_vld": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "out_sum": [
+          "output",
+          8,
+          0,
+          0,
+          0
+        ],
+        "out_ovf": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "self_status": "PROVEN",
+      "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+      "reason": "Formal equivalence proven (+ bounded check)"
+    },
+    {
+      "params": {
+        "W": 20
+      },
+      "status": "valid",
+      "ports": {
+        "clk_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "arst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "in_vld": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_sel": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "use_acc": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_a": [
+          "input",
+          20,
+          0,
+          0,
+          0
+        ],
+        "op_b": [
+          "input",
+          20,
+          0,
+          0,
+          0
+        ],
+        "out_vld": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "out_sum": [
+          "output",
+          20,
+          0,
+          0,
+          0
+        ],
+        "out_ovf": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "self_status": "PROVEN",
+      "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+      "reason": "Formal equivalence proven (+ bounded check)"
+    },
+    {
+      "params": {
+        "W": 14
+      },
+      "status": "unverified",
+      "ports": {
+        "clk_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "arst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "in_vld": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_sel": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "use_acc": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_a": [
+          "input",
+          14,
+          0,
+          0,
+          0
+        ],
+        "op_b": [
+          "input",
+          14,
+          0,
+          0,
+          0
+        ],
+        "out_vld": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "out_sum": [
+          "output",
+          14,
+          0,
+          0,
+          0
+        ],
+        "out_ovf": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "reason": "self-check limit"
+    },
+    {
+      "params": {
+        "W": 18
+      },
+      "status": "unverified",
+      "ports": {
+        "clk_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "arst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "in_vld": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_sel": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "use_acc": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_a": [
+          "input",
+          18,
+          0,
+          0,
+          0
+        ],
+        "op_b": [
+          "input",
+          18,
+          0,
+          0,
+          0
+        ],
+        "out_vld": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "out_sum": [
+          "output",
+          18,
+          0,
+          0,
+          0
+        ],
+        "out_ovf": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "reason": "self-check limit"
+    }
+  ],
+  "events": [
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "cand_id": "r1_32bb11da",
+      "decision": {
+        "round": 1,
+        "strategy": "state_reg_pruning",
+        "status": "PROVEN(DUP_PPA_RETRY)",
+        "area": 997.5,
+        "delay": 793.46,
+        "d_area_pct": 0.0,
+        "d_delay_pct": 0.0,
+        "drag_dim": "area",
+        "crit_summary": "$auto$dfflibmap.cc:453->alu_wide [16](19g,ltp=19)",
+        "score_j": 0.8,
+        "note": "Duplicate PPA fingerprint with gold -> free anti-dup rewrite"
+      },
+      "score_j": 0.8,
+      "rescue": false,
+      "elapsed": 58.839,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          15.361
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          3.036
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "TIMEOUT",
+          3.797
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          5.078
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "cand_id": "r1_32bb11da",
+      "decision": {
+        "round": 1,
+        "strategy": "state_reg_pruning",
+        "status": "PROVEN(DROP)",
+        "area": 997.5,
+        "delay": 793.46,
+        "d_area_pct": 0.0,
+        "d_delay_pct": 0.0,
+        "drag_dim": "area",
+        "crit_summary": "$auto$dfflibmap.cc:453->alu_wide [16](19g,ltp=19)",
+        "score_j": 0.8,
+        "note": "Duplicate PPA fingerprint with gold"
+      },
+      "score_j": 0.8,
+      "rescue": false,
+      "elapsed": 89.214,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          15.353
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          2.838
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "TIMEOUT",
+          4.369
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          5.133
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "mux_tree_restructure",
+      "cand_id": "r2_32bb11da",
+      "decision": {
+        "round": 2,
+        "strategy": "mux_tree_restructure",
+        "status": "PROVEN(DUP_PPA_RETRY)",
+        "area": 997.5,
+        "delay": 793.46,
+        "d_area_pct": 0.0,
+        "d_delay_pct": 0.0,
+        "drag_dim": "area",
+        "crit_summary": "$auto$dfflibmap.cc:453->alu_wide [16](19g,ltp=19)",
+        "score_j": 0.8,
+        "note": "Duplicate PPA fingerprint with gold -> free anti-dup rewrite"
+      },
+      "score_j": 0.8,
+      "rescue": false,
+      "elapsed": 121.826,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          15.315
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          3.896
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "TIMEOUT",
+          3.799
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          6.635
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "mux_tree_restructure",
+      "cand_id": "r2_32bb11da",
+      "decision": {
+        "round": 2,
+        "strategy": "mux_tree_restructure",
+        "status": "PROVEN(DROP)",
+        "area": 997.5,
+        "delay": 793.46,
+        "d_area_pct": 0.0,
+        "d_delay_pct": 0.0,
+        "drag_dim": "area",
+        "crit_summary": "$auto$dfflibmap.cc:453->alu_wide [16](19g,ltp=19)",
+        "score_j": 0.8,
+        "note": "Duplicate PPA fingerprint with gold"
+      },
+      "score_j": 0.8,
+      "rescue": false,
+      "elapsed": 158.253,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          15.326
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          4.504
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "TIMEOUT",
+          6.208
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          7.024
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "cand_id": "r3_32bb11da",
+      "decision": {
+        "round": 3,
+        "strategy": "carry_chain_prefix_tree",
+        "status": "PROVEN(DUP_PPA_RETRY)",
+        "area": 997.5,
+        "delay": 793.46,
+        "d_area_pct": 0.0,
+        "d_delay_pct": 0.0,
+        "drag_dim": "area",
+        "crit_summary": "$auto$dfflibmap.cc:453->alu_wide [16](19g,ltp=19)",
+        "score_j": 0.8,
+        "note": "Duplicate PPA fingerprint with gold -> free anti-dup rewrite"
+      },
+      "score_j": 0.8,
+      "rescue": false,
+      "elapsed": 193.09,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          15.383
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          4.133
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "TIMEOUT",
+          5.978
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          5.826
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "cand_id": "r3_32bb11da",
+      "decision": {
+        "round": 3,
+        "strategy": "carry_chain_prefix_tree",
+        "status": "PROVEN(DROP)",
+        "area": 997.5,
+        "delay": 793.46,
+        "d_area_pct": 0.0,
+        "d_delay_pct": 0.0,
+        "drag_dim": "area",
+        "crit_summary": "$auto$dfflibmap.cc:453->alu_wide [16](19g,ltp=19)",
+        "score_j": 0.8,
+        "note": "Duplicate PPA fingerprint with gold"
+      },
+      "score_j": 0.8,
+      "rescue": false,
+      "elapsed": 227.606,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          15.582
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          3.082
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "TIMEOUT",
+          5.527
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          6.972
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "carry_select_precompute",
+      "cand_id": "r4_32bb11da",
+      "decision": {
+        "round": 4,
+        "strategy": "carry_select_precompute",
+        "status": "PROVEN(DUP_PPA_RETRY)",
+        "area": 997.5,
+        "delay": 793.46,
+        "d_area_pct": 0.0,
+        "d_delay_pct": 0.0,
+        "drag_dim": "area",
+        "crit_summary": "$auto$dfflibmap.cc:453->alu_wide [16](19g,ltp=19)",
+        "score_j": 0.8,
+        "note": "Duplicate PPA fingerprint with gold -> free anti-dup rewrite"
+      },
+      "score_j": 0.8,
+      "rescue": false,
+      "elapsed": 265.0,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          15.376
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          4.29
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "TIMEOUT",
+          5.631
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          7.275
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "carry_select_precompute",
+      "cand_id": "r4_32bb11da",
+      "decision": {
+        "round": 4,
+        "strategy": "carry_select_precompute",
+        "status": "PROVEN(DROP)",
+        "area": 997.5,
+        "delay": 793.46,
+        "d_area_pct": 0.0,
+        "d_delay_pct": 0.0,
+        "drag_dim": "area",
+        "crit_summary": "$auto$dfflibmap.cc:453->alu_wide [16](19g,ltp=19)",
+        "score_j": 0.8,
+        "note": "Duplicate PPA fingerprint with gold"
+      },
+      "score_j": 0.8,
+      "rescue": false,
+      "elapsed": 301.168,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          15.398
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          4.242
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "TIMEOUT",
+          5.066
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          7.163
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 18741,
+    "completion_tokens": 5856,
+    "total_tokens": 24597,
+    "est_cost_cny": 0.08433
+  },
+  "elapsed_seconds": 301.205,
+  "llm_calls_used": 8,
+  "sliding_history": [
+    {
+      "round": 2,
+      "strategy": "mux_tree_restructure",
+      "status": "PROVEN(DUP_PPA_RETRY)",
+      "area": 997.5,
+      "delay": 793.46,
+      "d_area_pct": 0.0,
+      "d_delay_pct": 0.0,
+      "drag_dim": "area",
+      "crit_summary": "$auto$dfflibmap.cc:453->alu_wide [16](19g,ltp=19)",
+      "score_j": 0.8,
+      "note": "Duplicate PPA fingerprint with gold -> free anti-dup rewrite"
+    },
+    {
+      "round": 2,
+      "strategy": "mux_tree_restructure",
+      "status": "PROVEN(DROP)",
+      "area": 997.5,
+      "delay": 793.46,
+      "d_area_pct": 0.0,
+      "d_delay_pct": 0.0,
+      "drag_dim": "area",
+      "crit_summary": "$auto$dfflibmap.cc:453->alu_wide [16](19g,ltp=19)",
+      "score_j": 0.8,
+      "note": "Duplicate PPA fingerprint with gold"
+    },
+    {
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "PROVEN(DUP_PPA_RETRY)",
+      "area": 997.5,
+      "delay": 793.46,
+      "d_area_pct": 0.0,
+      "d_delay_pct": 0.0,
+      "drag_dim": "area",
+      "crit_summary": "$auto$dfflibmap.cc:453->alu_wide [16](19g,ltp=19)",
+      "score_j": 0.8,
+      "note": "Duplicate PPA fingerprint with gold -> free anti-dup rewrite"
+    },
+    {
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "PROVEN(DROP)",
+      "area": 997.5,
+      "delay": 793.46,
+      "d_area_pct": 0.0,
+      "d_delay_pct": 0.0,
+      "drag_dim": "area",
+      "crit_summary": "$auto$dfflibmap.cc:453->alu_wide [16](19g,ltp=19)",
+      "score_j": 0.8,
+      "note": "Duplicate PPA fingerprint with gold"
+    },
+    {
+      "round": 4,
+      "strategy": "carry_select_precompute",
+      "status": "PROVEN(DUP_PPA_RETRY)",
+      "area": 997.5,
+      "delay": 793.46,
+      "d_area_pct": 0.0,
+      "d_delay_pct": 0.0,
+      "drag_dim": "area",
+      "crit_summary": "$auto$dfflibmap.cc:453->alu_wide [16](19g,ltp=19)",
+      "score_j": 0.8,
+      "note": "Duplicate PPA fingerprint with gold -> free anti-dup rewrite"
+    },
+    {
+      "round": 4,
+      "strategy": "carry_select_precompute",
+      "status": "PROVEN(DROP)",
+      "area": 997.5,
+      "delay": 793.46,
+      "d_area_pct": 0.0,
+      "d_delay_pct": 0.0,
+      "drag_dim": "area",
+      "crit_summary": "$auto$dfflibmap.cc:453->alu_wide [16](19g,ltp=19)",
+      "score_j": 0.8,
+      "note": "Duplicate PPA fingerprint with gold"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v22_offline_mock_check/hidden_sim/1/D/sim_h1/optimized.v"
+}

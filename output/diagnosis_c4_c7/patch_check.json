@@ -1,0 +1,14 @@
+{
+  "search_count": 2,
+  "parsed_count": 1,
+  "parser_success": true,
+  "matches_archive": true,
+  "markers_retained": true,
+  "corrected_parse_l0": "PROVEN",
+  "corrected_parse_l1": {
+    "aggregate": "FAIL",
+    "checks": {
+      "l1a_clk2ff_bmc": "FAIL"
+    }
+  }
+}

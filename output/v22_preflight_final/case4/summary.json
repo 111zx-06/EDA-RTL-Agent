@@ -1,0 +1,819 @@
+{
+  "case_id": "case4",
+  "top": "div_16bit",
+  "is_sequential": false,
+  "error_message": null,
+  "stop_reason": "structural_search_complete",
+  "rounds_executed": 2,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 840.56,
+    "comb_area_um2": 840.56,
+    "seq_area_um2": 0.0,
+    "seq_ratio": 0.0,
+    "cell_count": 740,
+    "depth_ltp": 67,
+    "delay_ps": 2775.26,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "NOR2_X1",
+        134,
+        106.932
+      ],
+      [
+        "XNOR2_X1",
+        65,
+        103.74
+      ],
+      [
+        "MUX2_X1",
+        42,
+        78.204
+      ],
+      [
+        "AOI21_X1",
+        61,
+        64.904
+      ],
+      [
+        "OAI21_X1",
+        60,
+        63.84
+      ],
+      [
+        "NAND2_X1",
+        76,
+        60.648
+      ],
+      [
+        "OR2_X1",
+        33,
+        35.112
+      ],
+      [
+        "AND2_X1",
+        30,
+        31.92
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r1_bfdfd5a6",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v22_preflight_final/case4/candidates/r1_bfdfd5a6.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)",
+    "trust_tier": 1,
+    "area_um2": 792.148,
+    "delay_ps": 2640.0,
+    "depth_ltp": 62,
+    "score_j": 0.75658,
+    "attempts": [
+      {
+        "cand_id": "r2_02478b88",
+        "score_j": 0.7147,
+        "passed": false,
+        "parameter_results": [],
+        "verify_status": "TIMEOUT",
+        "proof_scope": "unified_eval_failed(verdict=TIMEOUT,flags=[])"
+      },
+      {
+        "cand_id": "r1_bfdfd5a6",
+        "score_j": 0.7566,
+        "passed": true,
+        "parameter_results": [],
+        "verify_status": "PROVEN",
+        "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)"
+      }
+    ],
+    "detail": "Candidate r1_bfdfd5a6 passed independent FinalVerifier (PROVEN)"
+  },
+  "agent_variant": "D",
+  "arithmetic": {
+    "kind": "restore",
+    "stages": [
+      {
+        "x": "initial_remainder",
+        "divisor": "b_reg",
+        "rem": "remainder0",
+        "select": null,
+        "aliases": [
+          "q8"
+        ],
+        "quotient": [
+          "result",
+          8
+        ],
+        "x_inputs": [
+          [
+            "A",
+            8
+          ],
+          [
+            "A",
+            9
+          ],
+          [
+            "A",
+            10
+          ],
+          [
+            "A",
+            11
+          ],
+          [
+            "A",
+            12
+          ],
+          [
+            "A",
+            13
+          ],
+          [
+            "A",
+            14
+          ],
+          [
+            "A",
+            15
+          ]
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 8,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      },
+      {
+        "x": "candidate7",
+        "divisor": "b_reg",
+        "rem": "remainder7",
+        "select": "gt7",
+        "aliases": [
+          "q7"
+        ],
+        "quotient": [
+          "result",
+          7
+        ],
+        "x_inputs": [
+          [
+            "A",
+            7
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 9,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      },
+      {
+        "x": "candidate6",
+        "divisor": "b_reg",
+        "rem": "remainder6",
+        "select": "gt6",
+        "aliases": [
+          "q6"
+        ],
+        "quotient": [
+          "result",
+          6
+        ],
+        "x_inputs": [
+          [
+            "A",
+            6
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 9,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      },
+      {
+        "x": "candidate5",
+        "divisor": "b_reg",
+        "rem": "remainder5",
+        "select": "gt5",
+        "aliases": [
+          "q5"
+        ],
+        "quotient": [
+          "result",
+          5
+        ],
+        "x_inputs": [
+          [
+            "A",
+            5
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 9,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      },
+      {
+        "x": "candidate4",
+        "divisor": "b_reg",
+        "rem": "remainder4",
+        "select": "gt4",
+        "aliases": [
+          "q4"
+        ],
+        "quotient": [
+          "result",
+          4
+        ],
+        "x_inputs": [
+          [
+            "A",
+            4
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 9,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      },
+      {
+        "x": "candidate3",
+        "divisor": "b_reg",
+        "rem": "remainder3",
+        "select": "gt3",
+        "aliases": [
+          "q3"
+        ],
+        "quotient": [
+          "result",
+          3
+        ],
+        "x_inputs": [
+          [
+            "A",
+            3
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 9,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      },
+      {
+        "x": "candidate2",
+        "divisor": "b_reg",
+        "rem": "remainder2",
+        "select": "gt2",
+        "aliases": [
+          "q2"
+        ],
+        "quotient": [
+          "result",
+          2
+        ],
+        "x_inputs": [
+          [
+            "A",
+            2
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 9,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      },
+      {
+        "x": "candidate1",
+        "divisor": "b_reg",
+        "rem": "remainder1",
+        "select": "gt1",
+        "aliases": [
+          "q1"
+        ],
+        "quotient": [
+          "result",
+          1
+        ],
+        "x_inputs": [
+          [
+            "A",
+            1
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 9,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      },
+      {
+        "x": "candidate0",
+        "divisor": "b_reg",
+        "rem": "remainder_final",
+        "select": "gt0",
+        "aliases": [
+          "q0"
+        ],
+        "quotient": [
+          "result",
+          0
+        ],
+        "x_inputs": [
+          [
+            "A",
+            0
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 9,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      }
+    ],
+    "width": 8,
+    "strict": true
+  },
+  "parameter_checks": [],
+  "events": [
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "shared_mux",
+      "cand_id": "r1_bfdfd5a6",
+      "decision": {
+        "round": 1,
+        "strategy": "shared_mux",
+        "status": "PROVEN(BEST)",
+        "area": 792.148,
+        "delay": 2640.0,
+        "d_area_pct": -5.76,
+        "d_delay_pct": -4.87,
+        "drag_dim": "delay",
+        "crit_summary": "B [0]->odd [3](54g,ltp=62)",
+        "score_j": 0.7566,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.75658,
+      "rescue": false,
+      "elapsed": 42.71,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          17.563
+        ],
+        "l1_comb_fraig": [
+          "PROVEN",
+          2.092
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "shared_xor",
+      "cand_id": "r2_02478b88",
+      "decision": {
+        "round": 2,
+        "strategy": "shared_xor",
+        "status": "PROVEN(BEST)",
+        "area": 705.166,
+        "delay": 2731.61,
+        "d_area_pct": -16.11,
+        "d_delay_pct": -1.57,
+        "drag_dim": "delay",
+        "crit_summary": "B [4]->odd [6](47g,ltp=61)",
+        "score_j": 0.7147,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.71474,
+      "rescue": false,
+      "elapsed": 71.686,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          15.877
+        ],
+        "l1_comb_fraig": [
+          "PROVEN",
+          2.415
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "est_cost_cny": 0.0
+  },
+  "elapsed_seconds": 346.663,
+  "llm_calls_used": 0,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "shared_mux",
+      "status": "PROVEN(BEST)",
+      "area": 792.148,
+      "delay": 2640.0,
+      "d_area_pct": -5.76,
+      "d_delay_pct": -4.87,
+      "drag_dim": "delay",
+      "crit_summary": "B [0]->odd [3](54g,ltp=62)",
+      "score_j": 0.7566,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "shared_xor",
+      "status": "PROVEN(BEST)",
+      "area": 705.166,
+      "delay": 2731.61,
+      "d_area_pct": -16.11,
+      "d_delay_pct": -1.57,
+      "drag_dim": "delay",
+      "crit_summary": "B [4]->odd [6](47g,ltp=61)",
+      "score_j": 0.7147,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v22_preflight_final/case4/optimized.v"
+}

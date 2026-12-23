@@ -1,0 +1,207 @@
+[
+  {
+    "params": {
+      "DATA_WIDTH": 32,
+      "STG_WIDTH": 8
+    },
+    "status": "invalid",
+    "reason": "/mnt/c/workspace/EDA/benchmarks/public/case7/rtl.v:65: error: part select adda[15:16] is out of order."
+  },
+  {
+    "params": {
+      "DATA_WIDTH": 80,
+      "STG_WIDTH": 20
+    },
+    "status": "valid",
+    "ports": {
+      "clk": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "rst_n": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "i_en": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "adda": [
+        "input",
+        80,
+        0,
+        0,
+        0
+      ],
+      "addb": [
+        "input",
+        80,
+        0,
+        0,
+        0
+      ],
+      "result": [
+        "output",
+        81,
+        0,
+        0,
+        0
+      ],
+      "o_en": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "self_status": "PROVEN",
+    "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+    "reason": "Formal equivalence proven (+ bounded check)"
+  },
+  {
+    "params": {
+      "DATA_WIDTH": 56,
+      "STG_WIDTH": 16
+    },
+    "status": "invalid",
+    "reason": "/mnt/c/workspace/EDA/benchmarks/public/case7/rtl.v:69: Warning: Range [63:48] select out of bounds on signal `\\adda': Setting 8 MSB bits to undef."
+  },
+  {
+    "params": {
+      "DATA_WIDTH": 72,
+      "STG_WIDTH": 16
+    },
+    "status": "valid",
+    "ports": {
+      "clk": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "rst_n": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "i_en": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "adda": [
+        "input",
+        72,
+        0,
+        0,
+        0
+      ],
+      "addb": [
+        "input",
+        72,
+        0,
+        0,
+        0
+      ],
+      "result": [
+        "output",
+        73,
+        0,
+        0,
+        0
+      ],
+      "o_en": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "self_status": "PROVEN",
+    "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+    "reason": "Formal equivalence proven (+ bounded check)"
+  },
+  {
+    "params": {
+      "DATA_WIDTH": 64,
+      "STG_WIDTH": 14
+    },
+    "status": "unverified",
+    "ports": {
+      "clk": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "rst_n": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "i_en": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "adda": [
+        "input",
+        64,
+        0,
+        0,
+        0
+      ],
+      "addb": [
+        "input",
+        64,
+        0,
+        0,
+        0
+      ],
+      "result": [
+        "output",
+        65,
+        0,
+        0,
+        0
+      ],
+      "o_en": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "reason": "self-check limit"
+  },
+  {
+    "params": {
+      "DATA_WIDTH": 64,
+      "STG_WIDTH": 18
+    },
+    "status": "invalid",
+    "reason": "/mnt/c/workspace/EDA/benchmarks/public/case7/rtl.v:69: Warning: Range [71:48] select out of bounds on signal `\\adda': Setting 8 MSB bits to undef."
+  }
+]

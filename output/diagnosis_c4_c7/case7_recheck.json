@@ -1,0 +1,967 @@
+{
+  "case": "case7",
+  "top": "verified_adder_64bit",
+  "cards": [
+    "- [Wide-Pipeline FF & Reset Pruning] Pre-sum operand pairs before staging to halve FF width (2W->W+1). KEEP reset on externally observable output FFs; drop reset ONLY on internal data-stage FFs strictly masked by a reset valid/enable flag (~0.80um2/FF saved: DFFR->DFF).",
+    "- [Unified Add/Sub + Prefix + Carry-Free Zero] Fold subtract inversion into ab_xor/cin without a separate b_eff mux. Use 2-bit-grouped prefix tree (Sklansky/Brent-Kung, p=a|b) for wide carries. Detect zero sum without waiting for carry via (a^b)=={(a|b)<<1,1'b0} (or bit-shifted kill check)."
+  ],
+  "beam": [
+    "state_reg_pruning",
+    "carry_select_precompute"
+  ],
+  "patterns": [
+    "wide_pipe_input_regs(ff_bits=360,wide=22)",
+    "high_seq_area_ratio(76.6%)",
+    "wide_arith_or_carry_chain(w=17,ltp=18)",
+    "multi_arith_mux_sharing(arith=7,mux=8)",
+    "mux_cascade(mux=8,pmux=0)"
+  ],
+  "params": [],
+  "nondefault_probes": [
+    {
+      "params": {
+        "DATA_WIDTH": 32,
+        "STG_WIDTH": 8
+      },
+      "iverilog_exit": 6,
+      "iverilog_notes": [
+        "benchmarks/public/case7/rtl.v:65: error: part select adda[15:16] is out of order.",
+        "benchmarks/public/case7/rtl.v:66: error: part select addb[15:16] is out of order.",
+        "benchmarks/public/case7/rtl.v:67: error: part select adda[23:32] is out of order.",
+        "benchmarks/public/case7/rtl.v:68: error: part select addb[23:32] is out of order.",
+        "benchmarks/public/case7/rtl.v:69: error: part select adda[31:48] is out of order."
+      ],
+      "yosys_exit": 0,
+      "yosys_notes": [
+        "benchmarks/public/case7/rtl.v:67: Warning: Range [32:23] select out of bounds on signal `\\adda': Setting 1 MSB bits to undef.",
+        "benchmarks/public/case7/rtl.v:68: Warning: Range [32:23] select out of bounds on signal `\\addb': Setting 1 MSB bits to undef.",
+        "benchmarks/public/case7/rtl.v:69: Warning: Range [48:31] select out of bounds on signal `\\adda': Setting 17 MSB bits to undef.",
+        "benchmarks/public/case7/rtl.v:70: Warning: Range [48:31] select out of bounds on signal `\\addb': Setting 17 MSB bits to undef."
+      ],
+      "gold": {
+        "aggregate": "FAIL",
+        "checks": {
+          "l1a_clk2ff_bmc": "BOUNDED_PASS",
+          "l1b_sby_prove_abc_pdr": "FAIL"
+        }
+      },
+      "manual": {
+        "aggregate": "FAIL",
+        "checks": {
+          "l1a_clk2ff_bmc": "BOUNDED_PASS",
+          "l1b_sby_prove_abc_pdr": "FAIL"
+        }
+      }
+    },
+    {
+      "params": {
+        "DATA_WIDTH": 56,
+        "STG_WIDTH": 16
+      },
+      "iverilog_exit": 0,
+      "iverilog_notes": [
+        "benchmarks/public/case7/rtl.v:69: warning: Part select [63:48] is selecting after the vector adda[55:0].",
+        "benchmarks/public/case7/rtl.v:69:        : Replacing the out of bound bits with 'bx.",
+        "benchmarks/public/case7/rtl.v:70: warning: Part select [63:48] is selecting after the vector addb[55:0].",
+        "benchmarks/public/case7/rtl.v:70:        : Replacing the out of bound bits with 'bx."
+      ],
+      "yosys_exit": 0,
+      "yosys_notes": [
+        "benchmarks/public/case7/rtl.v:69: Warning: Range [63:48] select out of bounds on signal `\\adda': Setting 8 MSB bits to undef.",
+        "benchmarks/public/case7/rtl.v:70: Warning: Range [63:48] select out of bounds on signal `\\addb': Setting 8 MSB bits to undef."
+      ],
+      "gold": {
+        "aggregate": "FAIL",
+        "checks": {
+          "l1a_clk2ff_bmc": "BOUNDED_PASS",
+          "l1b_sby_prove_abc_pdr": "FAIL"
+        }
+      },
+      "manual": {
+        "aggregate": "FAIL",
+        "checks": {
+          "l1a_clk2ff_bmc": "BOUNDED_PASS",
+          "l1b_sby_prove_abc_pdr": "TIMEOUT",
+          "l1b_sby_bmc_smtbmc_bitwuzla": "FAIL"
+        }
+      }
+    },
+    {
+      "params": {
+        "DATA_WIDTH": 72,
+        "STG_WIDTH": 16
+      },
+      "iverilog_exit": 0,
+      "iverilog_notes": [],
+      "yosys_exit": 0,
+      "yosys_notes": []
+    },
+    {
+      "params": {
+        "DATA_WIDTH": 80,
+        "STG_WIDTH": 20
+      },
+      "iverilog_exit": 0,
+      "iverilog_notes": [],
+      "yosys_exit": 0,
+      "yosys_notes": [],
+      "gold": {
+        "aggregate": "PROVEN",
+        "checks": {
+          "l1a_clk2ff_bmc": "BOUNDED_PASS",
+          "l1b_sby_prove_abc_pdr": "PROVEN"
+        }
+      },
+      "manual": {
+        "aggregate": "FAIL",
+        "checks": {
+          "l1a_clk2ff_bmc": "BOUNDED_PASS",
+          "l1b_sby_prove_abc_pdr": "FAIL"
+        }
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "label": "gold",
+      "source": "benchmarks/public/case7/rtl.v",
+      "status": "PASS",
+      "area_um2": 2498.804,
+      "comb_area_um2": 583.604,
+      "seq_area_um2": 1915.2,
+      "seq_ratio": 0.7664,
+      "cell_count": 777,
+      "depth_ltp": 18,
+      "delay_ps": 581.7,
+      "detail": "ok",
+      "top_cells_by_area": [
+        [
+          "DFFR_X1",
+          360,
+          1915.2
+        ],
+        [
+          "XNOR2_X1",
+          66,
+          105.336
+        ],
+        [
+          "MUX2_X1",
+          40,
+          74.48
+        ],
+        [
+          "XOR2_X1",
+          41,
+          65.436
+        ],
+        [
+          "AOI21_X4",
+          13,
+          44.954
+        ],
+        [
+          "NAND2_X1",
+          49,
+          39.102
+        ],
+        [
+          "NOR2_X1",
+          46,
+          36.708
+        ],
+        [
+          "AOI21_X2",
+          13,
+          24.206
+        ]
+      ],
+      "cells": {
+        "BUF_X1": 8,
+        "INV_X1": 25,
+        "NAND2_X1": 49,
+        "AOI21_X4": 13,
+        "AOI211_X2": 4,
+        "OR2_X2": 1,
+        "AOI21_X1": 22,
+        "OAI21_X1": 7,
+        "OAI22_X1": 7,
+        "XNOR2_X1": 66,
+        "MUX2_X1": 40,
+        "AND2_X1": 19,
+        "XOR2_X1": 41,
+        "NOR2_X1": 46,
+        "OAI21_X2": 12,
+        "OR2_X1": 5,
+        "AOI21_X2": 13,
+        "OAI211_X2": 1,
+        "AND3_X2": 1,
+        "AOI211_X1": 2,
+        "MUX2_X2": 4,
+        "CLKBUF_X1": 2,
+        "XOR2_X2": 3,
+        "NOR2_X4": 2,
+        "OAI21_X4": 6,
+        "AOI221_X1": 1,
+        "OAI22_X2": 1,
+        "NOR3_X1": 5,
+        "AND3_X1": 5,
+        "OAI211_X1": 2,
+        "NAND3_X1": 3,
+        "AND2_X4": 1,
+        "DFFR_X1": 360
+      },
+      "j": 0.8
+    },
+    {
+      "label": "manual",
+      "source": "output/manual_opt_public/candidates/case7.v",
+      "status": "PASS",
+      "area_um2": 2050.062,
+      "comb_area_um2": 774.06,
+      "seq_area_um2": 1276.002,
+      "seq_ratio": 0.6224,
+      "cell_count": 816,
+      "depth_ltp": 10,
+      "delay_ps": 438.89,
+      "detail": "ok",
+      "top_cells_by_area": [
+        [
+          "DFF_X1",
+          201,
+          908.922
+        ],
+        [
+          "DFFR_X1",
+          69,
+          367.08
+        ],
+        [
+          "XNOR2_X1",
+          109,
+          173.964
+        ],
+        [
+          "XOR2_X1",
+          79,
+          126.084
+        ],
+        [
+          "MUX2_X1",
+          59,
+          109.858
+        ],
+        [
+          "NAND2_X1",
+          76,
+          60.648
+        ],
+        [
+          "AOI21_X1",
+          30,
+          31.92
+        ],
+        [
+          "NOR2_X1",
+          30,
+          23.94
+        ]
+      ],
+      "cells": {
+        "BUF_X1": 8,
+        "NAND3_X1": 14,
+        "XNOR2_X1": 109,
+        "AND2_X1": 18,
+        "NAND2_X1": 76,
+        "OR2_X1": 11,
+        "AOI21_X2": 8,
+        "NOR2_X1": 30,
+        "OAI21_X4": 6,
+        "NOR2_X2": 5,
+        "NOR4_X4": 4,
+        "NAND4_X1": 1,
+        "OAI211_X1": 5,
+        "AOI21_X1": 30,
+        "OAI21_X1": 7,
+        "XOR2_X1": 79,
+        "INV_X1": 21,
+        "OAI22_X1": 3,
+        "NAND3_X2": 6,
+        "AOI211_X2": 4,
+        "NAND4_X2": 5,
+        "OAI211_X2": 4,
+        "OAI21_X2": 9,
+        "AND3_X1": 6,
+        "MUX2_X1": 59,
+        "NAND2_X2": 3,
+        "AND4_X2": 3,
+        "AND2_X4": 2,
+        "OAI22_X2": 1,
+        "NOR3_X1": 3,
+        "XNOR2_X2": 4,
+        "XOR2_X2": 1,
+        "AND4_X4": 1,
+        "DFFR_X1": 69,
+        "DFF_X1": 201
+      },
+      "j": 0.6365572771313435,
+      "l0": "PROVEN",
+      "l1": {
+        "aggregate": "BOUNDED_PASS",
+        "checks": {
+          "l1a_clk2ff_bmc": "BOUNDED_PASS",
+          "l1b_sby_prove_abc_pdr": "TIMEOUT",
+          "l1b_sby_bmc_smtbmc_bitwuzla": "BOUNDED_PASS"
+        }
+      }
+    },
+    {
+      "label": "r1_bf148769",
+      "source": "output/live_public_run1/case7/candidates/r1_bf148769.v",
+      "status": "PASS",
+      "area_um2": 2535.512,
+      "comb_area_um2": 620.312,
+      "seq_area_um2": 1915.2,
+      "seq_ratio": 0.7554,
+      "cell_count": 832,
+      "depth_ltp": 12,
+      "delay_ps": 528.82,
+      "detail": "ok",
+      "top_cells_by_area": [
+        [
+          "DFFR_X1",
+          360,
+          1915.2
+        ],
+        [
+          "XNOR2_X1",
+          73,
+          116.508
+        ],
+        [
+          "MUX2_X1",
+          53,
+          98.686
+        ],
+        [
+          "XOR2_X1",
+          34,
+          54.264
+        ],
+        [
+          "NAND2_X1",
+          64,
+          51.072
+        ],
+        [
+          "NOR2_X1",
+          47,
+          37.506
+        ],
+        [
+          "AOI21_X1",
+          29,
+          30.856
+        ],
+        [
+          "AOI22_X1",
+          13,
+          17.29
+        ]
+      ],
+      "cells": {
+        "BUF_X1": 9,
+        "CLKBUF_X3": 1,
+        "OR2_X1": 16,
+        "OAI221_X1": 7,
+        "AOI21_X1": 29,
+        "NAND2_X1": 64,
+        "OAI22_X1": 10,
+        "XOR2_X1": 34,
+        "NAND4_X1": 1,
+        "NAND3_X1": 9,
+        "AND3_X1": 5,
+        "NOR2_X1": 47,
+        "XNOR2_X1": 73,
+        "AOI22_X1": 13,
+        "AND2_X1": 16,
+        "INV_X1": 13,
+        "AOI21_X2": 5,
+        "OAI211_X2": 5,
+        "AOI211_X1": 9,
+        "OAI211_X1": 12,
+        "MUX2_X2": 4,
+        "AOI211_X2": 7,
+        "OAI21_X1": 16,
+        "AND2_X2": 1,
+        "OR2_X2": 1,
+        "AOI21_X4": 1,
+        "OAI21_X4": 1,
+        "OAI221_X2": 2,
+        "AOI221_X2": 1,
+        "CLKBUF_X1": 1,
+        "OR4_X4": 1,
+        "NOR2_X2": 1,
+        "MUX2_X1": 53,
+        "AND3_X2": 1,
+        "AOI221_X1": 1,
+        "NOR3_X1": 1,
+        "OAI21_X2": 1,
+        "DFFR_X1": 360
+      },
+      "j": 0.780073324320232,
+      "l0": "PROVEN",
+      "l1": {
+        "aggregate": "PROVEN",
+        "checks": {
+          "l1a_clk2ff_bmc": "BOUNDED_PASS",
+          "l1b_sby_prove_abc_pdr": "PROVEN"
+        }
+      },
+      "final_status": "PASS",
+      "attempts": [
+        {
+          "cand_id": "r1_bf148769",
+          "score_j": 0.7801,
+          "passed": true,
+          "verify_status": "PROVEN",
+          "proof_scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)"
+        }
+      ],
+      "gold_returned": false,
+      "unified": {
+        "formal": "sby:PASS",
+        "sim": "unified:PASS, official:PASS",
+        "verdict": "PASS",
+        "metrics": {
+          "status": "PASS",
+          "area_um2": 2535.512,
+          "depth_ltp": 12,
+          "delay_ps": 528.82,
+          "detail": "ok"
+        }
+      }
+    },
+    {
+      "label": "r2_fe886c80_p2",
+      "source": "output/live_public_run1/case7/candidates/r2_fe886c80_p2.v",
+      "status": "PASS",
+      "area_um2": 2554.664,
+      "comb_area_um2": 639.464,
+      "seq_area_um2": 1915.2,
+      "seq_ratio": 0.7497,
+      "cell_count": 858,
+      "depth_ltp": 12,
+      "delay_ps": 546.5,
+      "detail": "ok",
+      "top_cells_by_area": [
+        [
+          "DFFR_X1",
+          360,
+          1915.2
+        ],
+        [
+          "XNOR2_X1",
+          67,
+          106.932
+        ],
+        [
+          "MUX2_X1",
+          48,
+          89.376
+        ],
+        [
+          "XOR2_X1",
+          40,
+          63.84
+        ],
+        [
+          "NAND2_X1",
+          68,
+          54.264
+        ],
+        [
+          "NOR2_X1",
+          53,
+          42.294
+        ],
+        [
+          "AOI21_X1",
+          34,
+          36.176
+        ],
+        [
+          "OAI211_X1",
+          20,
+          26.6
+        ]
+      ],
+      "cells": {
+        "XNOR2_X1": 67,
+        "NOR2_X1": 53,
+        "XOR2_X1": 40,
+        "NAND2_X1": 68,
+        "AND2_X1": 17,
+        "XOR2_X2": 2,
+        "AOI21_X4": 2,
+        "OAI21_X4": 2,
+        "INV_X1": 23,
+        "OAI211_X1": 20,
+        "AOI21_X1": 34,
+        "AOI211_X1": 11,
+        "OAI22_X2": 1,
+        "OAI221_X1": 6,
+        "AOI221_X1": 4,
+        "BUF_X1": 15,
+        "MUX2_X2": 3,
+        "OR2_X1": 13,
+        "OAI21_X1": 17,
+        "AND3_X1": 4,
+        "AOI221_X2": 4,
+        "OAI211_X2": 3,
+        "AOI211_X2": 3,
+        "OR3_X2": 1,
+        "AOI22_X1": 9,
+        "AOI21_X2": 5,
+        "NOR3_X1": 2,
+        "NAND3_X1": 5,
+        "OAI22_X1": 9,
+        "OR3_X1": 2,
+        "XNOR2_X2": 1,
+        "NOR2_X2": 1,
+        "OAI211_X4": 1,
+        "MUX2_X1": 48,
+        "CLKBUF_X1": 1,
+        "NOR4_X1": 1,
+        "DFFR_X1": 360
+      },
+      "j": 0.7930236597751541,
+      "l0": "PROVEN",
+      "l1": {
+        "aggregate": "PROVEN",
+        "checks": {
+          "l1a_clk2ff_bmc": "BOUNDED_PASS",
+          "l1b_sby_prove_abc_pdr": "PROVEN"
+        }
+      },
+      "final_status": "PASS",
+      "attempts": [
+        {
+          "cand_id": "r2_fe886c80_p2",
+          "score_j": 0.793,
+          "passed": true,
+          "verify_status": "PROVEN",
+          "proof_scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)"
+        }
+      ],
+      "gold_returned": false,
+      "unified": {
+        "formal": "sby:PASS",
+        "sim": "unified:PASS, official:PASS",
+        "verdict": "PASS",
+        "metrics": {
+          "status": "PASS",
+          "area_um2": 2554.664,
+          "depth_ltp": 12,
+          "delay_ps": 546.5,
+          "detail": "ok"
+        }
+      }
+    },
+    {
+      "label": "agent3",
+      "source": "output/live_public_run3/case7/candidates/r3_410bb932_p2.v",
+      "status": "PASS",
+      "area_um2": 2492.686,
+      "comb_area_um2": 577.486,
+      "seq_area_um2": 1915.2,
+      "seq_ratio": 0.7683,
+      "cell_count": 767,
+      "depth_ltp": 18,
+      "delay_ps": 590.5,
+      "detail": "ok",
+      "top_cells_by_area": [
+        [
+          "DFFR_X1",
+          360,
+          1915.2
+        ],
+        [
+          "XNOR2_X1",
+          78,
+          124.488
+        ],
+        [
+          "MUX2_X1",
+          52,
+          96.824
+        ],
+        [
+          "XOR2_X1",
+          29,
+          46.284
+        ],
+        [
+          "AOI21_X2",
+          23,
+          42.826
+        ],
+        [
+          "NOR2_X1",
+          38,
+          30.324
+        ],
+        [
+          "AND2_X1",
+          27,
+          28.728
+        ],
+        [
+          "NAND2_X1",
+          36,
+          28.728
+        ]
+      ],
+      "cells": {
+        "INV_X1": 13,
+        "BUF_X1": 6,
+        "OR2_X1": 21,
+        "OAI22_X1": 9,
+        "XNOR2_X1": 78,
+        "MUX2_X1": 52,
+        "MUX2_X2": 3,
+        "NOR2_X1": 38,
+        "AOI21_X1": 15,
+        "NOR3_X2": 1,
+        "AOI21_X2": 23,
+        "NAND2_X1": 36,
+        "AND2_X1": 27,
+        "OAI21_X1": 13,
+        "OAI21_X2": 14,
+        "BUF_X4": 2,
+        "XOR2_X1": 29,
+        "XOR2_X2": 3,
+        "NAND3_X4": 1,
+        "AOI21_X4": 7,
+        "OAI21_X4": 2,
+        "AOI211_X2": 2,
+        "OR2_X2": 1,
+        "XNOR2_X2": 1,
+        "OAI22_X2": 2,
+        "AND3_X1": 4,
+        "NOR3_X1": 3,
+        "CLKBUF_X1": 1,
+        "DFFR_X1": 360
+      },
+      "j": 0.8033142362165264,
+      "l0": "PROVEN",
+      "l1": {
+        "aggregate": "PROVEN",
+        "checks": {
+          "l1a_clk2ff_bmc": "BOUNDED_PASS",
+          "l1b_sby_prove_abc_pdr": "PROVEN"
+        }
+      }
+    },
+    {
+      "label": "internal_reset",
+      "source": "internal_reset.v",
+      "status": "PASS",
+      "area_um2": 2209.13,
+      "comb_area_um2": 772.73,
+      "seq_area_um2": 1436.4,
+      "seq_ratio": 0.6502,
+      "cell_count": 816,
+      "depth_ltp": 10,
+      "delay_ps": 438.89,
+      "detail": "ok",
+      "top_cells_by_area": [
+        [
+          "DFFR_X1",
+          270,
+          1436.4
+        ],
+        [
+          "XNOR2_X1",
+          108,
+          172.368
+        ],
+        [
+          "XOR2_X1",
+          79,
+          126.084
+        ],
+        [
+          "MUX2_X1",
+          59,
+          109.858
+        ],
+        [
+          "NAND2_X1",
+          79,
+          63.042
+        ],
+        [
+          "AOI21_X1",
+          30,
+          31.92
+        ],
+        [
+          "NOR2_X1",
+          29,
+          23.142
+        ],
+        [
+          "OAI21_X4",
+          6,
+          20.748
+        ]
+      ],
+      "cells": {
+        "BUF_X1": 8,
+        "NAND2_X1": 79,
+        "XNOR2_X1": 108,
+        "OAI211_X1": 5,
+        "AOI21_X1": 30,
+        "NOR2_X1": 29,
+        "OAI21_X1": 6,
+        "XOR2_X1": 79,
+        "INV_X1": 21,
+        "AND2_X1": 18,
+        "NAND3_X2": 6,
+        "AOI211_X2": 4,
+        "NAND4_X2": 5,
+        "OAI211_X2": 4,
+        "OAI21_X2": 10,
+        "OAI21_X4": 6,
+        "OR2_X1": 11,
+        "AOI21_X2": 8,
+        "NOR4_X4": 4,
+        "MUX2_X1": 59,
+        "AND3_X1": 6,
+        "AND4_X2": 3,
+        "AND2_X2": 2,
+        "NOR2_X2": 6,
+        "NAND3_X1": 14,
+        "AND4_X4": 1,
+        "NAND4_X1": 1,
+        "OAI22_X1": 3,
+        "OAI22_X2": 1,
+        "XNOR2_X2": 5,
+        "XOR2_X2": 1,
+        "NOR3_X1": 3,
+        "DFFR_X1": 270
+      },
+      "j": 0.6683861040421376,
+      "l0": "PROVEN",
+      "l1": {
+        "aggregate": "BOUNDED_PASS",
+        "checks": {
+          "l1a_clk2ff_bmc": "BOUNDED_PASS",
+          "l1b_sby_prove_abc_pdr": "TIMEOUT",
+          "l1b_sby_bmc_smtbmc_bitwuzla": "BOUNDED_PASS"
+        }
+      }
+    },
+    {
+      "label": "simple_presum",
+      "source": "simple_presum.v",
+      "status": "PASS",
+      "area_um2": 1956.43,
+      "comb_area_um2": 680.428,
+      "seq_area_um2": 1276.002,
+      "seq_ratio": 0.6522,
+      "cell_count": 760,
+      "depth_ltp": 16,
+      "delay_ps": 547.35,
+      "detail": "ok",
+      "top_cells_by_area": [
+        [
+          "DFF_X1",
+          201,
+          908.922
+        ],
+        [
+          "DFFR_X1",
+          69,
+          367.08
+        ],
+        [
+          "XNOR2_X1",
+          109,
+          173.964
+        ],
+        [
+          "MUX2_X1",
+          63,
+          117.306
+        ],
+        [
+          "XOR2_X1",
+          56,
+          89.376
+        ],
+        [
+          "NAND2_X1",
+          53,
+          42.294
+        ],
+        [
+          "NOR2_X1",
+          41,
+          32.718
+        ],
+        [
+          "AND2_X1",
+          28,
+          29.792
+        ]
+      ],
+      "cells": {
+        "AND2_X1": 28,
+        "NAND2_X1": 53,
+        "OAI21_X2": 14,
+        "MUX2_X1": 63,
+        "OR2_X1": 22,
+        "BUF_X1": 8,
+        "AOI21_X2": 13,
+        "XOR2_X1": 56,
+        "NOR2_X1": 41,
+        "OAI21_X1": 9,
+        "AOI21_X1": 14,
+        "XNOR2_X1": 109,
+        "AOI211_X1": 5,
+        "OAI211_X1": 2,
+        "INV_X1": 13,
+        "XNOR2_X2": 4,
+        "NAND3_X1": 14,
+        "NAND4_X1": 2,
+        "AND3_X2": 1,
+        "OR2_X2": 1,
+        "AND2_X2": 2,
+        "NAND2_X2": 1,
+        "NOR2_X2": 1,
+        "AOI21_X4": 4,
+        "OAI21_X4": 2,
+        "AOI211_X2": 1,
+        "AOI221_X2": 1,
+        "OR3_X4": 1,
+        "OR3_X1": 1,
+        "NAND3_X2": 1,
+        "AND3_X4": 1,
+        "OAI22_X1": 2,
+        "DFFR_X1": 69,
+        "DFF_X1": 201
+      },
+      "j": 0.6737579636437422,
+      "l0": "PROVEN",
+      "l1": {
+        "aggregate": "BOUNDED_PASS",
+        "checks": {
+          "l1a_clk2ff_bmc": "BOUNDED_PASS",
+          "l1b_sby_prove_abc_pdr": "TIMEOUT",
+          "l1b_sby_bmc_smtbmc_bitwuzla": "BOUNDED_PASS"
+        }
+      }
+    },
+    {
+      "label": "simple_presum_reset",
+      "source": "simple_presum_reset.v",
+      "status": "PASS",
+      "area_um2": 2114.966,
+      "comb_area_um2": 678.566,
+      "seq_area_um2": 1436.4,
+      "seq_ratio": 0.6792,
+      "cell_count": 762,
+      "depth_ltp": 16,
+      "delay_ps": 538.56,
+      "detail": "ok",
+      "top_cells_by_area": [
+        [
+          "DFFR_X1",
+          270,
+          1436.4
+        ],
+        [
+          "XNOR2_X1",
+          108,
+          172.368
+        ],
+        [
+          "MUX2_X1",
+          63,
+          117.306
+        ],
+        [
+          "XOR2_X1",
+          56,
+          89.376
+        ],
+        [
+          "NAND2_X1",
+          57,
+          45.486
+        ],
+        [
+          "AND2_X1",
+          32,
+          34.048
+        ],
+        [
+          "NOR2_X1",
+          38,
+          30.324
+        ],
+        [
+          "OAI21_X2",
+          14,
+          26.068
+        ]
+      ],
+      "cells": {
+        "AND2_X1": 32,
+        "NAND2_X1": 57,
+        "OAI21_X1": 10,
+        "MUX2_X1": 63,
+        "OR2_X1": 23,
+        "BUF_X1": 7,
+        "AOI21_X2": 11,
+        "XOR2_X1": 56,
+        "NOR2_X1": 38,
+        "AOI21_X1": 13,
+        "XNOR2_X1": 108,
+        "OAI21_X2": 14,
+        "AOI211_X1": 5,
+        "OR3_X1": 2,
+        "INV_X1": 14,
+        "OAI211_X1": 3,
+        "NAND3_X1": 13,
+        "XNOR2_X2": 3,
+        "NAND4_X1": 2,
+        "AND3_X2": 1,
+        "NAND3_X2": 2,
+        "AND2_X2": 1,
+        "NOR2_X2": 1,
+        "AOI21_X4": 4,
+        "OAI21_X4": 2,
+        "AOI211_X2": 1,
+        "AOI221_X2": 1,
+        "OR3_X4": 1,
+        "AND3_X4": 1,
+        "CLKBUF_X1": 1,
+        "OAI22_X1": 2,
+        "DFFR_X1": 270
+      },
+      "j": 0.7009470750590475,
+      "l0": "PROVEN",
+      "l1": {
+        "aggregate": "BOUNDED_PASS",
+        "checks": {
+          "l1a_clk2ff_bmc": "BOUNDED_PASS",
+          "l1b_sby_prove_abc_pdr": "TIMEOUT",
+          "l1b_sby_bmc_smtbmc_bitwuzla": "BOUNDED_PASS"
+        }
+      }
+    }
+  ]
+}

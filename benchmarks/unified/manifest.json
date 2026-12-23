@@ -1,0 +1,347 @@
+[
+  {
+    "id": "case1",
+    "top": "barrel_shifter",
+    "type": "combinational",
+    "description": "桶形移位器",
+    "gold_rtl": "benchmarks/public/case1/rtl.v",
+    "unified_tb": "benchmarks/unified/tb/case1_tb.v",
+    "official_tb": "references/opti_demo/case/tb/case1_tb.v",
+    "formal": {
+      "miter": "benchmarks/unified/formal/case1/miter.sv",
+      "sby": "benchmarks/unified/formal/case1/check.sby",
+      "eqy": "benchmarks/unified/formal/case1/check.eqy",
+      "yosys_extra": null,
+      "primary_formal": "sby",
+      "fixes_over_ai4verilog": [
+        "移除 /workspace/bench/barrel/... 硬编码路径，改用 ${gold}/${gate}/${miter}",
+        "使用 design -stash + flatten 隔离 gold/gate 内部辅助子模块 mux2X1",
+        "移除未安装的 suprove 引擎，改用 smtbmc bitwuzla"
+      ]
+    },
+    "parameterized": false,
+    "parameters": [],
+    "eda_agent": {
+      "rtl_path": "benchmarks/public/barrel/barrel_v1_mux.v",
+      "tb_path": "benchmarks/public/tb/stim_barrel.v",
+      "rtl_matches_official_gold": true,
+      "tb_matches_official_tb": true
+    },
+    "ai4verilog": {
+      "bench_json_name": "barrel",
+      "top": "barrel_shifter",
+      "rtl_path": "bench/barrel/barrel_mux.v",
+      "in_bench_json": true,
+      "rtl_matches_official_gold": false,
+      "discrepancies": [
+        "RTL 仅存在空白排版差异（mux2X1 端口列表空格），逻辑语义一致",
+        "无 Verilog testbench，仅提供 check.sby 与 prov.eqy",
+        "check.sby 硬编码绝对路径 /workspace/bench/barrel/..."
+      ]
+    }
+  },
+  {
+    "id": "case2",
+    "top": "fp_rounding",
+    "type": "combinational",
+    "description": "浮点舍入",
+    "gold_rtl": "benchmarks/public/case2/rtl.v",
+    "unified_tb": "benchmarks/unified/tb/case2_tb.v",
+    "official_tb": "references/opti_demo/case/tb/case2_tb.v",
+    "formal": {
+      "miter": "benchmarks/unified/formal/case2/miter.sv",
+      "sby": "benchmarks/unified/formal/case2/check.sby",
+      "eqy": "benchmarks/unified/formal/case2/check.eqy",
+      "yosys_extra": "benchmarks/unified/formal/case2/check_4state.ys",
+      "primary_formal": "sby+yosys_extra",
+      "fixes_over_ai4verilog": [
+        "新增 miter.sv 与 check.sby（原仓仅提供 check.eqy）",
+        "二态 SBY 中显式 assume (rnd_mode_i <= 3'd4) 并注明原因，避免 smtbmc 把 1'bx 误当任意 0/1",
+        "新增 check_4state.ys（Yosys 原生 -keepdc 四态 SAT）无假设证明全部 8 个模式（含 default: 1'bx）",
+        "使用 chparam -set DAT_WIDTH 24 与 design -stash 隔离，参数与模板占位符规范化"
+      ]
+    },
+    "parameterized": true,
+    "parameters": ["DAT_WIDTH=24"],
+    "eda_agent": {
+      "rtl_path": "benchmarks/public/fp_round/fp_round_v1.v",
+      "tb_path": "benchmarks/public/tb/stim_fp_round.v",
+      "rtl_matches_official_gold": true,
+      "tb_matches_official_tb": true
+    },
+    "ai4verilog": {
+      "bench_json_name": "fp_round",
+      "top": "fp_rounding",
+      "rtl_path": "bench/fp_round/fp_round.v",
+      "in_bench_json": true,
+      "rtl_matches_official_gold": false,
+      "discrepancies": [
+        "RTL 仅存在空白与换行差异，逻辑语义一致",
+        "无 Verilog testbench 与 check.sby，仅提供 check.eqy（sat depth 1）",
+        "check.eqy 硬编码 chparam -set DAT_WIDTH 24，不覆盖非默认参数"
+      ]
+    }
+  },
+  {
+    "id": "case3",
+    "top": "fixed_point_subtractor",
+    "type": "combinational",
+    "description": "定点减法器",
+    "gold_rtl": "benchmarks/public/case3/rtl.v",
+    "unified_tb": "benchmarks/unified/tb/case3_tb.v",
+    "official_tb": "references/opti_demo/case/tb/case3_tb.v",
+    "formal": {
+      "miter": "benchmarks/unified/formal/case3/miter.sv",
+      "sby": "benchmarks/unified/formal/case3/check.sby",
+      "eqy": "benchmarks/unified/formal/case3/check.eqy",
+      "yosys_extra": null,
+      "primary_formal": "sby",
+      "fixes_over_ai4verilog": [
+        "修复原 check.sby 连续读两份 gold.v 并注释 #gate.v ${gate} 的假 PASS 致命 Bug",
+        "移除 check.eqy 中 nodefault + 单信号 gold-match a 的不完备匹配 hack",
+        "移除 /workspace/bench/fixed_sub/... 硬编码路径，改用 ${gold}/${gate}/${miter}",
+        "使用 chparam -set Q 15 / N 32 与 design -stash 独立展开，引擎改为 smtbmc bitwuzla"
+      ]
+    },
+    "parameterized": true,
+    "parameters": ["Q=15", "N=32"],
+    "eda_agent": {
+      "rtl_path": "benchmarks/public/fixed_sub/fixed_sub_v1.v",
+      "tb_path": "benchmarks/public/tb/stim_fixed_sub.v",
+      "rtl_matches_official_gold": true,
+      "tb_matches_official_tb": true
+    },
+    "ai4verilog": {
+      "bench_json_name": "fixed_sub",
+      "top": "fixed_point_subtractor",
+      "rtl_path": "bench/fixed_sub/fixed_sub.v",
+      "in_bench_json": true,
+      "rtl_matches_official_gold": false,
+      "discrepancies": [
+        "严重篡改 Gold 逻辑：同号分支改为相加/异号分支改为相减并重写符号判定（与官方 rtl.v 相反）",
+        "check.sby 严重 Bug：连续读取两份 gold.v 且注释掉了 #gate.v ${gate}，永远假 PASS",
+        "check.eqy 硬编码 /workspace/bench/fixed_sub/fixed_sub.v 且仅 nodefault + gold-match a",
+        "无 Verilog testbench"
+      ]
+    }
+  },
+  {
+    "id": "case4",
+    "top": "div_16bit",
+    "type": "combinational",
+    "description": "组合除法器",
+    "gold_rtl": "benchmarks/public/case4/rtl.v",
+    "unified_tb": "benchmarks/unified/tb/case4_tb.v",
+    "official_tb": "references/opti_demo/case/tb/case4_tb.v",
+    "formal": {
+      "miter": "benchmarks/unified/formal/case4/miter.sv",
+      "sby": "benchmarks/unified/formal/case4/check.sby",
+      "eqy": null,
+      "yosys_extra": "benchmarks/unified/formal/case4/check_fraig.ys",
+      "primary_formal": "sby+yosys_extra",
+      "fixes_over_ai4verilog": [
+        "恢复官方 div_16bit（消除 bench.json 替换为 div_8bit 的降维问题）",
+        "由自断言 A/B 改为严格 Gold-vs-Gate 等价 miter.sv，并移除 assume (B != 0) 完整校验除零",
+        "新增 check_fraig.ys（ABC &fraig -y 约简 + Yosys SAT）加速 16 位组合除法证明",
+        "移除硬编码 div16-2.sv 与 /workspace/bench/div16/...，使用 design -stash + smtbmc bitwuzla"
+      ]
+    },
+    "parameterized": false,
+    "parameters": [],
+    "eda_agent": {
+      "rtl_path": "benchmarks/public/div16/div16_v1.v",
+      "tb_path": "benchmarks/public/tb/stim_div16.v",
+      "rtl_matches_official_gold": true,
+      "tb_matches_official_tb": true
+    },
+    "ai4verilog": {
+      "bench_json_name": "div8",
+      "top": "div_8bit",
+      "rtl_path": "bench/div8/div8.sv",
+      "in_bench_json": false,
+      "rtl_matches_official_gold": false,
+      "discrepancies": [
+        "bench.json 将 div16 替换为降维的 div8（div_8bit）",
+        "bench/div16/div16.sv 篡改了官方 Gold：重写为 16 级 >= 恢复余数除法器，与官方 9 级 < 比较原版语义不同",
+        "bench/div16/prov.sby 改为断言 A / B 与 A % B（非 Gold/Gate 等价）且 assume(B != 0) 并硬编码 div16-2.sv",
+        "无 Verilog testbench"
+      ]
+    }
+  },
+  {
+    "id": "case5",
+    "top": "verified_accu",
+    "type": "sequential",
+    "description": "4输入累加器",
+    "gold_rtl": "benchmarks/public/case5/rtl.v",
+    "unified_tb": "benchmarks/unified/tb/case5_tb.v",
+    "official_tb": "references/opti_demo/case/tb/case5_tb.v",
+    "formal": {
+      "miter": "benchmarks/unified/formal/case5/miter.sv",
+      "sby": "benchmarks/unified/formal/case5/check.sby",
+      "eqy": null,
+      "yosys_extra": null,
+      "primary_formal": "sby",
+      "fixes_over_ai4verilog": [
+        "恢复官方顶层名 verified_accu（替代原 accu）",
+        "将 valid_out 与 data_out 断言移出 if (!rst_n || (rst_n && gold_valid_out))，杜绝漏检虚假脉冲",
+        "移除未安装的 suprove 引擎，使用支持 initial assume 的 abc pdr",
+        "移除 /workspace/bench/accu/... 硬编码路径并使用 design -stash 隔离"
+      ]
+    },
+    "parameterized": false,
+    "parameters": [],
+    "eda_agent": {
+      "rtl_path": "benchmarks/public/accu/accu_v1.v",
+      "tb_path": "benchmarks/public/tb/stim_accu.v",
+      "rtl_matches_official_gold": true,
+      "tb_matches_official_tb": true
+    },
+    "ai4verilog": {
+      "bench_json_name": "accu",
+      "top": "accu",
+      "rtl_path": "bench/accu/accu.v",
+      "in_bench_json": true,
+      "rtl_matches_official_gold": false,
+      "discrepancies": [
+        "重命名顶层模块：verified_accu -> accu（且移除 `timescale）",
+        "篡改 Gold 逻辑：ready_add 从 !valid_out | valid_in 改为 valid_in，end_cnt 从 ready_add && (count == 'd3) 改为 (count == 'd3)",
+        "miter.sv 漏检 Bug：assert(gold_valid_out == gate_valid_out) 嵌套在 if (!rst_n || (rst_n && gold_valid_out)) 内，漏检虚假 valid_out=1 脉冲",
+        "check.eqy 使用 nodefault + gold-match clk 并硬编码 /workspace/bench/accu/accu.v",
+        "无 Verilog testbench"
+      ]
+    }
+  },
+  {
+    "id": "case6",
+    "top": "LIFObuffer",
+    "type": "sequential",
+    "description": "LIFO栈缓冲",
+    "gold_rtl": "benchmarks/public/case6/rtl.v",
+    "unified_tb": "benchmarks/unified/tb/case6_tb.v",
+    "official_tb": "references/opti_demo/case/tb/case6_tb.v",
+    "formal": {
+      "miter": "benchmarks/unified/formal/case6/miter.sv",
+      "sby": "benchmarks/unified/formal/case6/check.sby",
+      "eqy": null,
+      "yosys_extra": "benchmarks/unified/formal/case6/check_4state.ys",
+      "primary_formal": "sby+yosys_extra",
+      "fixes_over_ai4verilog": [
+        "对齐官方 LIFObuffer（复位不写 FULL、非弹栈周期 dataOut = 4'hx）",
+        "二态 SBY 中用 full_defined / dataOut_defined 精确界定有定义周期，保持 EMPTY 全周期强制比对",
+        "新增 check_4state.ys（memory_map + opt_dff -keepdc + sat -seq 12 -set-init-undef）捕获非法补写 FULL=0 或 dataOut=4'h0",
+        "移除未安装的 suprove 与 /workspace/bench/lifo/... 硬编码路径，使用 abc pdr + design -stash"
+      ]
+    },
+    "parameterized": false,
+    "parameters": [],
+    "eda_agent": {
+      "rtl_path": "benchmarks/public/lifo/lifo_v1.v",
+      "tb_path": "benchmarks/public/tb/stim_lifo.v",
+      "rtl_matches_official_gold": true,
+      "tb_matches_official_tb": true
+    },
+    "ai4verilog": {
+      "bench_json_name": "LIFO",
+      "top": "LIFObuffer",
+      "rtl_path": "bench/lifo/lifo.v",
+      "in_bench_json": true,
+      "rtl_matches_official_gold": false,
+      "discrepancies": [
+        "篡改 Gold 逻辑：在 Rst == 1 分支擅自补写 FULL = 0;，而官方 Gold 复位不写 FULL",
+        "miter.sv 假设 initial assume(EN == 1); assume(Rst == 1);，并仅在 check_dataOut 条件下比对 dataOut，跳过非读/非复位周期的 4'hx 检查",
+        "check.sby 硬编码 /workspace/bench/lifo/...",
+        "无 Verilog testbench"
+      ]
+    }
+  },
+  {
+    "id": "case7",
+    "top": "verified_adder_64bit",
+    "type": "sequential",
+    "description": "64位流水线加法器",
+    "gold_rtl": "benchmarks/public/case7/rtl.v",
+    "unified_tb": "benchmarks/unified/tb/case7_tb.v",
+    "official_tb": "references/opti_demo/case/tb/case7_tb.v",
+    "formal": {
+      "miter": "benchmarks/unified/formal/case7/miter.sv",
+      "sby": "benchmarks/unified/formal/case7/check.sby",
+      "eqy": null,
+      "yosys_extra": null,
+      "primary_formal": "sby",
+      "fixes_over_ai4verilog": [
+        "恢复官方顶层名 verified_adder_64bit（替代原 adder_64bit）",
+        "将 o_en 与 result 断言移出 if (gold_o_en)，杜绝漏检虚假 o_en=1 脉冲与滞留数据差异",
+        "使用 chparam -set DATA_WIDTH 64 / STG_WIDTH 16 与 design -stash 独立展开",
+        "移除 /workspace/bench/adder64/... 硬编码路径，保留 smtbmc boolector / bitwuzla"
+      ]
+    },
+    "parameterized": true,
+    "parameters": ["DATA_WIDTH=64", "STG_WIDTH=16"],
+    "eda_agent": {
+      "rtl_path": "benchmarks/public/adder64/adder64_v1_pipe.v",
+      "tb_path": "benchmarks/public/tb/stim_adder64.v",
+      "rtl_matches_official_gold": true,
+      "tb_matches_official_tb": true
+    },
+    "ai4verilog": {
+      "bench_json_name": "adder64",
+      "top": "adder_64bit",
+      "rtl_path": "bench/adder64/adder64_pipe.v",
+      "in_bench_json": true,
+      "rtl_matches_official_gold": false,
+      "discrepancies": [
+        "重命名顶层模块：verified_adder_64bit -> adder_64bit",
+        "RTL 主体为排版与 always 块格式调整",
+        "miter.sv 漏检 Bug：assert(gold_o_en == gate_o_en) 嵌套在 if (gold_o_en) 内，漏检虚假 o_en=1 脉冲",
+        "check.sby 硬编码 /workspace/bench/adder64/...",
+        "无 Verilog testbench"
+      ]
+    }
+  },
+  {
+    "id": "case8",
+    "top": "verified_radix2_div",
+    "type": "sequential",
+    "description": "8位除法器",
+    "gold_rtl": "benchmarks/public/case8/rtl.v",
+    "unified_tb": "benchmarks/unified/tb/case8_tb.v",
+    "official_tb": "references/opti_demo/case/tb/case8_tb.v",
+    "formal": {
+      "miter": "benchmarks/unified/formal/case8/miter.sv",
+      "sby": "benchmarks/unified/formal/case8/check.sby",
+      "eqy": null,
+      "yosys_extra": null,
+      "primary_formal": "sby",
+      "fixes_over_ai4verilog": [
+        "恢复官方顶层名 verified_radix2_div（替代原 radix2_div）",
+        "移除擅自添加的 assume (divisor != 0) 与 assume ($stable(sign))，严格验证除零与动态 sign",
+        "复位后无条件断言 gold_res_valid == gate_res_valid 与 gold_result == gate_result",
+        "移除未安装的 suprove 与 /workspace/bench/radix2_div/... 硬编码路径，使用 abc pdr + design -stash"
+      ]
+    },
+    "parameterized": false,
+    "parameters": [],
+    "eda_agent": {
+      "rtl_path": "benchmarks/public/radix2_div/radix2_div_v1.v",
+      "tb_path": "benchmarks/public/tb/stim_radix2_div.v",
+      "rtl_matches_official_gold": true,
+      "tb_matches_official_tb": true
+    },
+    "ai4verilog": {
+      "bench_json_name": "radix2_div",
+      "top": "radix2_div",
+      "rtl_path": "bench/radix2_div/radix2_div.v",
+      "in_bench_json": true,
+      "rtl_matches_official_gold": false,
+      "discrepancies": [
+        "重命名顶层模块：verified_radix2_div -> radix2_div（且移除 `timescale）",
+        "RTL 主体仅排版差异",
+        "miter.sv 擅自添加 assume(divisor != 0) 与 assume($stable(sign))，未检验除零与运行中 sign 变化行为",
+        "miter.sv 仅在 gold_res_valid=1 时比对 result",
+        "check.sby 硬编码 /workspace/bench/radix2_div/...",
+        "无 Verilog testbench"
+      ]
+    }
+  }
+]

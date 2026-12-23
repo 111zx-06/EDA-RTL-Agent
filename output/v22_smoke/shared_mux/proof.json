@@ -1,0 +1,10 @@
+{
+  "name": "unit_sat",
+  "status": "PROVEN",
+  "proof_scope": "2state_step",
+  "detail": "PASS",
+  "elapsed_s": 0.067,
+  "extra": {
+    "log_path": "output/v22_smoke/shared_mux/unit_sat.log"
+  }
+}

@@ -1,0 +1,497 @@
+{
+  "case_id": "case7",
+  "top": "verified_adder_64bit",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "patience_exhausted(no_improve_streak=4)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 2498.804,
+    "comb_area_um2": 583.604,
+    "seq_area_um2": 1915.2,
+    "seq_ratio": 0.7664,
+    "cell_count": 777,
+    "depth_ltp": 18,
+    "delay_ps": 581.7,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFFR_X1",
+        360,
+        1915.2
+      ],
+      [
+        "XNOR2_X1",
+        66,
+        105.336
+      ],
+      [
+        "MUX2_X1",
+        40,
+        74.48
+      ],
+      [
+        "XOR2_X1",
+        41,
+        65.436
+      ],
+      [
+        "AOI21_X4",
+        13,
+        44.954
+      ],
+      [
+        "NAND2_X1",
+        49,
+        39.102
+      ],
+      [
+        "NOR2_X1",
+        46,
+        36.708
+      ],
+      [
+        "AOI21_X2",
+        13,
+        24.206
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "gold",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/benchmarks/public/case7/rtl.v",
+    "delivered_is_gold": true,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "gold_baseline",
+    "trust_tier": 1,
+    "area_um2": 2498.804,
+    "delay_ps": 581.7,
+    "depth_ltp": 18,
+    "score_j": 0.8,
+    "attempts": [],
+    "detail": "Delivered immutable Gold baseline (no surviving superior candidate)"
+  },
+  "agent_variant": "B",
+  "arithmetic": {
+    "kind": "presum",
+    "stages": [
+      {
+        "operands": [
+          {
+            "name": "a1",
+            "width": "STG_WIDTH",
+            "expr": "adda[STG_WIDTH-1:0]",
+            "delay": 0,
+            "register": "a1"
+          },
+          {
+            "name": "b1",
+            "width": "STG_WIDTH",
+            "expr": "addb[STG_WIDTH-1:0]",
+            "delay": 0,
+            "register": "b1"
+          }
+        ],
+        "enable": "i_en",
+        "carry": "c1",
+        "sum": "s1",
+        "carry_width": 1,
+        "output_delay": 3
+      },
+      {
+        "operands": [
+          {
+            "name": "a2",
+            "width": "STG_WIDTH",
+            "expr": "adda[STG_WIDTH*2-1:16]",
+            "delay": 1,
+            "register": "a2_ff1"
+          },
+          {
+            "name": "b2",
+            "width": "STG_WIDTH",
+            "expr": "addb[STG_WIDTH*2-1:16]",
+            "delay": 1,
+            "register": "b2_ff1"
+          }
+        ],
+        "enable": "stage1",
+        "carry": "c2",
+        "sum": "s2",
+        "carry_width": 1,
+        "output_delay": 2
+      },
+      {
+        "operands": [
+          {
+            "name": "a3",
+            "width": "STG_WIDTH",
+            "expr": "adda[STG_WIDTH*3-1:32]",
+            "delay": 2,
+            "register": "a3_ff2"
+          },
+          {
+            "name": "b3",
+            "width": "STG_WIDTH",
+            "expr": "addb[STG_WIDTH*3-1:32]",
+            "delay": 2,
+            "register": "b3_ff2"
+          }
+        ],
+        "enable": "stage2",
+        "carry": "c3",
+        "sum": "s3",
+        "carry_width": 1,
+        "output_delay": 1
+      },
+      {
+        "operands": [
+          {
+            "name": "a4",
+            "width": "STG_WIDTH",
+            "expr": "adda[STG_WIDTH*4-1:48]",
+            "delay": 3,
+            "register": "a4_ff3"
+          },
+          {
+            "name": "b4",
+            "width": "STG_WIDTH",
+            "expr": "addb[STG_WIDTH*4-1:48]",
+            "delay": 3,
+            "register": "b4_ff3"
+          }
+        ],
+        "enable": "stage3",
+        "carry": "c4",
+        "sum": "s4",
+        "carry_width": 1,
+        "output_delay": 0
+      }
+    ],
+    "width": 16,
+    "width_expr": "STG_WIDTH",
+    "latency": 4,
+    "clk": "clk",
+    "posedge": true,
+    "rst": "rst_n",
+    "active_high": false,
+    "is_async": true,
+    "enable": "i_en",
+    "valid": "o_en",
+    "data": "result",
+    "hold_invalid": true,
+    "reset": "async_zero",
+    "internal_masked": true,
+    "signed": false
+  },
+  "parameter_checks": [
+    {
+      "params": {
+        "DATA_WIDTH": 32,
+        "STG_WIDTH": 8
+      },
+      "status": "invalid",
+      "reason": "/mnt/c/workspace/EDA/benchmarks/public/case7/rtl.v:65: error: part select adda[15:16] is out of order."
+    },
+    {
+      "params": {
+        "DATA_WIDTH": 80,
+        "STG_WIDTH": 20
+      },
+      "status": "valid",
+      "ports": {
+        "clk": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "rst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "i_en": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "adda": [
+          "input",
+          80,
+          0,
+          0,
+          0
+        ],
+        "addb": [
+          "input",
+          80,
+          0,
+          0,
+          0
+        ],
+        "result": [
+          "output",
+          81,
+          0,
+          0,
+          0
+        ],
+        "o_en": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "self_status": "PROVEN",
+      "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+      "reason": "Formal equivalence proven (+ bounded check)"
+    },
+    {
+      "params": {
+        "DATA_WIDTH": 56,
+        "STG_WIDTH": 16
+      },
+      "status": "invalid",
+      "reason": "/mnt/c/workspace/EDA/benchmarks/public/case7/rtl.v:69: Warning: Range [63:48] select out of bounds on signal `\\adda': Setting 8 MSB bits to undef."
+    },
+    {
+      "params": {
+        "DATA_WIDTH": 72,
+        "STG_WIDTH": 16
+      },
+      "status": "valid",
+      "ports": {
+        "clk": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "rst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "i_en": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "adda": [
+          "input",
+          72,
+          0,
+          0,
+          0
+        ],
+        "addb": [
+          "input",
+          72,
+          0,
+          0,
+          0
+        ],
+        "result": [
+          "output",
+          73,
+          0,
+          0,
+          0
+        ],
+        "o_en": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "self_status": "PROVEN",
+      "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+      "reason": "Formal equivalence proven (+ bounded check)"
+    },
+    {
+      "params": {
+        "DATA_WIDTH": 64,
+        "STG_WIDTH": 14
+      },
+      "status": "unverified",
+      "ports": {
+        "clk": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "rst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "i_en": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "adda": [
+          "input",
+          64,
+          0,
+          0,
+          0
+        ],
+        "addb": [
+          "input",
+          64,
+          0,
+          0,
+          0
+        ],
+        "result": [
+          "output",
+          65,
+          0,
+          0,
+          0
+        ],
+        "o_en": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "reason": "self-check limit"
+    },
+    {
+      "params": {
+        "DATA_WIDTH": 64,
+        "STG_WIDTH": 18
+      },
+      "status": "invalid",
+      "reason": "/mnt/c/workspace/EDA/benchmarks/public/case7/rtl.v:69: Warning: Range [71:48] select out of bounds on signal `\\adda': Setting 8 MSB bits to undef."
+    }
+  ],
+  "events": [
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "cand_id": "",
+      "decision": {
+        "round": 1,
+        "strategy": "state_reg_pruning",
+        "status": "DUPLICATE",
+        "note": "Duplicate RTL hash 9bd75e1ece (after anti-dup retry=True)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 10.688,
+      "checks": {}
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "carry_select_precompute",
+      "cand_id": "",
+      "decision": {
+        "round": 2,
+        "strategy": "carry_select_precompute",
+        "status": "DUPLICATE",
+        "note": "Duplicate RTL hash 9bd75e1ece (after anti-dup retry=True)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 10.721,
+      "checks": {}
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "cand_id": "",
+      "decision": {
+        "round": 3,
+        "strategy": "carry_chain_prefix_tree",
+        "status": "DUPLICATE",
+        "note": "Duplicate RTL hash 9bd75e1ece (after anti-dup retry=True)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 10.755,
+      "checks": {}
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "resource_sharing_cse",
+      "cand_id": "",
+      "decision": {
+        "round": 4,
+        "strategy": "resource_sharing_cse",
+        "status": "DUPLICATE",
+        "note": "Duplicate RTL hash 9bd75e1ece (after anti-dup retry=True)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 10.791,
+      "checks": {}
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 19932,
+    "completion_tokens": 7648,
+    "total_tokens": 27580,
+    "est_cost_cny": 0.10105
+  },
+  "elapsed_seconds": 10.797,
+  "llm_calls_used": 8,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "status": "DUPLICATE",
+      "note": "Duplicate RTL hash 9bd75e1ece (after anti-dup retry=True)"
+    },
+    {
+      "round": 2,
+      "strategy": "carry_select_precompute",
+      "status": "DUPLICATE",
+      "note": "Duplicate RTL hash 9bd75e1ece (after anti-dup retry=True)"
+    },
+    {
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "DUPLICATE",
+      "note": "Duplicate RTL hash 9bd75e1ece (after anti-dup retry=True)"
+    },
+    {
+      "round": 4,
+      "strategy": "resource_sharing_cse",
+      "status": "DUPLICATE",
+      "note": "Duplicate RTL hash 9bd75e1ece (after anti-dup retry=True)"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v22_offline_mock_check/public/1/B/case7/optimized.v"
+}

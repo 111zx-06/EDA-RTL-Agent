@@ -1,0 +1,62 @@
+{
+  "label": "manual_opt_case2",
+  "tb_mode": "unified",
+  "baseline_only": false,
+  "formal_enabled": true,
+  "techlib": "/mnt/c/workspace/EDA/pdk/NangateOpenCellLibrary_typical.lib",
+  "cases": [
+    {
+      "id": "case2",
+      "top": "fp_rounding",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case2/rtl.v",
+      "tb": "/mnt/c/workspace/EDA/benchmarks/unified/tb/case2_tb.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 115.178,
+        "depth_ltp": 12,
+        "delay_ps": 781.59,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/output/manual_opt_case2/case2.v",
+      "static_audit": {
+        "top_preserved": true,
+        "port_signature_match": true,
+        "param_header_match": true,
+        "is_netlist_like": false,
+        "non_default_param_hazard": false,
+        "metrics": {
+          "lines": 62,
+          "yosys_wire_hits": 0,
+          "yosys_cell_hits": 0,
+          "bitblast_assign_hits": 0
+        },
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "4-state VCD match across outputs: abs_rounded_o, sign_o, exact_zero_o"
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS, yosys_extra:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          },
+          "yosys_extra": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      },
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 109.06,
+        "depth_ltp": 7,
+        "delay_ps": 368.3,
+        "detail": "ok"
+      }
+    }
+  ]
+}

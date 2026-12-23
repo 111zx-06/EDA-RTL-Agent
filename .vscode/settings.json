@@ -1,0 +1,7 @@
+{
+  "files.eol": "\n",
+  "python.defaultInterpreterPath": "/home/lllzx/eda-venv/bin/python",
+  "verilog.linting.linter": "verilator",
+  "verilog.linting.verilator.arguments": "--lint-only -Wno-fatal",
+  "terminal.integrated.defaultProfile.linux": "bash"
+}

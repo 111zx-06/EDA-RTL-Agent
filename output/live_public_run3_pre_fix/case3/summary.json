@@ -1,0 +1,140 @@
+{
+  "case_id": "case3",
+  "top": "fixed_point_subtractor",
+  "is_sequential": false,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(4/4)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 518.966,
+    "comb_area_um2": 518.966,
+    "seq_area_um2": 0.0,
+    "seq_ratio": 0.0,
+    "cell_count": 393,
+    "depth_ltp": 32,
+    "delay_ps": 995.16,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "XNOR2_X1",
+        63,
+        100.548
+      ],
+      [
+        "AOI21_X4",
+        13,
+        44.954
+      ],
+      [
+        "NAND2_X1",
+        56,
+        44.688
+      ],
+      [
+        "MUX2_X1",
+        17,
+        31.654
+      ],
+      [
+        "NOR2_X1",
+        38,
+        30.324
+      ],
+      [
+        "OAI21_X1",
+        28,
+        29.792
+      ],
+      [
+        "XOR2_X1",
+        17,
+        27.132
+      ],
+      [
+        "OAI21_X4",
+        7,
+        24.206
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r4_26f73474",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/live_public_run3/case3/candidates/r4_26f73474_p1.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "unified_eval(sby:PASS, eqy:PASS; unified:PASS, official:PASS)",
+    "trust_tier": 1,
+    "area_um2": 534.394,
+    "delay_ps": 888.97,
+    "depth_ltp": 30,
+    "score_j": 0.78285,
+    "attempts": [
+      {
+        "cand_id": "r4_26f73474",
+        "score_j": 0.7829,
+        "passed": true,
+        "verify_status": "PROVEN",
+        "proof_scope": "unified_eval(sby:PASS, eqy:PASS; unified:PASS, official:PASS)"
+      }
+    ],
+    "detail": "Candidate r4_26f73474 passed independent FinalVerifier (PROVEN)"
+  },
+  "tokens": {
+    "prompt_tokens": 17542,
+    "completion_tokens": 5606,
+    "total_tokens": 23148,
+    "est_cost_cny": 0.07993
+  },
+  "elapsed_seconds": 147.642,
+  "llm_calls_used": 7,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "cmp_sub_fusion",
+      "status": "PROVEN(BEST)",
+      "area": 513.38,
+      "delay": 1008.49,
+      "d_area_pct": -1.08,
+      "d_delay_pct": 1.34,
+      "drag_dim": "delay",
+      "crit_summary": "b [1]->res_sign(32g,ltp=32)",
+      "score_j": 0.7986,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "FAIL(COMB_NEQ)",
+      "note": "Formal counterexample found in l1_comb_fraig"
+    },
+    {
+      "round": 3,
+      "strategy": "control_data_decouple",
+      "status": "PROVEN(POOL)",
+      "area": 504.07,
+      "delay": 1048.09,
+      "d_area_pct": -2.87,
+      "d_delay_pct": 5.32,
+      "drag_dim": "delay",
+      "crit_summary": "b [1]->res_sign(28g,ltp=32)",
+      "score_j": 0.8016,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "cond_arith_refactor",
+      "status": "PROVEN(BEST)",
+      "area": 534.394,
+      "delay": 888.97,
+      "d_area_pct": 2.97,
+      "d_delay_pct": -10.67,
+      "drag_dim": "area",
+      "crit_summary": "b [1]->mag_sel [30](30g,ltp=30)",
+      "score_j": 0.7829,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/live_public_run3/case3/optimized.v"
+}

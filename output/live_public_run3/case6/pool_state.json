@@ -1,0 +1,103 @@
+{
+  "base_area": 256.158,
+  "base_delay": 304.14,
+  "pareto_limit": 4,
+  "gold_id": "gold",
+  "anchors": {
+    "gold": "gold",
+    "best_score": "gold",
+    "best_area": "gold",
+    "best_delay": "gold"
+  },
+  "rejected_hashes": [
+    "3b6594ad244ed5328522bef40560086031b1b09f79631daf063eb6336a01a5cc",
+    "41950eefa8257abe0f1d806a653bccc71a923c10dafe878ce8c336086f173b00",
+    "cfdc921a37c7f85961b4d1b834ac34cb8846e149949bb1c88cd003096cedad64",
+    "dc3f49c706db1d2709348dbccd6bb6be9cd7b01739d45fe4c02b082a487af952"
+  ],
+  "candidates": {
+    "gold": {
+      "cand_id": "gold",
+      "cand_hash": "f7d6bb879a5ed136ec541bcfc1844a138250f7cd53bc043f8923340aa6203a8e",
+      "rtl_path": "/mnt/c/workspace/EDA/benchmarks/public/case6/rtl.v",
+      "parent_id": "",
+      "strategy": "baseline",
+      "round_idx": 0,
+      "verify_status": "PROVEN",
+      "proof_scope": "gold_baseline",
+      "trust_tier": 1,
+      "area_um2": 256.158,
+      "delay_ps": 304.14,
+      "depth_ltp": 6,
+      "score_j": 0.8,
+      "bottleneck": {
+        "area_um2": 256.158,
+        "comb_area_um2": 143.108,
+        "seq_area_um2": 113.05,
+        "seq_ratio": 0.4413,
+        "delay_ps": 304.14,
+        "ltp_depth": 6,
+        "top_cells_by_area": [
+          [
+            "DFF_X1",
+            25,
+            113.05
+          ],
+          [
+            "MUX2_X1",
+            16,
+            29.79
+          ],
+          [
+            "INV_X1",
+            15,
+            7.98
+          ],
+          [
+            "NAND2_X1",
+            10,
+            7.98
+          ]
+        ],
+        "critical_path": {
+          "start": "SP [1]",
+          "end": "reg:stack_mem[0][3].D (via $auto$rtlil.cc:3445:MuxGate$1462)",
+          "gate_count": 5,
+          "gates": [
+            "BUF_X4",
+            "NOR3_X4",
+            "NOR3_X4",
+            "AOI221_X2",
+            "MUX2_X1"
+          ],
+          "max_slew_ps": 57.1,
+          "max_fanout_node": "BUF_X4(fo=9)"
+        },
+        "rtlil_patterns": [
+          "small_storage_array(entries=5,w=4)",
+          "high_seq_area_ratio(44.1%)",
+          "wide_addsub_zero_detect(w=32)",
+          "wide_arith_or_carry_chain(w=32,ltp=6)",
+          "multi_arith_mux_sharing(arith=2,mux=173)",
+          "mux_cascade(mux=173,pmux=9)"
+        ],
+        "recommended_strategies": [
+          "state_reg_pruning",
+          "mux_tree_restructure",
+          "fsm_encoding_opt",
+          "carry_chain_prefix_tree",
+          "cond_arith_refactor"
+        ],
+        "high_fanout_nodes": [
+          "clk(fo=25)",
+          "$abc$1497$new_n72(fo=11)",
+          "$abc$1497$new_n85(fo=11)"
+        ],
+        "j_sensitivity": "Area -10%=>dJ-0.050; Delay -10%=>dJ-0.030"
+      },
+      "is_gold": true,
+      "quarantined": false,
+      "quarantine_reason": ""
+    }
+  }
+}

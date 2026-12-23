@@ -1,0 +1,800 @@
+{
+  "case_id": "case4",
+  "top": "div_16bit",
+  "is_sequential": false,
+  "error_message": null,
+  "stop_reason": "patience_exhausted(no_improve_streak=4)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 840.56,
+    "comb_area_um2": 840.56,
+    "seq_area_um2": 0.0,
+    "seq_ratio": 0.0,
+    "cell_count": 740,
+    "depth_ltp": 67,
+    "delay_ps": 2775.26,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "NOR2_X1",
+        134,
+        106.932
+      ],
+      [
+        "XNOR2_X1",
+        65,
+        103.74
+      ],
+      [
+        "MUX2_X1",
+        42,
+        78.204
+      ],
+      [
+        "AOI21_X1",
+        61,
+        64.904
+      ],
+      [
+        "OAI21_X1",
+        60,
+        63.84
+      ],
+      [
+        "NAND2_X1",
+        76,
+        60.648
+      ],
+      [
+        "OR2_X1",
+        33,
+        35.112
+      ],
+      [
+        "AND2_X1",
+        30,
+        31.92
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "gold",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/benchmarks/public/case4/rtl.v",
+    "delivered_is_gold": true,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "gold_baseline",
+    "trust_tier": 1,
+    "area_um2": 840.56,
+    "delay_ps": 2775.26,
+    "depth_ltp": 67,
+    "score_j": 0.8,
+    "attempts": [],
+    "detail": "Delivered immutable Gold baseline (no surviving superior candidate)"
+  },
+  "agent_variant": "B",
+  "arithmetic": {
+    "kind": "restore",
+    "stages": [
+      {
+        "x": "initial_remainder",
+        "divisor": "b_reg",
+        "rem": "remainder0",
+        "select": null,
+        "aliases": [
+          "q8"
+        ],
+        "quotient": [
+          "result",
+          8
+        ],
+        "x_inputs": [
+          [
+            "A",
+            8
+          ],
+          [
+            "A",
+            9
+          ],
+          [
+            "A",
+            10
+          ],
+          [
+            "A",
+            11
+          ],
+          [
+            "A",
+            12
+          ],
+          [
+            "A",
+            13
+          ],
+          [
+            "A",
+            14
+          ],
+          [
+            "A",
+            15
+          ]
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 8,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      },
+      {
+        "x": "candidate7",
+        "divisor": "b_reg",
+        "rem": "remainder7",
+        "select": "gt7",
+        "aliases": [
+          "q7"
+        ],
+        "quotient": [
+          "result",
+          7
+        ],
+        "x_inputs": [
+          [
+            "A",
+            7
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 9,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      },
+      {
+        "x": "candidate6",
+        "divisor": "b_reg",
+        "rem": "remainder6",
+        "select": "gt6",
+        "aliases": [
+          "q6"
+        ],
+        "quotient": [
+          "result",
+          6
+        ],
+        "x_inputs": [
+          [
+            "A",
+            6
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 9,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      },
+      {
+        "x": "candidate5",
+        "divisor": "b_reg",
+        "rem": "remainder5",
+        "select": "gt5",
+        "aliases": [
+          "q5"
+        ],
+        "quotient": [
+          "result",
+          5
+        ],
+        "x_inputs": [
+          [
+            "A",
+            5
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 9,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      },
+      {
+        "x": "candidate4",
+        "divisor": "b_reg",
+        "rem": "remainder4",
+        "select": "gt4",
+        "aliases": [
+          "q4"
+        ],
+        "quotient": [
+          "result",
+          4
+        ],
+        "x_inputs": [
+          [
+            "A",
+            4
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 9,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      },
+      {
+        "x": "candidate3",
+        "divisor": "b_reg",
+        "rem": "remainder3",
+        "select": "gt3",
+        "aliases": [
+          "q3"
+        ],
+        "quotient": [
+          "result",
+          3
+        ],
+        "x_inputs": [
+          [
+            "A",
+            3
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 9,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      },
+      {
+        "x": "candidate2",
+        "divisor": "b_reg",
+        "rem": "remainder2",
+        "select": "gt2",
+        "aliases": [
+          "q2"
+        ],
+        "quotient": [
+          "result",
+          2
+        ],
+        "x_inputs": [
+          [
+            "A",
+            2
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 9,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      },
+      {
+        "x": "candidate1",
+        "divisor": "b_reg",
+        "rem": "remainder1",
+        "select": "gt1",
+        "aliases": [
+          "q1"
+        ],
+        "quotient": [
+          "result",
+          1
+        ],
+        "x_inputs": [
+          [
+            "A",
+            1
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 9,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      },
+      {
+        "x": "candidate0",
+        "divisor": "b_reg",
+        "rem": "remainder_final",
+        "select": "gt0",
+        "aliases": [
+          "q0"
+        ],
+        "quotient": [
+          "result",
+          0
+        ],
+        "x_inputs": [
+          [
+            "A",
+            0
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "b_inputs": [
+          [
+            "B",
+            0
+          ],
+          [
+            "B",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "B",
+            4
+          ],
+          [
+            "B",
+            5
+          ],
+          [
+            "B",
+            6
+          ],
+          [
+            "B",
+            7
+          ]
+        ],
+        "x_width": 9,
+        "width": 8,
+        "strict": true,
+        "signed": false,
+        "bypass": "low"
+      }
+    ],
+    "width": 8,
+    "strict": true
+  },
+  "parameter_checks": [],
+  "events": [
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "cmp_sub_fusion",
+      "cand_id": "",
+      "decision": {
+        "round": 1,
+        "strategy": "cmp_sub_fusion",
+        "status": "DUPLICATE",
+        "note": "Duplicate RTL hash c34e0402dd (after anti-dup retry=True)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 1.496,
+      "checks": {}
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "carry_chain_prefix_tree",
+      "cand_id": "",
+      "decision": {
+        "round": 2,
+        "strategy": "carry_chain_prefix_tree",
+        "status": "DUPLICATE",
+        "note": "Duplicate RTL hash c34e0402dd (after anti-dup retry=True)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 1.536,
+      "checks": {}
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "carry_select_precompute",
+      "cand_id": "",
+      "decision": {
+        "round": 3,
+        "strategy": "carry_select_precompute",
+        "status": "DUPLICATE",
+        "note": "Duplicate RTL hash c34e0402dd (after anti-dup retry=True)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 1.576,
+      "checks": {}
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "resource_sharing_cse",
+      "cand_id": "",
+      "decision": {
+        "round": 4,
+        "strategy": "resource_sharing_cse",
+        "status": "DUPLICATE",
+        "note": "Duplicate RTL hash c34e0402dd (after anti-dup retry=True)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 1.626,
+      "checks": {}
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 19194,
+    "completion_tokens": 7672,
+    "total_tokens": 26866,
+    "est_cost_cny": 0.09976
+  },
+  "elapsed_seconds": 1.634,
+  "llm_calls_used": 8,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "cmp_sub_fusion",
+      "status": "DUPLICATE",
+      "note": "Duplicate RTL hash c34e0402dd (after anti-dup retry=True)"
+    },
+    {
+      "round": 2,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "DUPLICATE",
+      "note": "Duplicate RTL hash c34e0402dd (after anti-dup retry=True)"
+    },
+    {
+      "round": 3,
+      "strategy": "carry_select_precompute",
+      "status": "DUPLICATE",
+      "note": "Duplicate RTL hash c34e0402dd (after anti-dup retry=True)"
+    },
+    {
+      "round": 4,
+      "strategy": "resource_sharing_cse",
+      "status": "DUPLICATE",
+      "note": "Duplicate RTL hash c34e0402dd (after anti-dup retry=True)"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v22_offline_mock_check/public/1/B/case4/optimized.v"
+}

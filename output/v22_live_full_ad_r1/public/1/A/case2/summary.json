@@ -1,0 +1,147 @@
+{
+  "case_id": "case2",
+  "top": "fp_rounding",
+  "is_sequential": false,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(4/4)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 115.178,
+    "comb_area_um2": 115.178,
+    "seq_area_um2": 0.0,
+    "seq_ratio": 0.0,
+    "cell_count": 80,
+    "depth_ltp": 12,
+    "delay_ps": 781.59,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "XNOR2_X1",
+        12,
+        19.152
+      ],
+      [
+        "NAND4_X4",
+        3,
+        14.364
+      ],
+      [
+        "NOR4_X4",
+        3,
+        14.364
+      ],
+      [
+        "NOR2_X1",
+        14,
+        11.172
+      ],
+      [
+        "XOR2_X1",
+        7,
+        11.172
+      ],
+      [
+        "NOR4_X1",
+        6,
+        7.98
+      ],
+      [
+        "INV_X1",
+        13,
+        6.916
+      ],
+      [
+        "AOI21_X1",
+        5,
+        5.32
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r2_dac4cebd",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/public/1/A/case2/synth/r2_dac4cebd/param_sweep/r2_dac4cebd_p1_OPT_BLK_6.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS, eqy:PASS; unified:PASS, official:PASS)",
+    "trust_tier": 1,
+    "area_um2": 107.996,
+    "delay_ps": 550.57,
+    "depth_ltp": 9,
+    "score_j": 0.68015,
+    "attempts": [
+      {
+        "cand_id": "r2_dac4cebd",
+        "score_j": 0.6802,
+        "passed": true,
+        "verify_status": "PROVEN",
+        "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS, eqy:PASS; unified:PASS, official:PASS)"
+      }
+    ],
+    "detail": "Candidate r2_dac4cebd passed independent FinalVerifier (PROVEN)"
+  },
+  "tokens": {
+    "prompt_tokens": 16187,
+    "completion_tokens": 5329,
+    "total_tokens": 21516,
+    "est_cost_cny": 0.07501
+  },
+  "elapsed_seconds": 54.953,
+  "llm_calls_used": 7,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "control_data_decouple",
+      "status": "PROVEN(BEST)",
+      "area": 126.084,
+      "delay": 381.87,
+      "d_area_pct": 9.47,
+      "d_delay_pct": -51.14,
+      "drag_dim": "area",
+      "crit_summary": "rnd_mode_i [0]->abs_rounded_o [23](7g,ltp=8)",
+      "score_j": 0.6939,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "safe_equiv_cleanup",
+      "status": "PROVEN(BEST)",
+      "area": 107.996,
+      "delay": 550.57,
+      "d_area_pct": -6.24,
+      "d_delay_pct": -29.56,
+      "drag_dim": "area",
+      "crit_summary": "rnd_mode_i [0]->hi_sel [17](9g,ltp=9)",
+      "score_j": 0.6802,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "PROVEN(POOL)",
+      "area": 116.774,
+      "delay": 719.69,
+      "d_area_pct": 1.39,
+      "d_delay_pct": -7.92,
+      "drag_dim": "area",
+      "crit_summary": "rnd_mode_i [0]->fast_result [23](11g,ltp=11)",
+      "score_j": 0.7832,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "carry_select_precompute",
+      "status": "PROVEN(POOL)",
+      "area": 108.262,
+      "delay": 622.26,
+      "d_area_pct": -6.0,
+      "d_delay_pct": -20.39,
+      "drag_dim": "area",
+      "crit_summary": "round_sticky_bits_i [1->abs_rounded_o [23](10g,ltp=10)",
+      "score_j": 0.7088,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/public/1/A/case2/optimized.v"
+}

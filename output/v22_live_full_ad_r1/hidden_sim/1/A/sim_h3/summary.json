@@ -1,0 +1,132 @@
+{
+  "case_id": "sim_h3",
+  "top": "gated_ring_buf",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "patience_exhausted(no_improve_streak=4)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 331.968,
+    "comb_area_um2": 191.786,
+    "seq_area_um2": 140.182,
+    "seq_ratio": 0.4223,
+    "cell_count": 171,
+    "depth_ltp": 6,
+    "delay_ps": 261.66,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFF_X1",
+        31,
+        140.182
+      ],
+      [
+        "OAI22_X2",
+        11,
+        26.334
+      ],
+      [
+        "OAI21_X1",
+        16,
+        17.024
+      ],
+      [
+        "INV_X1",
+        27,
+        14.364
+      ],
+      [
+        "NAND2_X1",
+        17,
+        13.566
+      ],
+      [
+        "OAI21_X2",
+        7,
+        13.034
+      ],
+      [
+        "AOI21_X1",
+        12,
+        12.768
+      ],
+      [
+        "MUX2_X1",
+        6,
+        11.172
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "gold",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/tests/fixtures/hidden_sim/sim_h3.v",
+    "delivered_is_gold": true,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "gold_baseline",
+    "trust_tier": 1,
+    "area_um2": 331.968,
+    "delay_ps": 261.66,
+    "depth_ltp": 6,
+    "score_j": 0.8,
+    "attempts": [],
+    "detail": "Delivered immutable Gold baseline (no surviving superior candidate)"
+  },
+  "tokens": {
+    "prompt_tokens": 20737,
+    "completion_tokens": 7247,
+    "total_tokens": 27984,
+    "est_cost_cny": 0.09945
+  },
+  "elapsed_seconds": 121.61,
+  "llm_calls_used": 8,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "status": "BOUNDED_PASS(POOL)",
+      "area": 289.142,
+      "delay": 328.09,
+      "d_area_pct": -12.9,
+      "d_delay_pct": 25.39,
+      "drag_dim": "delay",
+      "crit_summary": "occ [0]->reg:rptr[1].D(6g,ltp=7)",
+      "score_j": 0.8117,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "cmp_sub_fusion",
+      "status": "BOUNDED_PASS(POOL)",
+      "area": 300.314,
+      "delay": 331.04,
+      "d_area_pct": -9.54,
+      "d_delay_pct": 26.52,
+      "drag_dim": "delay",
+      "crit_summary": "occ [0]->reg:occ[0].D(6g,ltp=7)",
+      "score_j": 0.8319,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 3,
+      "strategy": "pareto_repair_delay",
+      "status": "FAIL(X_STATE_MISMATCH)",
+      "note": "Formal counterexample found in l1_seq_4state_bmc"
+    },
+    {
+      "round": 4,
+      "strategy": "fsm_encoding_opt",
+      "status": "SIM_PASS(POOL)",
+      "area": 302.442,
+      "delay": 318.65,
+      "d_area_pct": -8.89,
+      "d_delay_pct": 21.78,
+      "drag_dim": "delay",
+      "crit_summary": "occ [2]->reg:occ[0].D(5g,ltp=6)",
+      "score_j": 0.8209,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/hidden_sim/1/A/sim_h3/optimized.v"
+}

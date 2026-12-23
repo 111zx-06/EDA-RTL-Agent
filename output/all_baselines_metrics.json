@@ -1,0 +1,466 @@
+{
+  "public": [
+    {
+      "id": "case1",
+      "top": "barrel_shifter",
+      "type": "combinational",
+      "description": "桶形移位器",
+      "lines": 45,
+      "ports": 3,
+      "params": [],
+      "ff_bits": 0,
+      "unified": {
+        "area": 45.752,
+        "comb_area": 45.752,
+        "seq_area": 0.0,
+        "seq_ratio": 0.0,
+        "cells": 31,
+        "ltp": 5,
+        "delay": 213.25,
+        "crit_start": "ctrl [2]",
+        "crit_end": "ins_00.out",
+        "top_cell": [
+          "MUX2_X1",
+          10,
+          18.62
+        ]
+      },
+      "ai4v": {
+        "area": 45.752,
+        "delay": 213.25,
+        "ltp": 5,
+        "loop": false,
+        "has_unk": false
+      },
+      "no_constr": {
+        "area": 39.368,
+        "delay": null,
+        "ltp": 4,
+        "loop": false,
+        "has_unk": false
+      },
+      "opti_demo": {
+        "area": 44.688,
+        "delay": null,
+        "ltp": 3,
+        "loop": false,
+        "has_unk": false
+      }
+    },
+    {
+      "id": "case2",
+      "top": "fp_rounding",
+      "type": "combinational",
+      "description": "浮点舍入",
+      "lines": 46,
+      "ports": 8,
+      "params": [
+        "DAT_WIDTH=24"
+      ],
+      "ff_bits": 0,
+      "unified": {
+        "area": 115.178,
+        "comb_area": 115.178,
+        "seq_area": 0.0,
+        "seq_ratio": 0.0,
+        "cells": 80,
+        "ltp": 12,
+        "delay": 781.59,
+        "crit_start": "rnd_mode_i [0]",
+        "crit_end": "abs_rounded_o [23]",
+        "top_cell": [
+          "XNOR2_X1",
+          12,
+          19.15
+        ]
+      },
+      "ai4v": {
+        "area": 116.774,
+        "delay": 719.26,
+        "ltp": 11,
+        "loop": false,
+        "has_unk": false
+      },
+      "no_constr": {
+        "area": 89.11,
+        "delay": null,
+        "ltp": 12,
+        "loop": false,
+        "has_unk": false
+      },
+      "opti_demo": {
+        "area": 88.046,
+        "delay": null,
+        "ltp": 11,
+        "loop": false,
+        "has_unk": false
+      }
+    },
+    {
+      "id": "case3",
+      "top": "fixed_point_subtractor",
+      "type": "combinational",
+      "description": "定点减法器",
+      "lines": 51,
+      "ports": 3,
+      "params": [
+        "Q=15",
+        "N=32"
+      ],
+      "ff_bits": 0,
+      "unified": {
+        "area": 518.966,
+        "comb_area": 518.966,
+        "seq_area": 0.0,
+        "seq_ratio": 0.0,
+        "cells": 393,
+        "ltp": 32,
+        "delay": 995.16,
+        "crit_start": "a [2]",
+        "crit_end": "c [31]",
+        "top_cell": [
+          "XNOR2_X1",
+          63,
+          100.55
+        ]
+      },
+      "ai4v": {
+        "area": 501.942,
+        "delay": 1033.51,
+        "ltp": 32,
+        "loop": false,
+        "has_unk": false
+      },
+      "no_constr": {
+        "area": 431.452,
+        "delay": null,
+        "ltp": 32,
+        "loop": false,
+        "has_unk": false
+      },
+      "opti_demo": {
+        "area": 426.132,
+        "delay": null,
+        "ltp": 32,
+        "loop": false,
+        "has_unk": false
+      }
+    },
+    {
+      "id": "case4",
+      "top": "div_16bit",
+      "type": "combinational",
+      "description": "组合除法器",
+      "lines": 92,
+      "ports": 4,
+      "params": [],
+      "ff_bits": 0,
+      "unified": {
+        "area": 840.56,
+        "comb_area": 840.56,
+        "seq_area": 0.0,
+        "seq_ratio": 0.0,
+        "cells": 740,
+        "ltp": 67,
+        "delay": 2775.26,
+        "crit_start": "B [1]",
+        "crit_end": "odd [7]",
+        "top_cell": [
+          "NOR2_X1",
+          134,
+          106.93
+        ]
+      },
+      "ai4v": {
+        "area": 851.2,
+        "delay": 2650.26,
+        "ltp": 62,
+        "loop": false,
+        "has_unk": false
+      },
+      "no_constr": {
+        "area": 774.858,
+        "delay": null,
+        "ltp": 64,
+        "loop": false,
+        "has_unk": false
+      },
+      "opti_demo": {
+        "area": 794.01,
+        "delay": null,
+        "ltp": 61,
+        "loop": false,
+        "has_unk": false
+      }
+    },
+    {
+      "id": "case5",
+      "top": "verified_accu",
+      "type": "sequential",
+      "description": "4输入累加器",
+      "lines": 77,
+      "ports": 6,
+      "params": [],
+      "ff_bits": 13,
+      "unified": {
+        "area": 172.634,
+        "comb_area": 103.474,
+        "seq_area": 69.16,
+        "seq_ratio": 0.4006,
+        "cells": 87,
+        "ltp": 10,
+        "delay": 361.95,
+        "crit_start": "data_in [1]",
+        "crit_end": "reg:data_out[7].D (via $auto$rtlil.cc:3445:MuxGate$332)",
+        "top_cell": [
+          "DFFR_X1",
+          13,
+          69.16
+        ]
+      },
+      "ai4v": {
+        "area": 171.304,
+        "delay": 356.65,
+        "ltp": 10,
+        "loop": false,
+        "has_unk": false
+      },
+      "no_constr": {
+        "area": 158.004,
+        "delay": null,
+        "ltp": 10,
+        "loop": false,
+        "has_unk": false
+      },
+      "opti_demo": {
+        "area": 76.342,
+        "delay": null,
+        "ltp": 51,
+        "loop": true,
+        "has_unk": true
+      }
+    },
+    {
+      "id": "case6",
+      "top": "LIFObuffer",
+      "type": "sequential",
+      "description": "LIFO栈缓冲",
+      "lines": 51,
+      "ports": 8,
+      "params": [],
+      "ff_bits": 25,
+      "unified": {
+        "area": 256.158,
+        "comb_area": 143.108,
+        "seq_area": 113.05,
+        "seq_ratio": 0.4413,
+        "cells": 136,
+        "ltp": 6,
+        "delay": 304.14,
+        "crit_start": "SP [1]",
+        "crit_end": "reg:stack_mem[0][3].D (via $auto$rtlil.cc:3445:MuxGate$1462)",
+        "top_cell": [
+          "DFF_X1",
+          25,
+          113.05
+        ]
+      },
+      "ai4v": {
+        "area": 285.152,
+        "delay": 245.63,
+        "ltp": 6,
+        "loop": false,
+        "has_unk": false
+      },
+      "no_constr": {
+        "area": 231.952,
+        "delay": null,
+        "ltp": 5,
+        "loop": false,
+        "has_unk": false
+      },
+      "opti_demo": {
+        "area": 111.986,
+        "delay": null,
+        "ltp": 16,
+        "loop": true,
+        "has_unk": true
+      }
+    },
+    {
+      "id": "case7",
+      "top": "verified_adder_64bit",
+      "type": "sequential",
+      "description": "64位流水线加法器",
+      "lines": 195,
+      "ports": 7,
+      "params": [
+        "DATA_WIDTH=64",
+        "STG_WIDTH=16"
+      ],
+      "ff_bits": 360,
+      "unified": {
+        "area": 2498.804,
+        "comb_area": 583.604,
+        "seq_area": 1915.2,
+        "seq_ratio": 0.7664,
+        "cells": 777,
+        "ltp": 18,
+        "delay": 581.7,
+        "crit_start": "b3_ff2 [0]",
+        "crit_end": "reg:s3[15].D (via $auto$rtlil.cc:3445:MuxGate$1605)",
+        "top_cell": [
+          "DFFR_X1",
+          360,
+          1915.2
+        ]
+      },
+      "ai4v": {
+        "area": 2645.104,
+        "delay": 590.7,
+        "ltp": 18,
+        "loop": false,
+        "has_unk": false
+      },
+      "no_constr": {
+        "area": 2409.428,
+        "delay": null,
+        "ltp": 18,
+        "loop": false,
+        "has_unk": false
+      },
+      "opti_demo": {
+        "area": 485.716,
+        "delay": null,
+        "ltp": 68,
+        "loop": false,
+        "has_unk": true
+      }
+    },
+    {
+      "id": "case8",
+      "top": "verified_radix2_div",
+      "type": "sequential",
+      "description": "8位除法器",
+      "lines": 83,
+      "ports": 9,
+      "params": [],
+      "ff_bits": 47,
+      "unified": {
+        "area": 445.018,
+        "comb_area": 295.792,
+        "seq_area": 149.226,
+        "seq_ratio": 0.3353,
+        "cells": 266,
+        "ltp": 11,
+        "delay": 476.51,
+        "crit_start": "SR [9]",
+        "crit_end": "reg:REMAINER[1].D (via $auto$rtlil.cc:3445:MuxGate$1157)",
+        "top_cell": [
+          "DFF_X1",
+          33,
+          149.23
+        ]
+      },
+      "ai4v": {
+        "area": 452.998,
+        "delay": 479.51,
+        "ltp": 11,
+        "loop": false,
+        "has_unk": false
+      },
+      "no_constr": {
+        "area": 422.142,
+        "delay": null,
+        "ltp": 11,
+        "loop": false,
+        "has_unk": false
+      },
+      "opti_demo": {
+        "area": 239.666,
+        "delay": null,
+        "ltp": 80,
+        "loop": true,
+        "has_unk": true
+      }
+    }
+  ],
+  "hidden_sim": [
+    {
+      "id": "sim_h1",
+      "top": "pipe_mac_alu",
+      "lines": 102,
+      "ports": 10,
+      "reset": "arst_n(lo,async)",
+      "ff_bits": 89,
+      "unified": {
+        "area": 997.5,
+        "comb_area": 609.14,
+        "seq_area": 388.36,
+        "seq_ratio": 0.3893,
+        "cells": 575,
+        "ltp": 19,
+        "delay": 793.46,
+        "crit_start": "$auto$dfflibmap.cc:453:dfflibmap$1692",
+        "crit_end": "alu_wide [16]"
+      }
+    },
+    {
+      "id": "sim_h2",
+      "top": "packet_fsm_ctrl",
+      "lines": 107,
+      "ports": 11,
+      "reset": "s_rst(hi,sync)",
+      "ff_bits": 37,
+      "unified": {
+        "area": 483.854,
+        "comb_area": 307.496,
+        "seq_area": 176.358,
+        "seq_ratio": 0.3645,
+        "cells": 318,
+        "ltp": 13,
+        "delay": 519.76,
+        "crit_start": "data_i [1]",
+        "crit_end": "reg:checksum_o[7].D (via $auto$rtlil.cc:3445:MuxGate$1063)"
+      }
+    },
+    {
+      "id": "sim_h3",
+      "top": "gated_ring_buf",
+      "lines": 70,
+      "ports": 9,
+      "reset": "clr(hi,sync,gate=ce)",
+      "ff_bits": 13,
+      "unified": {
+        "area": 331.968,
+        "comb_area": 191.786,
+        "seq_area": 140.182,
+        "seq_ratio": 0.4223,
+        "cells": 171,
+        "ltp": 6,
+        "delay": 261.66,
+        "crit_start": "ce",
+        "crit_end": "reg:mem[0][2].D (via $auto$rtlil.cc:3445:MuxGate$1350)"
+      }
+    },
+    {
+      "id": "sim_h4",
+      "top": "iter_gcd_unit",
+      "lines": 66,
+      "ports": 10,
+      "reset": "rst(hi,sync)",
+      "ff_bits": 22,
+      "unified": {
+        "area": 356.174,
+        "comb_area": 256.69,
+        "seq_area": 99.484,
+        "seq_ratio": 0.2793,
+        "cells": 230,
+        "ltp": 11,
+        "delay": 554.39,
+        "crit_start": "reg_a [1]",
+        "crit_end": "reg:reg_a[0].D (via $auto$rtlil.cc:3445:MuxGate$697)"
+      }
+    }
+  ]
+}

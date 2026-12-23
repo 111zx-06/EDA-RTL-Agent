@@ -1,0 +1,122 @@
+{
+  "case_id": "case5",
+  "top": "verified_accu",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(3/3)",
+  "rounds_executed": 3,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 172.634,
+    "comb_area_um2": 103.474,
+    "seq_area_um2": 69.16,
+    "seq_ratio": 0.4006,
+    "cell_count": 87,
+    "depth_ltp": 10,
+    "delay_ps": 361.95,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFFR_X1",
+        13,
+        69.16
+      ],
+      [
+        "MUX2_X1",
+        9,
+        16.758
+      ],
+      [
+        "XNOR2_X1",
+        8,
+        12.768
+      ],
+      [
+        "NAND2_X1",
+        10,
+        7.98
+      ],
+      [
+        "XOR2_X1",
+        5,
+        7.98
+      ],
+      [
+        "OAI21_X2",
+        3,
+        5.586
+      ],
+      [
+        "AOI21_X1",
+        5,
+        5.32
+      ],
+      [
+        "MUX2_X2",
+        2,
+        4.788
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r2_9abc42fb",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/live_smoke_case5_flash_none/case5/candidates/r2_9abc42fb.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)",
+    "trust_tier": 1,
+    "area_um2": 176.358,
+    "delay_ps": 342.74,
+    "depth_ltp": 10,
+    "score_j": 0.79486,
+    "attempts": [
+      {
+        "cand_id": "r2_9abc42fb",
+        "score_j": 0.7949,
+        "passed": true,
+        "verify_status": "PROVEN",
+        "proof_scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)"
+      }
+    ],
+    "detail": "Candidate r2_9abc42fb passed independent FinalVerifier (PROVEN)"
+  },
+  "tokens": {
+    "prompt_tokens": 4583,
+    "completion_tokens": 2380,
+    "total_tokens": 6963,
+    "est_cost_cny": 0.02821
+  },
+  "elapsed_seconds": 62.291,
+  "llm_calls_used": 3,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "status": "PROVEN(DROP)",
+      "area": 172.634,
+      "delay": 361.95,
+      "score_j": 0.8,
+      "note": "Duplicate PPA fingerprint with gold"
+    },
+    {
+      "round": 2,
+      "strategy": "fsm_encoding_opt",
+      "status": "PROVEN(BEST)",
+      "area": 176.358,
+      "delay": 342.74,
+      "score_j": 0.7949,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "PROVEN(POOL)",
+      "area": 183.274,
+      "delay": 388.33,
+      "score_j": 0.8527,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/live_smoke_case5_flash_none/case5/optimized.v"
+}

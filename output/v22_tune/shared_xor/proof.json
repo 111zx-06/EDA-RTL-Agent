@@ -1,0 +1,10 @@
+{
+  "name": "unit_sat",
+  "status": "PROVEN",
+  "proof_scope": "2state_step",
+  "detail": "PASS",
+  "elapsed_s": 0.103,
+  "extra": {
+    "log_path": "output/v22_tune/shared_xor/unit_sat.log"
+  }
+}

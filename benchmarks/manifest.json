@@ -1,0 +1,74 @@
+[
+  {
+    "id": "case1",
+    "top": "barrel_shifter",
+    "type": "combinational",
+    "rtl": "benchmarks/public/case1/rtl.v",
+    "description": "桶形移位器",
+    "lines": 44,
+    "ports": 3
+  },
+  {
+    "id": "case2",
+    "top": "fp_rounding",
+    "type": "combinational",
+    "rtl": "benchmarks/public/case2/rtl.v",
+    "description": "浮点舍入",
+    "lines": 46,
+    "ports": 8
+  },
+  {
+    "id": "case3",
+    "top": "fixed_point_subtractor",
+    "type": "combinational",
+    "rtl": "benchmarks/public/case3/rtl.v",
+    "description": "定点减法器",
+    "lines": 50,
+    "ports": 3
+  },
+  {
+    "id": "case4",
+    "top": "div_16bit",
+    "type": "combinational",
+    "rtl": "benchmarks/public/case4/rtl.v",
+    "description": "组合除法器",
+    "lines": 92,
+    "ports": 4
+  },
+  {
+    "id": "case5",
+    "top": "verified_accu",
+    "type": "sequential",
+    "rtl": "benchmarks/public/case5/rtl.v",
+    "description": "4输入累加器",
+    "lines": 76,
+    "ports": 6
+  },
+  {
+    "id": "case6",
+    "top": "LIFObuffer",
+    "type": "sequential",
+    "rtl": "benchmarks/public/case6/rtl.v",
+    "description": "LIFO栈缓冲",
+    "lines": 51,
+    "ports": 7
+  },
+  {
+    "id": "case7",
+    "top": "verified_adder_64bit",
+    "type": "sequential",
+    "rtl": "benchmarks/public/case7/rtl.v",
+    "description": "64位流水线加法器",
+    "lines": 194,
+    "ports": 7
+  },
+  {
+    "id": "case8",
+    "top": "verified_radix2_div",
+    "type": "sequential",
+    "rtl": "benchmarks/public/case8/rtl.v",
+    "description": "8位除法器",
+    "lines": 83,
+    "ports": 7
+  }
+]

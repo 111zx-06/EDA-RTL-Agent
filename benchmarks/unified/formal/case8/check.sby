@@ -1,0 +1,32 @@
+[options]
+mode prove
+
+[engines]
+abc pdr
+
+[script]
+read_verilog -sv gold.v
+hierarchy -check -top verified_radix2_div
+proc
+flatten
+opt_clean
+rename verified_radix2_div gold
+design -stash gold_design
+
+read_verilog -sv gate.v
+hierarchy -check -top verified_radix2_div
+proc
+flatten
+opt_clean
+rename verified_radix2_div gate
+design -stash gate_design
+
+design -copy-from gold_design gold
+design -copy-from gate_design gate
+read_verilog -sv -formal miter.sv
+prep -top miter
+
+[files]
+gold.v ${gold}
+gate.v ${gate}
+miter.sv ${miter}

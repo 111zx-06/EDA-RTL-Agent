@@ -1,0 +1,89 @@
+{
+  "label": "candidate",
+  "tb_mode": "both",
+  "baseline_only": false,
+  "formal_enabled": true,
+  "eqy_enabled": true,
+  "overall_verdict": "PASS",
+  "techlib": "/mnt/c/workspace/EDA/pdk/NangateOpenCellLibrary_typical.lib",
+  "cases": [
+    {
+      "id": "case5",
+      "top": "verified_accu",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case5/rtl.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 172.634,
+        "depth_ltp": 10,
+        "delay_ps": 361.95,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/output/manual_opt_public/scratch/c5_v4/case5.v",
+      "static_audit": {
+        "top_preserved": true,
+        "port_signature_match": true,
+        "signed_signature_match": true,
+        "param_header_match": true,
+        "param_defaults_match": true,
+        "is_netlist_like": false,
+        "non_default_param_hazard": false,
+        "disqualified": false,
+        "metrics": {
+          "lines": 41,
+          "yosys_wire_hits": 0,
+          "yosys_cell_hits": 0,
+          "bitblast_assign_hits": 0
+        },
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "unified:PASS, official:PASS",
+        "subchecks": {
+          "unified": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: valid_out, data_out",
+            "liveness": {
+              "end_time": 8114,
+              "clk_edges": {
+                "clk": 811
+              },
+              "resets": {
+                "rst_n": {
+                  "saw_active": true,
+                  "release_time": 20
+                }
+              },
+              "post_reset_cycles": 809,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          },
+          "official": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: valid_out, data_out"
+          }
+        }
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      },
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 160.132,
+        "depth_ltp": 8,
+        "delay_ps": 335.24,
+        "detail": "ok"
+      },
+      "case_verdict": "PASS"
+    }
+  ]
+}

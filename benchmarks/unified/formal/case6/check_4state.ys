@@ -1,0 +1,33 @@
+# Native Yosys 4-state bounded equivalence check for LIFObuffer (case6).
+# Preserves unreset FULL and `dataOut = 4'hx` semantics with -keepdc and
+# catches illegal `FULL = 0` on reset or `dataOut = 4'h0` on non-pop cycles.
+read_verilog -sv ${gold}
+hierarchy -check -top ${top}
+proc
+flatten
+memory_map
+opt_dff -keepdc
+opt_expr -keepdc
+opt_clean
+rename ${top} gold
+design -stash gold_design
+
+read_verilog -sv ${gate}
+hierarchy -check -top ${top}
+proc
+flatten
+memory_map
+opt_dff -keepdc
+opt_expr -keepdc
+opt_clean
+rename ${top} gate
+design -stash gate_design
+
+design -copy-from gold_design gold
+design -copy-from gate_design gate
+miter -equiv -flatten gold gate miter
+hierarchy -top miter
+opt_expr -keepdc
+opt_merge
+opt_clean
+sat -verify -seq 12 -set-def-inputs -set-init-undef -prove trigger 0 -show-ports miter

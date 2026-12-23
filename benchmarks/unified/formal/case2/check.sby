@@ -1,0 +1,35 @@
+[options]
+mode prove
+depth 1
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read_verilog -sv gold.v
+chparam -set DAT_WIDTH 24 fp_rounding
+hierarchy -check -top fp_rounding
+proc
+flatten
+opt_clean
+rename fp_rounding gold
+design -stash gold_design
+
+read_verilog -sv gate.v
+chparam -set DAT_WIDTH 24 fp_rounding
+hierarchy -check -top fp_rounding
+proc
+flatten
+opt_clean
+rename fp_rounding gate
+design -stash gate_design
+
+design -copy-from gold_design gold
+design -copy-from gate_design gate
+read_verilog -sv -formal miter.sv
+prep -top miter
+
+[files]
+gold.v ${gold}
+gate.v ${gate}
+miter.sv ${miter}

@@ -1,0 +1,101 @@
+{
+  "_comment": "Aligned benchmark template pointing AI4Verilog runner to unmodified official Gold RTLs (case1..case8), fixed formal scripts under benchmarks/unified/formal/, and enhanced 4-state Verilog testbenches under benchmarks/unified/tb/. All original buggy AI4Verilog scripts and modified Gold RTLs are replaced.",
+  "tasks": [
+    {
+      "name": "case1",
+      "top": "barrel_shifter",
+      "folderPath": "benchmarks/public/case1",
+      "files": ["rtl.v"],
+      "tb": "benchmarks/unified/tb/case1_tb.v",
+      "backend": "sby",
+      "miter": "benchmarks/unified/formal/case1/miter.sv",
+      "script": "benchmarks/unified/formal/case1/check.sby",
+      "eqy": "benchmarks/unified/formal/case1/check.eqy",
+      "yosys_extra": null
+    },
+    {
+      "name": "case2",
+      "top": "fp_rounding",
+      "folderPath": "benchmarks/public/case2",
+      "files": ["rtl.v"],
+      "tb": "benchmarks/unified/tb/case2_tb.v",
+      "backend": "sby",
+      "miter": "benchmarks/unified/formal/case2/miter.sv",
+      "script": "benchmarks/unified/formal/case2/check.sby",
+      "eqy": "benchmarks/unified/formal/case2/check.eqy",
+      "yosys_extra": "benchmarks/unified/formal/case2/check_4state.ys"
+    },
+    {
+      "name": "case3",
+      "top": "fixed_point_subtractor",
+      "folderPath": "benchmarks/public/case3",
+      "files": ["rtl.v"],
+      "tb": "benchmarks/unified/tb/case3_tb.v",
+      "backend": "sby",
+      "miter": "benchmarks/unified/formal/case3/miter.sv",
+      "script": "benchmarks/unified/formal/case3/check.sby",
+      "eqy": "benchmarks/unified/formal/case3/check.eqy",
+      "yosys_extra": null
+    },
+    {
+      "name": "case4",
+      "top": "div_16bit",
+      "folderPath": "benchmarks/public/case4",
+      "files": ["rtl.v"],
+      "tb": "benchmarks/unified/tb/case4_tb.v",
+      "backend": "sby",
+      "miter": "benchmarks/unified/formal/case4/miter.sv",
+      "script": "benchmarks/unified/formal/case4/check.sby",
+      "eqy": null,
+      "yosys_extra": "benchmarks/unified/formal/case4/check_fraig.ys"
+    },
+    {
+      "name": "case5",
+      "top": "verified_accu",
+      "folderPath": "benchmarks/public/case5",
+      "files": ["rtl.v"],
+      "tb": "benchmarks/unified/tb/case5_tb.v",
+      "backend": "sby",
+      "miter": "benchmarks/unified/formal/case5/miter.sv",
+      "script": "benchmarks/unified/formal/case5/check.sby",
+      "eqy": null,
+      "yosys_extra": null
+    },
+    {
+      "name": "case6",
+      "top": "LIFObuffer",
+      "folderPath": "benchmarks/public/case6",
+      "files": ["rtl.v"],
+      "tb": "benchmarks/unified/tb/case6_tb.v",
+      "backend": "sby",
+      "miter": "benchmarks/unified/formal/case6/miter.sv",
+      "script": "benchmarks/unified/formal/case6/check.sby",
+      "eqy": null,
+      "yosys_extra": "benchmarks/unified/formal/case6/check_4state.ys"
+    },
+    {
+      "name": "case7",
+      "top": "verified_adder_64bit",
+      "folderPath": "benchmarks/public/case7",
+      "files": ["rtl.v"],
+      "tb": "benchmarks/unified/tb/case7_tb.v",
+      "backend": "sby",
+      "miter": "benchmarks/unified/formal/case7/miter.sv",
+      "script": "benchmarks/unified/formal/case7/check.sby",
+      "eqy": null,
+      "yosys_extra": null
+    },
+    {
+      "name": "case8",
+      "top": "verified_radix2_div",
+      "folderPath": "benchmarks/public/case8",
+      "files": ["rtl.v"],
+      "tb": "benchmarks/unified/tb/case8_tb.v",
+      "backend": "sby",
+      "miter": "benchmarks/unified/formal/case8/miter.sv",
+      "script": "benchmarks/unified/formal/case8/check.sby",
+      "eqy": null,
+      "yosys_extra": null
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "base_area": 172.634,
+  "base_delay": 361.95,
+  "pareto_limit": 4,
+  "gold_id": "gold",
+  "anchors": {
+    "gold": "gold",
+    "best_score": "gold",
+    "best_area": "gold",
+    "best_delay": "gold"
+  },
+  "rejected_hashes": [],
+  "candidates": {
+    "gold": {
+      "cand_id": "gold",
+      "cand_hash": "357d2254c939bae5cf2b4455ae839108ba7df557ca23acc00d2d10648ec8248b",
+      "rtl_path": "/mnt/c/workspace/EDA/benchmarks/public/case5/rtl.v",
+      "parent_id": "",
+      "strategy": "baseline",
+      "round_idx": 0,
+      "verify_status": "PROVEN",
+      "proof_scope": "gold_baseline",
+      "trust_tier": 1,
+      "area_um2": 172.634,
+      "delay_ps": 361.95,
+      "depth_ltp": 10,
+      "score_j": 0.8,
+      "bottleneck": {
+        "area_um2": 172.634,
+        "comb_area_um2": 103.474,
+        "seq_area_um2": 69.16,
+        "seq_ratio": 0.4006,
+        "delay_ps": 361.95,
+        "ltp_depth": 10,
+        "top_cells_by_area": [
+          [
+            "DFFR_X1",
+            13,
+            69.16
+          ],
+          [
+            "MUX2_X1",
+            9,
+            16.76
+          ],
+          [
+            "XNOR2_X1",
+            8,
+            12.77
+          ],
+          [
+            "NAND2_X1",
+            10,
+            7.98
+          ],
+          [
+            "XOR2_X1",
+            5,
+            7.98
+          ]
+        ],
+        "critical_path": {
+          "start": "data_in [1]",
+          "end": "reg:data_out[7].D (via $auto$rtlil.cc:3445:MuxGate$332)",
+          "gate_count": 10,
+          "gates": [
+            "NOR2_X2",
+            "OAI21_X2",
+            "AOI21_X4",
+            "AOI211_X2",
+            "...(4)...",
+            "MUX2_X2",
+            "MUX2_X2"
+          ],
+          "max_slew_ps": 39.4,
+          "max_fanout_node": "AOI21_X4(fo=3)"
+        },
+        "rtlil_patterns": [
+          "wide_arith_or_carry_chain(w=32,ltp=10)",
+          "multi_arith_mux_sharing(arith=2,mux=5)",
+          "high_seq_area_ratio(40.1%)"
+        ],
+        "recommended_strategies": [
+          "carry_chain_prefix_tree",
+          "carry_select_precompute",
+          "resource_sharing_cse",
+          "cond_arith_refactor",
+          "state_reg_pruning"
+        ],
+        "high_fanout_nodes": [
+          "clk(fo=13)",
+          "rst_n(fo=13)",
+          "$abc$367$new_n42(fo=11)",
+          "$abc$367$new_n66(fo=10)"
+        ]
+      },
+      "is_gold": true,
+      "quarantined": false,
+      "quarantine_reason": ""
+    }
+  }
+}

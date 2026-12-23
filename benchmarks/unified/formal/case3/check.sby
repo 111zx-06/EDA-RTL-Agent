@@ -1,0 +1,37 @@
+[options]
+mode prove
+depth 1
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read_verilog -sv gold.v
+chparam -set Q 15 fixed_point_subtractor
+chparam -set N 32 fixed_point_subtractor
+hierarchy -check -top fixed_point_subtractor
+proc
+flatten
+opt_clean
+rename fixed_point_subtractor gold
+design -stash gold_design
+
+read_verilog -sv gate.v
+chparam -set Q 15 fixed_point_subtractor
+chparam -set N 32 fixed_point_subtractor
+hierarchy -check -top fixed_point_subtractor
+proc
+flatten
+opt_clean
+rename fixed_point_subtractor gate
+design -stash gate_design
+
+design -copy-from gold_design gold
+design -copy-from gate_design gate
+read_verilog -sv -formal miter.sv
+prep -top miter
+
+[files]
+gold.v ${gold}
+gate.v ${gate}
+miter.sv ${miter}

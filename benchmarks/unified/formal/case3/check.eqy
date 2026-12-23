@@ -1,0 +1,21 @@
+[options]
+splitnets off
+
+[collect *]
+group *
+
+[gold]
+read -sv ${gold}
+chparam -set Q 15 fixed_point_subtractor
+chparam -set N 32 fixed_point_subtractor
+prep -top fixed_point_subtractor
+
+[gate]
+read -sv ${gate}
+chparam -set Q 15 fixed_point_subtractor
+chparam -set N 32 fixed_point_subtractor
+prep -top fixed_point_subtractor
+
+[strategy sat]
+use sat
+depth 1

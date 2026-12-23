@@ -1,0 +1,29 @@
+# Fast FRAIG-swept combinational equivalence proof for div_16bit (case4).
+# Checks all inputs including B == 0 with zero assumptions.
+read_verilog -sv ${gold}
+hierarchy -check -top ${top}
+proc
+flatten
+opt_clean
+rename ${top} gold
+design -stash gold_design
+
+read_verilog -sv ${gate}
+hierarchy -check -top ${top}
+proc
+flatten
+opt_clean
+rename ${top} gate
+design -stash gate_design
+
+design -copy-from gold_design gold
+design -copy-from gate_design gate
+miter -equiv -flatten gold gate miter
+hierarchy -top miter
+techmap
+opt -fast
+abc -script "+&get -n; &fraig -y; &put"
+opt_expr
+opt_merge
+opt_clean
+sat -verify -set-def-inputs -prove trigger 0 -show-ports miter

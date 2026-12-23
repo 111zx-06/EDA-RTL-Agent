@@ -1,0 +1,261 @@
+{
+  "base_area": 331.968,
+  "base_delay": 261.66,
+  "pareto_limit": 4,
+  "gold_id": "gold",
+  "anchors": {
+    "gold": "gold",
+    "best_score": "gold",
+    "best_area": "r2_319d377f",
+    "best_delay": "gold"
+  },
+  "rejected_hashes": [
+    "9e159d4aca32e0297ddeed39b249b57050c30782aa834a81843e2cff793fe432",
+    "b09d8e3356e5ada08fb4d75d7408a2b737d55da3cf1ca2dfaa9269e0be7bd659"
+  ],
+  "candidates": {
+    "gold": {
+      "cand_id": "gold",
+      "cand_hash": "8432739c377198ac86c2465af97115ed66407b274af7760e2ab2762811cec881",
+      "rtl_path": "/mnt/c/workspace/EDA/tests/fixtures/hidden_sim/sim_h3.v",
+      "parent_id": "",
+      "strategy": "baseline",
+      "round_idx": 0,
+      "verify_status": "PROVEN",
+      "proof_scope": "gold_baseline",
+      "trust_tier": 1,
+      "area_um2": 331.968,
+      "delay_ps": 261.66,
+      "depth_ltp": 6,
+      "score_j": 0.8,
+      "bottleneck": {
+        "area_um2": 331.968,
+        "comb_area_um2": 191.786,
+        "seq_area_um2": 140.182,
+        "seq_ratio": 0.4223,
+        "delay_ps": 261.66,
+        "ltp_depth": 6,
+        "top_cells_by_area": [
+          [
+            "DFF_X1",
+            31,
+            140.18
+          ],
+          [
+            "OAI22_X2",
+            11,
+            26.33
+          ],
+          [
+            "OAI21_X1",
+            16,
+            17.02
+          ],
+          [
+            "INV_X1",
+            27,
+            14.36
+          ]
+        ],
+        "critical_path": {
+          "start": "ce",
+          "end": "reg:mem[0][2].D (via $auto$rtlil.cc:3445:MuxGate$1350)",
+          "gate_count": 5,
+          "gates": [
+            "INV_X2",
+            "AOI211_X4",
+            "AND3_X4",
+            "OR2_X4",
+            "OAI21_X2"
+          ],
+          "max_slew_ps": 33.7,
+          "max_fanout_node": "INV_X2(fo=7)"
+        },
+        "rtlil_patterns": [
+          "high_seq_area_ratio(42.2%)",
+          "cmp_sub_chain(cmp=2,sub=7)",
+          "multi_arith_mux_sharing(arith=7,mux=192)",
+          "mux_cascade(mux=192,pmux=0)"
+        ],
+        "recommended_strategies": [
+          "state_reg_pruning",
+          "fsm_encoding_opt",
+          "cmp_sub_fusion",
+          "resource_sharing_cse",
+          "cond_arith_refactor"
+        ],
+        "high_fanout_nodes": [
+          "clk_rb(fo=31)",
+          "$abc$1409$new_n95(fo=11)",
+          "$abc$1409$new_n79(fo=10)"
+        ],
+        "j_sensitivity": "Area -10%=>dJ-0.050; Delay -10%=>dJ-0.030"
+      },
+      "is_gold": true,
+      "quarantined": false,
+      "quarantine_reason": ""
+    },
+    "r1_a00c4b40": {
+      "cand_id": "r1_a00c4b40",
+      "cand_hash": "ecbe42467a72fd2b19c0bbce97f63e3e20d4854b8451c2de453fea2c7c8fcce5",
+      "rtl_path": "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/hidden_sim/1/D/sim_h3/candidates/r1_a00c4b40_p1.v",
+      "parent_id": "gold",
+      "strategy": "state_reg_pruning",
+      "round_idx": 1,
+      "verify_status": "BOUNDED_PASS",
+      "proof_scope": "bounded_4state_k10+sim_4state_seed_deadbeef",
+      "trust_tier": 2,
+      "area_um2": 313.614,
+      "delay_ps": 358.58,
+      "depth_ltp": 6,
+      "score_j": 0.88348,
+      "bottleneck": {
+        "area_um2": 313.614,
+        "comb_area_um2": 182.476,
+        "seq_area_um2": 131.138,
+        "seq_ratio": 0.4182,
+        "delay_ps": 358.58,
+        "ltp_depth": 6,
+        "top_cells_by_area": [
+          [
+            "DFF_X1",
+            29,
+            131.14
+          ],
+          [
+            "OAI22_X2",
+            14,
+            33.52
+          ],
+          [
+            "OAI21_X1",
+            17,
+            18.09
+          ],
+          [
+            "MUX2_X1",
+            9,
+            16.76
+          ]
+        ],
+        "critical_path": {
+          "start": "occ [1]",
+          "end": "reg:mem[3][3].D (via $auto$rtlil.cc:3445:MuxGate$777)",
+          "gate_count": 6,
+          "gates": [
+            "BUF_X4",
+            "AND2_X4",
+            "OR4_X2",
+            "AOI211_X4",
+            "NOR4_X4",
+            "MUX2_X1"
+          ],
+          "max_slew_ps": 45.4,
+          "max_fanout_node": "BUF_X4(fo=7)"
+        },
+        "rtlil_patterns": [
+          "high_seq_area_ratio(41.8%)",
+          "multi_arith_mux_sharing(arith=4,mux=57)",
+          "mux_cascade(mux=57,pmux=0)"
+        ],
+        "recommended_strategies": [
+          "state_reg_pruning",
+          "fsm_encoding_opt",
+          "resource_sharing_cse",
+          "cond_arith_refactor",
+          "mux_tree_restructure"
+        ],
+        "high_fanout_nodes": [
+          "clk_rb(fo=29)",
+          "$abc$842$new_n107(fo=11)",
+          "$abc$842$new_n111(fo=11)"
+        ],
+        "j_sensitivity": "Area -10%=>dJ-0.050; Delay -10%=>dJ-0.030"
+      },
+      "is_gold": false,
+      "quarantined": false,
+      "quarantine_reason": ""
+    },
+    "r2_319d377f": {
+      "cand_id": "r2_319d377f",
+      "cand_hash": "387f08998b6c2b35cafa03075c2ad1953796653be88aae28a52d7eb3f8071e69",
+      "rtl_path": "/mnt/c/workspace/EDA/output/v22_live_full_ad_r1/hidden_sim/1/D/sim_h3/candidates/r2_319d377f_p1.v",
+      "parent_id": "gold",
+      "strategy": "cmp_sub_fusion",
+      "round_idx": 2,
+      "verify_status": "BOUNDED_PASS",
+      "proof_scope": "bounded_4state_k10+sim_4state_seed_deadbeef",
+      "trust_tier": 2,
+      "area_um2": 294.994,
+      "delay_ps": 321.97,
+      "depth_ltp": 6,
+      "score_j": 0.81346,
+      "bottleneck": {
+        "area_um2": 294.994,
+        "comb_area_um2": 154.812,
+        "seq_area_um2": 140.182,
+        "seq_ratio": 0.4752,
+        "delay_ps": 321.97,
+        "ltp_depth": 6,
+        "top_cells_by_area": [
+          [
+            "DFF_X1",
+            31,
+            140.18
+          ],
+          [
+            "OAI21_X1",
+            22,
+            23.41
+          ],
+          [
+            "MUX2_X1",
+            10,
+            18.62
+          ],
+          [
+            "INV_X1",
+            27,
+            14.36
+          ]
+        ],
+        "critical_path": {
+          "start": "occ [0]",
+          "end": "reg:mem[3][3].D (via $auto$rtlil.cc:3445:MuxGate$987)",
+          "gate_count": 6,
+          "gates": [
+            "BUF_X4",
+            "OR3_X4",
+            "OAI21_X4",
+            "NOR3_X2",
+            "AOI211_X2",
+            "MUX2_X1"
+          ],
+          "max_slew_ps": 52.4,
+          "max_fanout_node": "BUF_X4(fo=10)"
+        },
+        "rtlil_patterns": [
+          "high_seq_area_ratio(47.5%)",
+          "multi_arith_mux_sharing(arith=6,mux=110)",
+          "mux_cascade(mux=110,pmux=0)"
+        ],
+        "recommended_strategies": [
+          "state_reg_pruning",
+          "fsm_encoding_opt",
+          "resource_sharing_cse",
+          "cond_arith_refactor",
+          "mux_tree_restructure"
+        ],
+        "high_fanout_nodes": [
+          "clk_rb(fo=31)",
+          "$abc$1070$new_n145(fo=11)",
+          "$abc$1070$new_n82(fo=11)"
+        ],
+        "j_sensitivity": "Area -10%=>dJ-0.050; Delay -10%=>dJ-0.030"
+      },
+      "is_gold": false,
+      "quarantined": false,
+      "quarantine_reason": ""
+    }
+  }
+}

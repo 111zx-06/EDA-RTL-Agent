@@ -1,0 +1,103 @@
+{
+  "cases": [
+    {
+      "case_id": "case1",
+      "overall_status": "PASS",
+      "verify_status": "PROVEN",
+      "delivered_is_gold": false,
+      "area_um2": 44.156,
+      "delay_ps": 214.26,
+      "score_j": 0.78398,
+      "prompt_tokens": 4790,
+      "completion_tokens": 1613,
+      "elapsed_seconds": 58.948
+    },
+    {
+      "case_id": "case2",
+      "overall_status": "PASS",
+      "verify_status": "PROVEN",
+      "delivered_is_gold": true,
+      "area_um2": 115.178,
+      "delay_ps": 781.59,
+      "score_j": 0.8,
+      "prompt_tokens": 8735,
+      "completion_tokens": 8919,
+      "elapsed_seconds": 90.334
+    },
+    {
+      "case_id": "case3",
+      "overall_status": "FALLBACK_GOLD",
+      "verify_status": "PROVEN",
+      "delivered_is_gold": true,
+      "area_um2": 518.966,
+      "delay_ps": 995.16,
+      "score_j": 0.8,
+      "prompt_tokens": 6114,
+      "completion_tokens": 8310,
+      "elapsed_seconds": 65.148
+    },
+    {
+      "case_id": "case4",
+      "overall_status": "PASS",
+      "verify_status": "PROVEN",
+      "delivered_is_gold": true,
+      "area_um2": 840.56,
+      "delay_ps": 2775.26,
+      "score_j": 0.8,
+      "prompt_tokens": 16745,
+      "completion_tokens": 18785,
+      "elapsed_seconds": 168.417
+    },
+    {
+      "case_id": "case5",
+      "overall_status": "PASS",
+      "verify_status": "PROVEN",
+      "delivered_is_gold": false,
+      "area_um2": 162.526,
+      "delay_ps": 370.02,
+      "score_j": 0.77741,
+      "prompt_tokens": 6227,
+      "completion_tokens": 1959,
+      "elapsed_seconds": 72.137
+    },
+    {
+      "case_id": "case6",
+      "overall_status": "PASS",
+      "verify_status": "PROVEN",
+      "delivered_is_gold": false,
+      "area_um2": 246.848,
+      "delay_ps": 274.37,
+      "score_j": 0.75246,
+      "prompt_tokens": 6822,
+      "completion_tokens": 3587,
+      "elapsed_seconds": 140.543
+    },
+    {
+      "case_id": "case7",
+      "overall_status": "FALLBACK_GOLD",
+      "verify_status": "PROVEN",
+      "delivered_is_gold": true,
+      "area_um2": 2498.804,
+      "delay_ps": 581.7,
+      "score_j": 0.8,
+      "prompt_tokens": 20560,
+      "completion_tokens": 15442,
+      "elapsed_seconds": 225.88
+    },
+    {
+      "case_id": "case8",
+      "overall_status": "PASS",
+      "verify_status": "PROVEN",
+      "delivered_is_gold": false,
+      "area_um2": 443.688,
+      "delay_ps": 475.86,
+      "score_j": 0.7981,
+      "prompt_tokens": 7185,
+      "completion_tokens": 2719,
+      "elapsed_seconds": 79.133
+    }
+  ],
+  "total_prompt_tokens": 77178,
+  "total_completion_tokens": 61334,
+  "est_cost_cny": 0.64503
+}

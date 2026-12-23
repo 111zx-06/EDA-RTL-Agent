@@ -1,0 +1,192 @@
+[
+  {
+    "params": {
+      "Q": 7,
+      "N": 16
+    },
+    "status": "valid",
+    "ports": {
+      "a": [
+        "input",
+        16,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        "input",
+        16,
+        0,
+        0,
+        0
+      ],
+      "c": [
+        "output",
+        16,
+        0,
+        0,
+        0
+      ]
+    },
+    "self_status": "PROVEN",
+    "scope": "2state_unbounded_xfree_param({'Q': 7, 'N': 16})",
+    "reason": "Formal equivalence proven"
+  },
+  {
+    "params": {
+      "Q": 18,
+      "N": 40
+    },
+    "status": "valid",
+    "ports": {
+      "a": [
+        "input",
+        40,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        "input",
+        40,
+        0,
+        0,
+        0
+      ],
+      "c": [
+        "output",
+        40,
+        0,
+        0,
+        0
+      ]
+    },
+    "self_status": "PROVEN",
+    "scope": "2state_unbounded_xfree_param({'Q': 18, 'N': 40})",
+    "reason": "Formal equivalence proven"
+  },
+  {
+    "params": {
+      "Q": 15,
+      "N": 28
+    },
+    "status": "unverified",
+    "ports": {
+      "a": [
+        "input",
+        28,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        "input",
+        28,
+        0,
+        0,
+        0
+      ],
+      "c": [
+        "output",
+        28,
+        0,
+        0,
+        0
+      ]
+    },
+    "reason": "self-check limit"
+  },
+  {
+    "params": {
+      "Q": 15,
+      "N": 36
+    },
+    "status": "unverified",
+    "ports": {
+      "a": [
+        "input",
+        36,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        "input",
+        36,
+        0,
+        0,
+        0
+      ],
+      "c": [
+        "output",
+        36,
+        0,
+        0,
+        0
+      ]
+    },
+    "reason": "self-check limit"
+  },
+  {
+    "params": {
+      "Q": 14,
+      "N": 32
+    },
+    "status": "unverified",
+    "ports": {
+      "a": [
+        "input",
+        32,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        "input",
+        32,
+        0,
+        0,
+        0
+      ],
+      "c": [
+        "output",
+        32,
+        0,
+        0,
+        0
+      ]
+    },
+    "reason": "self-check limit"
+  },
+  {
+    "params": {
+      "Q": 16,
+      "N": 32
+    },
+    "status": "unverified",
+    "ports": {
+      "a": [
+        "input",
+        32,
+        0,
+        0,
+        0
+      ],
+      "b": [
+        "input",
+        32,
+        0,
+        0,
+        0
+      ],
+      "c": [
+        "output",
+        32,
+        0,
+        0,
+        0
+      ]
+    },
+    "reason": "self-check limit"
+  }
+]

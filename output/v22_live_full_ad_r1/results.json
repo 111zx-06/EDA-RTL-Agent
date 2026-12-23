@@ -1,0 +1,742 @@
+{
+  "mode": "live",
+  "estimated_cny": 2.5509839999999997,
+  "rows": [
+    {
+      "suite": "public",
+      "case": "case1",
+      "repeat": 1,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.77885,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 12553,
+      "elapsed": 26.801,
+      "failures": {},
+      "scope": "unified_eval(sby:PASS, eqy:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case1",
+      "repeat": 1,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.77817,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 16299,
+      "elapsed": 33.509,
+      "failures": {},
+      "scope": "unified_eval(sby:PASS, eqy:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 1,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.68015,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 21516,
+      "elapsed": 54.953,
+      "failures": {},
+      "scope": "unified_eval(sby:PASS, yosys_extra:PASS, eqy:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 1,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.62573,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 27175,
+      "elapsed": 48.353,
+      "failures": {
+        "X_STATE_MISMATCH": 5,
+        "SYNTAX_ERROR": 1
+      },
+      "scope": "unified_eval(sby:PASS, yosys_extra:PASS, eqy:PASS; unified:PASS, official:PASS) + alt[PROVEN,PROVEN]"
+    },
+    {
+      "suite": "public",
+      "case": "case3",
+      "repeat": 1,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.79585,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 21805,
+      "elapsed": 39.513,
+      "failures": {},
+      "scope": "unified_eval(sby:PASS, eqy:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case3",
+      "repeat": 1,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 1,
+      "passed": 0,
+      "tokens": 24308,
+      "elapsed": 45.814,
+      "failures": {
+        "COMB_NEQ": 5
+      },
+      "scope": "gold_baseline"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 1,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 0,
+      "passed": 0,
+      "tokens": 53460,
+      "elapsed": 61.504,
+      "failures": {
+        "FAIL(COMB_NEQ)": 3,
+        "PATCH_TRUNCATED": 1
+      },
+      "scope": "gold_baseline"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 1,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.6981,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 48292,
+      "elapsed": 97.366,
+      "failures": {
+        "COMB_NEQ": 7,
+        "SYNTAX_ERROR": 2
+      },
+      "scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case5",
+      "repeat": 1,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 0,
+      "passed": 0,
+      "tokens": 16035,
+      "elapsed": 33.943,
+      "failures": {},
+      "scope": "gold_baseline"
+    },
+    {
+      "suite": "public",
+      "case": "case5",
+      "repeat": 1,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 0,
+      "passed": 0,
+      "tokens": 16573,
+      "elapsed": 36.738,
+      "failures": {
+        "SEQ_NEQ": 1
+      },
+      "scope": "gold_baseline"
+    },
+    {
+      "suite": "public",
+      "case": "case6",
+      "repeat": 1,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.74731,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 25444,
+      "elapsed": 92.603,
+      "failures": {},
+      "scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case6",
+      "repeat": 1,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.74557,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 26778,
+      "elapsed": 86.1,
+      "failures": {
+        "X_STATE_MISMATCH": 2
+      },
+      "scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.77556,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 68733,
+      "elapsed": 156.357,
+      "failures": {
+        "FAIL(SEQ_NEQ)": 1
+      },
+      "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.63784,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 21484,
+      "elapsed": 94.278,
+      "failures": {
+        "SEQ_NEQ": 1
+      },
+      "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS) + alt[PROVEN,PROVEN]"
+    },
+    {
+      "suite": "public",
+      "case": "case8",
+      "repeat": 1,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.77056,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 37026,
+      "elapsed": 83.338,
+      "failures": {},
+      "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "public",
+      "case": "case8",
+      "repeat": 1,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.78024,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 30665,
+      "elapsed": 63.355,
+      "failures": {
+        "SEQ_NEQ": 4
+      },
+      "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h1",
+      "repeat": 1,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 0,
+      "passed": 0,
+      "tokens": 52342,
+      "elapsed": 85.867,
+      "failures": {
+        "FAIL(SEQ_NEQ)": 3,
+        "PATCH_TRUNCATED": 1
+      },
+      "scope": "gold_baseline"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h1",
+      "repeat": 1,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 0,
+      "passed": 0,
+      "tokens": 47455,
+      "elapsed": 80.607,
+      "failures": {
+        "SEQ_NEQ": 7,
+        "SYNTAX_ERROR": 2,
+        "PATCH_TRUNCATED": 1
+      },
+      "scope": "gold_baseline"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h2",
+      "repeat": 1,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.77681,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 21213,
+      "elapsed": 48.924,
+      "failures": {},
+      "scope": "2state_post_reset_unbounded"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h2",
+      "repeat": 1,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.77681,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 24426,
+      "elapsed": 51.861,
+      "failures": {
+        "SEQ_NEQ": 1
+      },
+      "scope": "2state_post_reset_unbounded"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h3",
+      "repeat": 1,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 0,
+      "passed": 0,
+      "tokens": 27984,
+      "elapsed": 121.61,
+      "failures": {
+        "FAIL(X_STATE_MISMATCH)": 1
+      },
+      "scope": "gold_baseline"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h3",
+      "repeat": 1,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.8,
+      "gold": true,
+      "attempts": 0,
+      "passed": 0,
+      "tokens": 30290,
+      "elapsed": 102.988,
+      "failures": {
+        "X_STATE_MISMATCH": 6,
+        "PATCH_TRUNCATED": 1
+      },
+      "scope": "gold_baseline"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h4",
+      "repeat": 1,
+      "variant": "A",
+      "interrupted": false,
+      "score": 0.70966,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 30064,
+      "elapsed": 49.188,
+      "failures": {
+        "PATCH_APPLY_FAIL": 1
+      },
+      "scope": "2state_post_reset_unbounded"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h4",
+      "repeat": 1,
+      "variant": "D",
+      "interrupted": false,
+      "score": 0.70966,
+      "gold": false,
+      "attempts": 1,
+      "passed": 1,
+      "tokens": 19190,
+      "elapsed": 51.59,
+      "failures": {},
+      "scope": "2state_post_reset_unbounded"
+    }
+  ],
+  "groups": [
+    {
+      "suite": "hidden_sim",
+      "variant": "A",
+      "incomplete": [],
+      "cases": {
+        "sim_h1": {
+          "n": 1,
+          "median_J": 0.8,
+          "worst_J": 0.8,
+          "improved": 0,
+          "gold": 1,
+          "final_pass_rate": null,
+          "tokens": 52342,
+          "seconds": 85.867,
+          "failures": {
+            "FAIL(SEQ_NEQ)": 3,
+            "PATCH_TRUNCATED": 1
+          }
+        },
+        "sim_h2": {
+          "n": 1,
+          "median_J": 0.77681,
+          "worst_J": 0.77681,
+          "improved": 1,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 21213,
+          "seconds": 48.924,
+          "failures": {}
+        },
+        "sim_h3": {
+          "n": 1,
+          "median_J": 0.8,
+          "worst_J": 0.8,
+          "improved": 0,
+          "gold": 1,
+          "final_pass_rate": null,
+          "tokens": 27984,
+          "seconds": 121.61,
+          "failures": {
+            "FAIL(X_STATE_MISMATCH)": 1
+          }
+        },
+        "sim_h4": {
+          "n": 1,
+          "median_J": 0.70966,
+          "worst_J": 0.70966,
+          "improved": 1,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 30064,
+          "seconds": 49.188,
+          "failures": {
+            "PATCH_APPLY_FAIL": 1
+          }
+        }
+      },
+      "mean_J": 0.7716175000000001,
+      "stable_count": 0
+    },
+    {
+      "suite": "hidden_sim",
+      "variant": "D",
+      "incomplete": [],
+      "cases": {
+        "sim_h1": {
+          "n": 1,
+          "median_J": 0.8,
+          "worst_J": 0.8,
+          "improved": 0,
+          "gold": 1,
+          "final_pass_rate": null,
+          "tokens": 47455,
+          "seconds": 80.607,
+          "failures": {
+            "SEQ_NEQ": 7,
+            "SYNTAX_ERROR": 2,
+            "PATCH_TRUNCATED": 1
+          }
+        },
+        "sim_h2": {
+          "n": 1,
+          "median_J": 0.77681,
+          "worst_J": 0.77681,
+          "improved": 1,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 24426,
+          "seconds": 51.861,
+          "failures": {
+            "SEQ_NEQ": 1
+          }
+        },
+        "sim_h3": {
+          "n": 1,
+          "median_J": 0.8,
+          "worst_J": 0.8,
+          "improved": 0,
+          "gold": 1,
+          "final_pass_rate": null,
+          "tokens": 30290,
+          "seconds": 102.988,
+          "failures": {
+            "X_STATE_MISMATCH": 6,
+            "PATCH_TRUNCATED": 1
+          }
+        },
+        "sim_h4": {
+          "n": 1,
+          "median_J": 0.70966,
+          "worst_J": 0.70966,
+          "improved": 1,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 19190,
+          "seconds": 51.59,
+          "failures": {}
+        }
+      },
+      "mean_J": 0.7716175000000001,
+      "stable_count": 0
+    },
+    {
+      "suite": "public",
+      "variant": "A",
+      "incomplete": [],
+      "cases": {
+        "case1": {
+          "n": 1,
+          "median_J": 0.77885,
+          "worst_J": 0.77885,
+          "improved": 1,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 12553,
+          "seconds": 26.801,
+          "failures": {}
+        },
+        "case2": {
+          "n": 1,
+          "median_J": 0.68015,
+          "worst_J": 0.68015,
+          "improved": 1,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 21516,
+          "seconds": 54.953,
+          "failures": {}
+        },
+        "case3": {
+          "n": 1,
+          "median_J": 0.79585,
+          "worst_J": 0.79585,
+          "improved": 1,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 21805,
+          "seconds": 39.513,
+          "failures": {}
+        },
+        "case4": {
+          "n": 1,
+          "median_J": 0.8,
+          "worst_J": 0.8,
+          "improved": 0,
+          "gold": 1,
+          "final_pass_rate": null,
+          "tokens": 53460,
+          "seconds": 61.504,
+          "failures": {
+            "FAIL(COMB_NEQ)": 3,
+            "PATCH_TRUNCATED": 1
+          }
+        },
+        "case5": {
+          "n": 1,
+          "median_J": 0.8,
+          "worst_J": 0.8,
+          "improved": 0,
+          "gold": 1,
+          "final_pass_rate": null,
+          "tokens": 16035,
+          "seconds": 33.943,
+          "failures": {}
+        },
+        "case6": {
+          "n": 1,
+          "median_J": 0.74731,
+          "worst_J": 0.74731,
+          "improved": 1,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 25444,
+          "seconds": 92.603,
+          "failures": {}
+        },
+        "case7": {
+          "n": 1,
+          "median_J": 0.77556,
+          "worst_J": 0.77556,
+          "improved": 1,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 68733,
+          "seconds": 156.357,
+          "failures": {
+            "FAIL(SEQ_NEQ)": 1
+          }
+        },
+        "case8": {
+          "n": 1,
+          "median_J": 0.77056,
+          "worst_J": 0.77056,
+          "improved": 1,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 37026,
+          "seconds": 83.338,
+          "failures": {}
+        }
+      },
+      "mean_J": 0.768535,
+      "stable_count": 0
+    },
+    {
+      "suite": "public",
+      "variant": "D",
+      "incomplete": [],
+      "cases": {
+        "case1": {
+          "n": 1,
+          "median_J": 0.77817,
+          "worst_J": 0.77817,
+          "improved": 1,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 16299,
+          "seconds": 33.509,
+          "failures": {}
+        },
+        "case2": {
+          "n": 1,
+          "median_J": 0.62573,
+          "worst_J": 0.62573,
+          "improved": 1,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 27175,
+          "seconds": 48.353,
+          "failures": {
+            "X_STATE_MISMATCH": 5,
+            "SYNTAX_ERROR": 1
+          }
+        },
+        "case3": {
+          "n": 1,
+          "median_J": 0.8,
+          "worst_J": 0.8,
+          "improved": 0,
+          "gold": 1,
+          "final_pass_rate": 0.0,
+          "tokens": 24308,
+          "seconds": 45.814,
+          "failures": {
+            "COMB_NEQ": 5
+          }
+        },
+        "case4": {
+          "n": 1,
+          "median_J": 0.6981,
+          "worst_J": 0.6981,
+          "improved": 1,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 48292,
+          "seconds": 97.366,
+          "failures": {
+            "COMB_NEQ": 7,
+            "SYNTAX_ERROR": 2
+          }
+        },
+        "case5": {
+          "n": 1,
+          "median_J": 0.8,
+          "worst_J": 0.8,
+          "improved": 0,
+          "gold": 1,
+          "final_pass_rate": null,
+          "tokens": 16573,
+          "seconds": 36.738,
+          "failures": {
+            "SEQ_NEQ": 1
+          }
+        },
+        "case6": {
+          "n": 1,
+          "median_J": 0.74557,
+          "worst_J": 0.74557,
+          "improved": 1,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 26778,
+          "seconds": 86.1,
+          "failures": {
+            "X_STATE_MISMATCH": 2
+          }
+        },
+        "case7": {
+          "n": 1,
+          "median_J": 0.63784,
+          "worst_J": 0.63784,
+          "improved": 1,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 21484,
+          "seconds": 94.278,
+          "failures": {
+            "SEQ_NEQ": 1
+          }
+        },
+        "case8": {
+          "n": 1,
+          "median_J": 0.78024,
+          "worst_J": 0.78024,
+          "improved": 1,
+          "gold": 0,
+          "final_pass_rate": 1.0,
+          "tokens": 30665,
+          "seconds": 63.355,
+          "failures": {
+            "SEQ_NEQ": 4
+          }
+        }
+      },
+      "mean_J": 0.7332062500000001,
+      "stable_count": 0
+    }
+  ]
+}

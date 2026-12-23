@@ -1,0 +1,10 @@
+{
+  "name": "unit_sat",
+  "status": "PROVEN",
+  "proof_scope": "2state_step",
+  "detail": "PASS",
+  "elapsed_s": 0.072,
+  "extra": {
+    "log_path": "/mnt/c/workspace/EDA/output/v22_live_c4_c7/public/3/C/case4/structures/shared_xor/unit_sat.log"
+  }
+}

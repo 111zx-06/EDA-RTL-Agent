@@ -1,0 +1,266 @@
+[
+  {
+    "params": {
+      "DAT_WIDTH": 12
+    },
+    "status": "valid",
+    "ports": {
+      "abs_value_i": [
+        "input",
+        12,
+        0,
+        0,
+        0
+      ],
+      "sign_i": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "round_sticky_bits_i": [
+        "input",
+        2,
+        0,
+        0,
+        0
+      ],
+      "rnd_mode_i": [
+        "input",
+        3,
+        0,
+        0,
+        0
+      ],
+      "effective_subtraction_i": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "abs_rounded_o": [
+        "output",
+        12,
+        0,
+        0,
+        0
+      ],
+      "sign_o": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ],
+      "exact_zero_o": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "self_status": "PROVEN",
+    "scope": "full_4state_unbounded_param({'DAT_WIDTH': 12})",
+    "reason": "Formal equivalence proven"
+  },
+  {
+    "params": {
+      "DAT_WIDTH": 30
+    },
+    "status": "valid",
+    "ports": {
+      "abs_value_i": [
+        "input",
+        30,
+        0,
+        0,
+        0
+      ],
+      "sign_i": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "round_sticky_bits_i": [
+        "input",
+        2,
+        0,
+        0,
+        0
+      ],
+      "rnd_mode_i": [
+        "input",
+        3,
+        0,
+        0,
+        0
+      ],
+      "effective_subtraction_i": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "abs_rounded_o": [
+        "output",
+        30,
+        0,
+        0,
+        0
+      ],
+      "sign_o": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ],
+      "exact_zero_o": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "self_status": "PROVEN",
+    "scope": "full_4state_unbounded_param({'DAT_WIDTH': 30})",
+    "reason": "Formal equivalence proven"
+  },
+  {
+    "params": {
+      "DAT_WIDTH": 21
+    },
+    "status": "unverified",
+    "ports": {
+      "abs_value_i": [
+        "input",
+        21,
+        0,
+        0,
+        0
+      ],
+      "sign_i": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "round_sticky_bits_i": [
+        "input",
+        2,
+        0,
+        0,
+        0
+      ],
+      "rnd_mode_i": [
+        "input",
+        3,
+        0,
+        0,
+        0
+      ],
+      "effective_subtraction_i": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "abs_rounded_o": [
+        "output",
+        21,
+        0,
+        0,
+        0
+      ],
+      "sign_o": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ],
+      "exact_zero_o": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "reason": "self-check limit"
+  },
+  {
+    "params": {
+      "DAT_WIDTH": 27
+    },
+    "status": "unverified",
+    "ports": {
+      "abs_value_i": [
+        "input",
+        27,
+        0,
+        0,
+        0
+      ],
+      "sign_i": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "round_sticky_bits_i": [
+        "input",
+        2,
+        0,
+        0,
+        0
+      ],
+      "rnd_mode_i": [
+        "input",
+        3,
+        0,
+        0,
+        0
+      ],
+      "effective_subtraction_i": [
+        "input",
+        1,
+        0,
+        0,
+        0
+      ],
+      "abs_rounded_o": [
+        "output",
+        27,
+        0,
+        0,
+        0
+      ],
+      "sign_o": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ],
+      "exact_zero_o": [
+        "output",
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "reason": "self-check limit"
+  }
+]

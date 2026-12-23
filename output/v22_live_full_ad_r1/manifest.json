@@ -1,0 +1,184 @@
+{
+  "mode": "live",
+  "tasks": [
+    {
+      "suite": "public",
+      "case": "case1",
+      "repeat": 1,
+      "variant": "A"
+    },
+    {
+      "suite": "public",
+      "case": "case1",
+      "repeat": 1,
+      "variant": "D"
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 1,
+      "variant": "A"
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 1,
+      "variant": "D"
+    },
+    {
+      "suite": "public",
+      "case": "case3",
+      "repeat": 1,
+      "variant": "A"
+    },
+    {
+      "suite": "public",
+      "case": "case3",
+      "repeat": 1,
+      "variant": "D"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 1,
+      "variant": "A"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "repeat": 1,
+      "variant": "D"
+    },
+    {
+      "suite": "public",
+      "case": "case5",
+      "repeat": 1,
+      "variant": "A"
+    },
+    {
+      "suite": "public",
+      "case": "case5",
+      "repeat": 1,
+      "variant": "D"
+    },
+    {
+      "suite": "public",
+      "case": "case6",
+      "repeat": 1,
+      "variant": "A"
+    },
+    {
+      "suite": "public",
+      "case": "case6",
+      "repeat": 1,
+      "variant": "D"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "A"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "D"
+    },
+    {
+      "suite": "public",
+      "case": "case8",
+      "repeat": 1,
+      "variant": "A"
+    },
+    {
+      "suite": "public",
+      "case": "case8",
+      "repeat": 1,
+      "variant": "D"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h1",
+      "repeat": 1,
+      "variant": "A"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h1",
+      "repeat": 1,
+      "variant": "D"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h2",
+      "repeat": 1,
+      "variant": "A"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h2",
+      "repeat": 1,
+      "variant": "D"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h3",
+      "repeat": 1,
+      "variant": "A"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h3",
+      "repeat": 1,
+      "variant": "D"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h4",
+      "repeat": 1,
+      "variant": "A"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h4",
+      "repeat": 1,
+      "variant": "D"
+    }
+  ],
+  "jobs": 3,
+  "max_rounds": null,
+  "max_cost_cny": 20.0,
+  "model": "deepseek-flash",
+  "explore": "deepseek-flash",
+  "model_plans": false,
+  "effort": "none",
+  "beam": 2,
+  "sources": {
+    "A": "30f5362ae1dc8c4018e5daedc278ab4fa8f807e49e81367d50d4786e81abf342",
+    "D": "35310ca3dc39bb1a19fa8bc9166eb4faed6f3c818d226ef83040ab7a3034087e"
+  },
+  "techlib": "9328633cbe1a219cab0d7ba55bd1465dd9deba8a9835150172111fcdaf9509bd",
+  "inputs": {
+    "case1": "9ba6557f7dae7662dbf91949bde45b41d6e7d98403442a99eb01e34f1f237061",
+    "case2": "07494c3412fc5613dd042b224564bc4756ce1654c4a13b5b44d1ab67beac81a8",
+    "case3": "323ff3a644c360a056ec8529f8b53ab51e417b9e497f152e98aa95ca5854c04b",
+    "case4": "ecd1b9d14290b0e3b554fde2d111a3626cc558c720ae90b2dae9782534bd5ef1",
+    "case5": "b259f8e0f48c4649eaff38e2744b23846700d51db9bd68bdb7eae83b272354ad",
+    "case6": "6475074c80093f65796fb3a95cbbe763da988cb0a392ad88878584f5d29be87e",
+    "case7": "96803674c778e4ec76494d23b69c83a2468c7a7a34420e2fa65bb3041d9b3fa6",
+    "case8": "88983bbfec3e8f488e205b4ea1ca077a9c0b933323e5da3bf94b956ca5010e72",
+    "sim_h1": "1b212f575e5e8cab878a1bfa8a1ffa392a4df41e5d4d6e62ac94b6b4193310a3",
+    "sim_h2": "a23a5a29e587e79967061c29d60e2b986a50866ef8feb59fdb736d4be45db758",
+    "sim_h3": "1d569a6f6f55ab61ae5838f58327ef56c7d3be481c11825dc2052f41e7f3cc56",
+    "sim_h4": "e90ceba8864cde38129c7c5d365f4b0817aa0a46a38710e88f31c1772cd04b3a"
+  },
+  "tools": {
+    "yosys": "/opt/oss-cad-suite/bin/yosys",
+    "iverilog": "/opt/oss-cad-suite/bin/iverilog",
+    "vvp": "/opt/oss-cad-suite/bin/vvp",
+    "sby": "/opt/oss-cad-suite/bin/sby",
+    "eqy": "/opt/oss-cad-suite/bin/eqy",
+    "bitwuzla": "/opt/oss-cad-suite/bin/bitwuzla"
+  }
+}

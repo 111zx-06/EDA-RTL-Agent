@@ -1,0 +1,31 @@
+# Native Yosys 4-state equivalence proof for fp_rounding (case2).
+# Proves ALL 8 rnd_mode_i values (0..7), including exact 4-state 'x' propagation
+# for `default: round_up = 1'bx;` with zero assumptions.
+read_verilog -sv ${gold}
+chparam -set DAT_WIDTH 24 ${top}
+hierarchy -check -top ${top}
+proc
+flatten
+opt_expr -keepdc
+opt_clean
+rename ${top} gold
+design -stash gold_design
+
+read_verilog -sv ${gate}
+chparam -set DAT_WIDTH 24 ${top}
+hierarchy -check -top ${top}
+proc
+flatten
+opt_expr -keepdc
+opt_clean
+rename ${top} gate
+design -stash gate_design
+
+design -copy-from gold_design gold
+design -copy-from gate_design gate
+miter -equiv -flatten gold gate miter
+hierarchy -top miter
+opt_expr -keepdc
+opt_merge
+opt_clean
+sat -verify -set-def-inputs -prove trigger 0 -show-ports miter

@@ -1,0 +1,97 @@
+{
+  "directed_80_20": "valid 111 gold=000000000000000110000 manual=000000000000000010000 preserved=000000000000000110000",
+  "l0": "PROVEN",
+  "metrics": {
+    "status": "PASS",
+    "area_um2": 2050.062,
+    "comb_area_um2": 774.06,
+    "seq_area_um2": 1276.002,
+    "seq_ratio": 0.6224,
+    "cell_count": 816,
+    "depth_ltp": 10,
+    "delay_ps": 438.89,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFF_X1",
+        201,
+        908.922
+      ],
+      [
+        "DFFR_X1",
+        69,
+        367.08
+      ],
+      [
+        "XNOR2_X1",
+        109,
+        173.964
+      ],
+      [
+        "XOR2_X1",
+        79,
+        126.084
+      ],
+      [
+        "MUX2_X1",
+        59,
+        109.858
+      ],
+      [
+        "NAND2_X1",
+        76,
+        60.648
+      ],
+      [
+        "AOI21_X1",
+        30,
+        31.92
+      ],
+      [
+        "NOR2_X1",
+        30,
+        23.94
+      ]
+    ]
+  },
+  "j": 0.6365572771313435,
+  "manual": {
+    "pass": true,
+    "status": "PROVEN",
+    "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)",
+    "synth": {
+      "status": "PASS",
+      "area_um2": 2050.062,
+      "depth_ltp": 10,
+      "delay_ps": 438.89,
+      "detail": "ok"
+    }
+  },
+  "preserved": {
+    "pass": true,
+    "status": "PROVEN",
+    "scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)",
+    "synth": {
+      "status": "PASS",
+      "area_um2": 2050.062,
+      "depth_ltp": 10,
+      "delay_ps": 438.89,
+      "detail": "ok"
+    }
+  },
+  "preserved_80_20": {
+    "status": "PROVEN",
+    "scope": "2state_post_reset_unbounded",
+    "detail": "PASS (smtbmc bitwuzla)"
+  },
+  "r1_bf148769_80_20": {
+    "status": "PROVEN",
+    "scope": "2state_post_reset_unbounded",
+    "detail": "PASS (smtbmc bitwuzla)"
+  },
+  "r2_fe886c80_p2_80_20": {
+    "status": "FAIL",
+    "scope": "2state_post_reset_unbounded",
+    "detail": "SBY counterexample found (smtbmc bitwuzla)"
+  }
+}
