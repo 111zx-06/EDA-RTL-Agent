@@ -1,0 +1,968 @@
+{
+  "case_id": "bypass_queue",
+  "top": "bypass_queue",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(6/6)",
+  "rounds_executed": 6,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 576.422,
+    "comb_area_um2": 299.782,
+    "seq_area_um2": 276.64,
+    "seq_ratio": 0.4799,
+    "cell_count": 262,
+    "depth_ltp": 7,
+    "delay_ps": 341.95,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFFR_X1",
+        52,
+        276.64
+      ],
+      [
+        "OAI22_X4",
+        9,
+        40.698
+      ],
+      [
+        "OAI22_X2",
+        15,
+        35.91
+      ],
+      [
+        "AOI21_X1",
+        28,
+        29.792
+      ],
+      [
+        "INV_X1",
+        41,
+        21.812
+      ],
+      [
+        "AOI222_X1",
+        8,
+        17.024
+      ],
+      [
+        "OAI21_X1",
+        14,
+        14.896
+      ],
+      [
+        "AOI221_X1",
+        8,
+        12.768
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r4_61066fa1",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v23_live_paired/blind/1/D/bypass_queue/candidates/r4_61066fa1.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "2state_post_reset_unbounded+bounded_4state_k4+sim_4state_seed_deadbeef+sim_4state_seed_13579bdf+sim_4state_seed_cafebabe + alt[PROVEN,PROVEN]",
+    "trust_tier": 1,
+    "area_um2": 486.78,
+    "delay_ps": 319.73,
+    "depth_ltp": 9,
+    "score_j": 0.70275,
+    "attempts": [
+      {
+        "cand_id": "r4_61066fa1",
+        "score_j": 0.7027,
+        "passed": true,
+        "parameter_results": [
+          {
+            "params": {
+              "W": 4
+            },
+            "status": "PROVEN",
+            "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+            "detail": "Formal equivalence proven (+ bounded check)"
+          },
+          {
+            "params": {
+              "W": 10
+            },
+            "status": "PROVEN",
+            "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+            "detail": "Formal equivalence proven (+ bounded check)"
+          }
+        ],
+        "verify_status": "PROVEN",
+        "proof_scope": "2state_post_reset_unbounded+bounded_4state_k4+sim_4state_seed_deadbeef+sim_4state_seed_13579bdf+sim_4state_seed_cafebabe + alt[PROVEN,PROVEN]"
+      }
+    ],
+    "detail": "Candidate r4_61066fa1 passed independent FinalVerifier (PROVEN)"
+  },
+  "agent_variant": "D",
+  "arithmetic": {},
+  "parameter_checks": [
+    {
+      "params": {
+        "W": 4
+      },
+      "status": "valid",
+      "ports": {
+        "clk": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "rst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "en_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "clr_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "push_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "pop_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "bypass_en_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "din_i": [
+          "input",
+          4,
+          0,
+          0,
+          0
+        ],
+        "dout_o": [
+          "output",
+          4,
+          0,
+          0,
+          0
+        ],
+        "dout_vld_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "empty_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "full_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "almost_full_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "count_o": [
+          "output",
+          3,
+          0,
+          0,
+          0
+        ],
+        "rw_conflict_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "observed": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "self_status": "PROVEN",
+      "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+      "reason": "Formal equivalence proven (+ bounded check)"
+    },
+    {
+      "params": {
+        "W": 10
+      },
+      "status": "valid",
+      "ports": {
+        "clk": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "rst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "en_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "clr_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "push_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "pop_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "bypass_en_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "din_i": [
+          "input",
+          10,
+          0,
+          0,
+          0
+        ],
+        "dout_o": [
+          "output",
+          10,
+          0,
+          0,
+          0
+        ],
+        "dout_vld_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "empty_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "full_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "almost_full_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "count_o": [
+          "output",
+          3,
+          0,
+          0,
+          0
+        ],
+        "rw_conflict_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "observed": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "self_status": "PROVEN",
+      "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+      "reason": "Formal equivalence proven (+ bounded check)"
+    },
+    {
+      "params": {
+        "W": 7
+      },
+      "status": "unverified",
+      "ports": {
+        "clk": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "rst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "en_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "clr_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "push_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "pop_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "bypass_en_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "din_i": [
+          "input",
+          7,
+          0,
+          0,
+          0
+        ],
+        "dout_o": [
+          "output",
+          7,
+          0,
+          0,
+          0
+        ],
+        "dout_vld_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "empty_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "full_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "almost_full_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "count_o": [
+          "output",
+          3,
+          0,
+          0,
+          0
+        ],
+        "rw_conflict_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "observed": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "reason": "self-check limit"
+    },
+    {
+      "params": {
+        "W": 9
+      },
+      "status": "unverified",
+      "ports": {
+        "clk": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "rst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "en_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "clr_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "push_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "pop_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "bypass_en_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "din_i": [
+          "input",
+          9,
+          0,
+          0,
+          0
+        ],
+        "dout_o": [
+          "output",
+          9,
+          0,
+          0,
+          0
+        ],
+        "dout_vld_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "empty_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "full_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "almost_full_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "count_o": [
+          "output",
+          3,
+          0,
+          0,
+          0
+        ],
+        "rw_conflict_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "observed": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "reason": "self-check limit"
+    }
+  ],
+  "events": [
+    {
+      "round": 1,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (abc pdr)",
+        "first_diff_time": 50,
+        "diff_ports": [
+          "dout_o",
+          "observed"
+        ],
+        "lines": [
+          "step_t=30: IN[clk=1, rst_n=1, en_i=1, clr_i=0, push_i=1, pop_i=1, bypass_en_i=0, din_i=00000000] | OUT(gold/cand)[dout_o:00000000/00000000, observed:1/1]",
+          "step_t=40: IN[clk=1, rst_n=1, en_i=1, clr_i=0, push_i=1, pop_i=1, bypass_en_i=0, din_i=00000000] | OUT(gold/cand)[dout_o:00000001/00000001, observed:0/0]",
+          "step_t=50: IN[clk=1, rst_n=1, en_i=0, clr_i=0, push_i=0, pop_i=0, bypass_en_i=0, din_i=00000000] | OUT(gold/cand)[dout_o:00000000/00000001, observed:1/0] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "cand_id": "r1_abdd4e51",
+      "decision": {
+        "round": 1,
+        "strategy": "state_reg_pruning",
+        "status": "PROVEN(BEST)",
+        "area": 537.32,
+        "delay": 359.06,
+        "d_area_pct": -6.78,
+        "d_delay_pct": 5.0,
+        "drag_dim": "delay",
+        "crit_summary": "count_o [0]->reg:count_o[2].D(6g,ltp=7)",
+        "score_j": 0.7811,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.78109,
+      "rescue": false,
+      "elapsed": 16.119,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.329
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.517
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          1.107
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (abc pdr)",
+        "first_diff_time": 30,
+        "diff_ports": [
+          "observed"
+        ],
+        "lines": [
+          "step_t=10: IN[clk=1, rst_n=1, en_i=1, clr_i=0, push_i=1, pop_i=1, bypass_en_i=0, din_i=00000000] | OUT(gold/cand)[observed:1/1]",
+          "step_t=20: IN[clk=1, rst_n=1, en_i=1, clr_i=0, push_i=1, pop_i=1, bypass_en_i=0, din_i=00000100] | OUT(gold/cand)[observed:0/0]",
+          "step_t=30: IN[clk=1, rst_n=1, en_i=1, clr_i=0, push_i=1, pop_i=1, bypass_en_i=0, din_i=00000100] | OUT(gold/cand)[observed:0/1] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (abc pdr)",
+        "first_diff_time": 30,
+        "diff_ports": [
+          "observed"
+        ],
+        "lines": [
+          "step_t=10: IN[clk=1, rst_n=1, en_i=1, clr_i=0, push_i=1, pop_i=1, bypass_en_i=0, din_i=00000000] | OUT(gold/cand)[observed:1/1]",
+          "step_t=20: IN[clk=1, rst_n=1, en_i=1, clr_i=0, push_i=1, pop_i=1, bypass_en_i=1, din_i=00000000] | OUT(gold/cand)[observed:0/0]",
+          "step_t=30: IN[clk=1, rst_n=1, en_i=0, clr_i=0, push_i=0, pop_i=0, bypass_en_i=0, din_i=00000000] | OUT(gold/cand)[observed:0/1] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "abandon",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (abc pdr)",
+        "first_diff_time": 30,
+        "diff_ports": [
+          "observed"
+        ],
+        "lines": [
+          "step_t=10: IN[clk=1, rst_n=1, en_i=1, clr_i=0, push_i=1, pop_i=0, bypass_en_i=1, din_i=00000001] | OUT(gold/cand)[observed:1/1]",
+          "step_t=20: IN[clk=1, rst_n=1, en_i=1, clr_i=0, push_i=1, pop_i=1, bypass_en_i=0, din_i=00000001] | OUT(gold/cand)[observed:0/0]",
+          "step_t=30: IN[clk=1, rst_n=1, en_i=0, clr_i=0, push_i=0, pop_i=0, bypass_en_i=0, din_i=00000000] | OUT(gold/cand)[observed:1/0] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "mux_tree_restructure",
+      "cand_id": "r2_bba7dffe",
+      "decision": {
+        "round": 2,
+        "strategy": "mux_tree_restructure",
+        "status": "FAIL(SEQ_NEQ)",
+        "note": "SBY counterexample found (abc pdr)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 29.51,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.335
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.505
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "FAIL",
+          0.861
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "fsm_encoding_opt",
+      "cand_id": "r3_280ce98d",
+      "decision": {
+        "round": 3,
+        "strategy": "fsm_encoding_opt",
+        "status": "PROVEN(BEST)",
+        "area": 522.424,
+        "delay": 366.15,
+        "d_area_pct": -9.37,
+        "d_delay_pct": 7.08,
+        "drag_dim": "delay",
+        "crit_summary": "count_o [0]->reg:count_o[2].D(8g,ltp=9)",
+        "score_j": 0.7744,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.77439,
+      "rescue": false,
+      "elapsed": 37.511,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.314
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.519
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          0.958
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "resource_sharing_cse",
+      "cand_id": "r4_61066fa1",
+      "decision": {
+        "round": 4,
+        "strategy": "resource_sharing_cse",
+        "status": "PROVEN(BEST)",
+        "area": 486.78,
+        "delay": 319.73,
+        "d_area_pct": -15.55,
+        "d_delay_pct": -6.5,
+        "drag_dim": "delay",
+        "crit_summary": "count_o [1]->reg:slot3[7].D(8g,ltp=9)",
+        "score_j": 0.7027,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.70275,
+      "rescue": false,
+      "elapsed": 46.015,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.33
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.441
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          1.639
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 5,
+      "strategy": "cond_arith_refactor",
+      "cand_id": "r5_7c0ac4c1",
+      "decision": {
+        "round": 5,
+        "strategy": "cond_arith_refactor",
+        "status": "PROVEN(POOL)",
+        "area": 485.45,
+        "delay": 360.56,
+        "d_area_pct": -15.78,
+        "d_delay_pct": 5.44,
+        "drag_dim": "delay",
+        "crit_summary": "count_o [1]->reg:count_o[2].D(4g,ltp=8)",
+        "score_j": 0.7374,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.73742,
+      "rescue": false,
+      "elapsed": 54.642,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.331
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.468
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          1.419
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 6,
+      "strategy": "safe_equiv_cleanup",
+      "cand_id": "r6_f3965dbf",
+      "decision": {
+        "round": 6,
+        "strategy": "safe_equiv_cleanup",
+        "status": "PROVEN(POOL)",
+        "area": 503.006,
+        "delay": 350.1,
+        "d_area_pct": -12.74,
+        "d_delay_pct": 2.38,
+        "drag_dim": "delay",
+        "crit_summary": "count_o [0]->reg:slot1[7].D(7g,ltp=8)",
+        "score_j": 0.7435,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.74347,
+      "rescue": false,
+      "elapsed": 62.49,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.359
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.463
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          1.433
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 34962,
+    "completion_tokens": 11926,
+    "total_tokens": 46888,
+    "est_cost_cny": 0.16533
+  },
+  "elapsed_seconds": 69.932,
+  "llm_calls_used": 9,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "status": "PROVEN(BEST)",
+      "area": 537.32,
+      "delay": 359.06,
+      "d_area_pct": -6.78,
+      "d_delay_pct": 5.0,
+      "drag_dim": "delay",
+      "crit_summary": "count_o [0]->reg:count_o[2].D(6g,ltp=7)",
+      "score_j": 0.7811,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "mux_tree_restructure",
+      "status": "FAIL(SEQ_NEQ)",
+      "note": "SBY counterexample found (abc pdr)"
+    },
+    {
+      "round": 3,
+      "strategy": "fsm_encoding_opt",
+      "status": "PROVEN(BEST)",
+      "area": 522.424,
+      "delay": 366.15,
+      "d_area_pct": -9.37,
+      "d_delay_pct": 7.08,
+      "drag_dim": "delay",
+      "crit_summary": "count_o [0]->reg:count_o[2].D(8g,ltp=9)",
+      "score_j": 0.7744,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "resource_sharing_cse",
+      "status": "PROVEN(BEST)",
+      "area": 486.78,
+      "delay": 319.73,
+      "d_area_pct": -15.55,
+      "d_delay_pct": -6.5,
+      "drag_dim": "delay",
+      "crit_summary": "count_o [1]->reg:slot3[7].D(8g,ltp=9)",
+      "score_j": 0.7027,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 5,
+      "strategy": "cond_arith_refactor",
+      "status": "PROVEN(POOL)",
+      "area": 485.45,
+      "delay": 360.56,
+      "d_area_pct": -15.78,
+      "d_delay_pct": 5.44,
+      "drag_dim": "delay",
+      "crit_summary": "count_o [1]->reg:count_o[2].D(4g,ltp=8)",
+      "score_j": 0.7374,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 6,
+      "strategy": "safe_equiv_cleanup",
+      "status": "PROVEN(POOL)",
+      "area": 503.006,
+      "delay": 350.1,
+      "d_area_pct": -12.74,
+      "d_delay_pct": 2.38,
+      "drag_dim": "delay",
+      "crit_summary": "count_o [0]->reg:slot1[7].D(7g,ltp=8)",
+      "score_j": 0.7435,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v23_live_paired/blind/1/D/bypass_queue/optimized.v"
+}

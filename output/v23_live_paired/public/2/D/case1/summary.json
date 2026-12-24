@@ -1,0 +1,319 @@
+{
+  "case_id": "case1",
+  "top": "barrel_shifter",
+  "is_sequential": false,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(4/4)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 45.752,
+    "comb_area_um2": 45.752,
+    "seq_area_um2": 0.0,
+    "seq_ratio": 0.0,
+    "cell_count": 31,
+    "depth_ltp": 5,
+    "delay_ps": 213.25,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "MUX2_X1",
+        10,
+        18.62
+      ],
+      [
+        "MUX2_X2",
+        5,
+        11.97
+      ],
+      [
+        "NOR2_X1",
+        3,
+        2.394
+      ],
+      [
+        "NOR3_X1",
+        2,
+        2.128
+      ],
+      [
+        "BUF_X4",
+        1,
+        1.862
+      ],
+      [
+        "NAND2_X1",
+        2,
+        1.596
+      ],
+      [
+        "AND2_X1",
+        1,
+        1.064
+      ],
+      [
+        "AOI21_X1",
+        1,
+        1.064
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r4_7d968e90",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v23_live_paired/public/2/D/case1/candidates/r4_7d968e90.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "unified_eval(sby:PASS, eqy:PASS; unified:PASS, official:PASS)",
+    "trust_tier": 1,
+    "area_um2": 44.156,
+    "delay_ps": 214.26,
+    "depth_ltp": 5,
+    "score_j": 0.78398,
+    "attempts": [
+      {
+        "cand_id": "r4_7d968e90",
+        "score_j": 0.784,
+        "passed": true,
+        "parameter_results": [],
+        "verify_status": "PROVEN",
+        "proof_scope": "unified_eval(sby:PASS, eqy:PASS; unified:PASS, official:PASS)"
+      }
+    ],
+    "detail": "Candidate r4_7d968e90 passed independent FinalVerifier (PROVEN)"
+  },
+  "agent_variant": "D",
+  "arithmetic": {},
+  "parameter_checks": [],
+  "events": [
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "mux_tree_restructure",
+      "cand_id": "r1_b930ae4c",
+      "decision": {
+        "round": 1,
+        "strategy": "mux_tree_restructure",
+        "status": "PROVEN(BEST)",
+        "area": 44.954,
+        "delay": 215.7,
+        "d_area_pct": -1.74,
+        "d_delay_pct": 1.15,
+        "drag_dim": "delay",
+        "crit_summary": "ctrl [0]->out [0](4g,ltp=5)",
+        "score_j": 0.7947,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.79473,
+      "rescue": false,
+      "elapsed": 5.783,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.298
+        ],
+        "l1_comb_fraig": [
+          "PROVEN",
+          0.14
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "COMB_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "COMB_NEQ",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_comb_fraig",
+        "first_diff_time": 0,
+        "diff_ports": [
+          "out"
+        ],
+        "lines": [
+          "IN[ctrl=110, in=10010000] <-- FIRST_DIFF",
+          "OUT(gold/cand)[out:00000010/00000000*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "COMB_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "COMB_NEQ",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_comb_fraig",
+        "first_diff_time": 0,
+        "diff_ports": [
+          "out"
+        ],
+        "lines": [
+          "IN[ctrl=110, in=01001111] <-- FIRST_DIFF",
+          "OUT(gold/cand)[out:00000001/00000100*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "safe_equiv_cleanup",
+      "cand_id": "r2_460dc50a",
+      "decision": {
+        "round": 2,
+        "strategy": "safe_equiv_cleanup",
+        "status": "PROVEN(POOL)",
+        "area": 45.752,
+        "delay": 214.56,
+        "d_area_pct": 0.0,
+        "d_delay_pct": 0.61,
+        "drag_dim": "delay",
+        "crit_summary": "ctrl [1]->out [1](4g,ltp=5)",
+        "score_j": 0.8018,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.80184,
+      "rescue": false,
+      "elapsed": 14.425,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.297
+        ],
+        "l1_comb_fraig": [
+          "PROVEN",
+          0.148
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "resource_sharing_cse",
+      "cand_id": "r3_d1f78b66",
+      "decision": {
+        "round": 3,
+        "strategy": "resource_sharing_cse",
+        "status": "PROVEN(POOL)",
+        "area": 53.732,
+        "delay": 191.54,
+        "d_area_pct": 17.44,
+        "d_delay_pct": -10.18,
+        "drag_dim": "area",
+        "crit_summary": "ctrl [0]->out [2](3g,ltp=5)",
+        "score_j": 0.8567,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.85667,
+      "rescue": false,
+      "elapsed": 19.467,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.302
+        ],
+        "l1_comb_fraig": [
+          "PROVEN",
+          0.144
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "cond_arith_refactor",
+      "cand_id": "r4_7d968e90",
+      "decision": {
+        "round": 4,
+        "strategy": "cond_arith_refactor",
+        "status": "PROVEN(BEST)",
+        "area": 44.156,
+        "delay": 214.26,
+        "d_area_pct": -3.49,
+        "d_delay_pct": 0.47,
+        "drag_dim": "delay",
+        "crit_summary": "ctrl [0]->out [0](4g,ltp=5)",
+        "score_j": 0.784,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.78398,
+      "rescue": false,
+      "elapsed": 22.512,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.297
+        ],
+        "l1_comb_fraig": [
+          "PROVEN",
+          0.148
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 15517,
+    "completion_tokens": 4039,
+    "total_tokens": 19556,
+    "est_cost_cny": 0.06335
+  },
+  "elapsed_seconds": 26.121,
+  "llm_calls_used": 6,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "mux_tree_restructure",
+      "status": "PROVEN(BEST)",
+      "area": 44.954,
+      "delay": 215.7,
+      "d_area_pct": -1.74,
+      "d_delay_pct": 1.15,
+      "drag_dim": "delay",
+      "crit_summary": "ctrl [0]->out [0](4g,ltp=5)",
+      "score_j": 0.7947,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "safe_equiv_cleanup",
+      "status": "PROVEN(POOL)",
+      "area": 45.752,
+      "delay": 214.56,
+      "d_area_pct": 0.0,
+      "d_delay_pct": 0.61,
+      "drag_dim": "delay",
+      "crit_summary": "ctrl [1]->out [1](4g,ltp=5)",
+      "score_j": 0.8018,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 3,
+      "strategy": "resource_sharing_cse",
+      "status": "PROVEN(POOL)",
+      "area": 53.732,
+      "delay": 191.54,
+      "d_area_pct": 17.44,
+      "d_delay_pct": -10.18,
+      "drag_dim": "area",
+      "crit_summary": "ctrl [0]->out [2](3g,ltp=5)",
+      "score_j": 0.8567,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "cond_arith_refactor",
+      "status": "PROVEN(BEST)",
+      "area": 44.156,
+      "delay": 214.26,
+      "d_area_pct": -3.49,
+      "d_delay_pct": 0.47,
+      "drag_dim": "delay",
+      "crit_summary": "ctrl [0]->out [0](4g,ltp=5)",
+      "score_j": 0.784,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v23_live_paired/public/2/D/case1/optimized.v"
+}

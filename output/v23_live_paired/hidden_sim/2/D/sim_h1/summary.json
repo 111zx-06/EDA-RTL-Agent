@@ -1,0 +1,753 @@
+{
+  "case_id": "sim_h1",
+  "top": "pipe_mac_alu",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "patience_exhausted(no_improve_streak=4)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 997.5,
+    "comb_area_um2": 609.14,
+    "seq_area_um2": 388.36,
+    "seq_ratio": 0.3893,
+    "cell_count": 575,
+    "depth_ltp": 19,
+    "delay_ps": 793.46,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFFR_X1",
+        73,
+        388.36
+      ],
+      [
+        "XNOR2_X1",
+        59,
+        94.164
+      ],
+      [
+        "MUX2_X1",
+        36,
+        67.032
+      ],
+      [
+        "OAI21_X1",
+        52,
+        55.328
+      ],
+      [
+        "NAND2_X1",
+        69,
+        55.062
+      ],
+      [
+        "AOI21_X1",
+        37,
+        39.368
+      ],
+      [
+        "XOR2_X1",
+        22,
+        35.112
+      ],
+      [
+        "NOR2_X1",
+        42,
+        33.516
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "gold",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v23_frozen_d/tests/fixtures/hidden_sim/sim_h1.v",
+    "delivered_is_gold": true,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "gold_baseline",
+    "trust_tier": 1,
+    "area_um2": 997.5,
+    "delay_ps": 793.46,
+    "depth_ltp": 19,
+    "score_j": 0.8,
+    "attempts": [],
+    "detail": "Delivered immutable Gold baseline (no surviving superior candidate)"
+  },
+  "agent_variant": "D",
+  "arithmetic": {},
+  "parameter_checks": [
+    {
+      "params": {
+        "W": 8
+      },
+      "status": "valid",
+      "ports": {
+        "clk_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "arst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "in_vld": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_sel": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "use_acc": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_a": [
+          "input",
+          8,
+          0,
+          0,
+          0
+        ],
+        "op_b": [
+          "input",
+          8,
+          0,
+          0,
+          0
+        ],
+        "out_vld": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "out_sum": [
+          "output",
+          8,
+          0,
+          0,
+          0
+        ],
+        "out_ovf": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "self_status": "PROVEN",
+      "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+      "reason": "Formal equivalence proven (+ bounded check)"
+    },
+    {
+      "params": {
+        "W": 20
+      },
+      "status": "valid",
+      "ports": {
+        "clk_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "arst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "in_vld": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_sel": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "use_acc": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_a": [
+          "input",
+          20,
+          0,
+          0,
+          0
+        ],
+        "op_b": [
+          "input",
+          20,
+          0,
+          0,
+          0
+        ],
+        "out_vld": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "out_sum": [
+          "output",
+          20,
+          0,
+          0,
+          0
+        ],
+        "out_ovf": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "self_status": "PROVEN",
+      "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+      "reason": "Formal equivalence proven (+ bounded check)"
+    },
+    {
+      "params": {
+        "W": 14
+      },
+      "status": "unverified",
+      "ports": {
+        "clk_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "arst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "in_vld": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_sel": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "use_acc": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_a": [
+          "input",
+          14,
+          0,
+          0,
+          0
+        ],
+        "op_b": [
+          "input",
+          14,
+          0,
+          0,
+          0
+        ],
+        "out_vld": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "out_sum": [
+          "output",
+          14,
+          0,
+          0,
+          0
+        ],
+        "out_ovf": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "reason": "self-check limit"
+    },
+    {
+      "params": {
+        "W": 18
+      },
+      "status": "unverified",
+      "ports": {
+        "clk_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "arst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "in_vld": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_sel": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "use_acc": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_a": [
+          "input",
+          18,
+          0,
+          0,
+          0
+        ],
+        "op_b": [
+          "input",
+          18,
+          0,
+          0,
+          0
+        ],
+        "out_vld": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "out_sum": [
+          "output",
+          18,
+          0,
+          0,
+          0
+        ],
+        "out_ovf": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "reason": "self-check limit"
+    }
+  ],
+  "events": [
+    {
+      "round": 1,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_ovf"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/1] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_ovf"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:1/0] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "abandon",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_ovf"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:1/0] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "cand_id": "r1_f563e7fc",
+      "decision": {
+        "round": 1,
+        "strategy": "state_reg_pruning",
+        "status": "FAIL(SEQ_NEQ)",
+        "note": "SBY counterexample found (smtbmc bitwuzla)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 17.072,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.311
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.425
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "FAIL",
+          0.656
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_sum"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_sum:0000000000000000/0000000000000000]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_sum:0000000000000000/0000000000000000]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_sum:0000000000000000/1000000000000000] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "abandon",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_sum"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_sum:0000000000000000/0000000000000000]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_sum:0000000000000000/0000000000000000]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_sum:0000000000000000/1000000000000000] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "mux_tree_restructure",
+      "cand_id": "r2_8df94e22",
+      "decision": {
+        "round": 2,
+        "strategy": "mux_tree_restructure",
+        "status": "FAIL(SEQ_NEQ)",
+        "note": "SBY counterexample found (smtbmc bitwuzla)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 25.184,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.314
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.432
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "FAIL",
+          0.635
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_ovf"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/1] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_ovf"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:1/0] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "abandon",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_ovf"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/1] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "cand_id": "r3_c21d17cb",
+      "decision": {
+        "round": 3,
+        "strategy": "carry_chain_prefix_tree",
+        "status": "FAIL(SEQ_NEQ)",
+        "note": "SBY counterexample found (smtbmc bitwuzla)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 39.227,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.373
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.534
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "FAIL",
+          0.739
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_ovf"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/1] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "abandon",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_ovf"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/1] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "carry_select_precompute",
+      "cand_id": "r4_1176be38",
+      "decision": {
+        "round": 4,
+        "strategy": "carry_select_precompute",
+        "status": "FAIL(SEQ_NEQ)",
+        "note": "SBY counterexample found (smtbmc bitwuzla)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 53.176,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.335
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.455
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "FAIL",
+          0.684
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 34714,
+    "completion_tokens": 10856,
+    "total_tokens": 45570,
+    "est_cost_cny": 0.15628
+  },
+  "elapsed_seconds": 53.189,
+  "llm_calls_used": 10,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "status": "FAIL(SEQ_NEQ)",
+      "note": "SBY counterexample found (smtbmc bitwuzla)"
+    },
+    {
+      "round": 2,
+      "strategy": "mux_tree_restructure",
+      "status": "FAIL(SEQ_NEQ)",
+      "note": "SBY counterexample found (smtbmc bitwuzla)"
+    },
+    {
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "FAIL(SEQ_NEQ)",
+      "note": "SBY counterexample found (smtbmc bitwuzla)"
+    },
+    {
+      "round": 4,
+      "strategy": "carry_select_precompute",
+      "status": "FAIL(SEQ_NEQ)",
+      "note": "SBY counterexample found (smtbmc bitwuzla)"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v23_live_paired/hidden_sim/2/D/sim_h1/optimized.v"
+}

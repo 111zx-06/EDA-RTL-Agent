@@ -1,0 +1,454 @@
+{
+  "case_id": "opcode_mac",
+  "top": "opcode_mac",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "patience_exhausted(no_improve_streak=3)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 935.256,
+    "comb_area_um2": 669.256,
+    "seq_area_um2": 266.0,
+    "seq_ratio": 0.2844,
+    "cell_count": 606,
+    "depth_ltp": 20,
+    "delay_ps": 788.39,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFFR_X1",
+        49,
+        260.68
+      ],
+      [
+        "NAND2_X1",
+        72,
+        57.456
+      ],
+      [
+        "XNOR2_X1",
+        36,
+        57.456
+      ],
+      [
+        "AOI21_X1",
+        53,
+        56.392
+      ],
+      [
+        "OAI21_X1",
+        37,
+        39.368
+      ],
+      [
+        "MUX2_X1",
+        21,
+        39.102
+      ],
+      [
+        "XOR2_X1",
+        19,
+        30.324
+      ],
+      [
+        "NOR2_X1",
+        35,
+        27.93
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r1_9b3e73cc",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v23_live_paired/blind/1/V23/opcode_mac/candidates/r1_9b3e73cc.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "2state_post_reset_unbounded+bounded_4state_k4+sim_4state_seed_deadbeef+sim_4state_seed_13579bdf+sim_4state_seed_cafebabe",
+    "trust_tier": 1,
+    "area_um2": 750.386,
+    "delay_ps": 1024.64,
+    "depth_ltp": 23,
+    "score_j": 0.79106,
+    "attempts": [
+      {
+        "cand_id": "r1_9b3e73cc",
+        "score_j": 0.7911,
+        "passed": true,
+        "parameter_results": [],
+        "checks": {
+          "l0_lint": {
+            "status": "PROVEN",
+            "scope": "l0_clean",
+            "seconds": 0.336
+          },
+          "l1a_clk2ff_bmc": {
+            "status": "BOUNDED_PASS",
+            "scope": "bounded_4state_k4",
+            "seconds": 0.673
+          },
+          "l1b_sby_prove_abc_pdr": {
+            "status": "PROVEN",
+            "scope": "2state_post_reset_unbounded",
+            "seconds": 0.988
+          },
+          "l2_sim_s0": {
+            "status": "SIM_PASS",
+            "scope": "sim_4state_seed_deadbeef",
+            "seconds": 0.286
+          },
+          "l2_sim_s1": {
+            "status": "SIM_PASS",
+            "scope": "sim_4state_seed_13579bdf",
+            "seconds": 0.362
+          },
+          "l2_sim_s2": {
+            "status": "SIM_PASS",
+            "scope": "sim_4state_seed_cafebabe",
+            "seconds": 0.288
+          }
+        },
+        "verify_status": "PROVEN",
+        "proof_scope": "2state_post_reset_unbounded+bounded_4state_k4+sim_4state_seed_deadbeef+sim_4state_seed_13579bdf+sim_4state_seed_cafebabe"
+      }
+    ],
+    "detail": "Candidate r1_9b3e73cc passed independent FinalVerifier (PROVEN)"
+  },
+  "agent_variant": "D",
+  "final_checks_completed": 1,
+  "gold_reason": null,
+  "arithmetic": {},
+  "parameter_checks": [],
+  "events": [
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "parent": "gold",
+      "cand_hash": "9b3e73cc352cb95b62b22533cef4a91154b89135df4516a594203653c07dee64",
+      "repair": 0,
+      "mode": "beam",
+      "local": false,
+      "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        3580,
+        2341
+      ],
+      "stop": "",
+      "streak": 0,
+      "cand_id": "r1_9b3e73cc",
+      "decision": {
+        "round": 1,
+        "strategy": "state_reg_pruning",
+        "status": "PROVEN(BEST)",
+        "area": 750.386,
+        "delay": 1024.64,
+        "d_area_pct": -19.77,
+        "d_delay_pct": 29.97,
+        "drag_dim": "delay",
+        "crit_summary": "b_s1 [1]->reg:zero_o.D(22g,ltp=23)",
+        "score_j": 0.7911,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.79106,
+      "rescue": false,
+      "elapsed": 10.235,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.314
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.637
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          0.896
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "cand_hash": "7e34caaa84bff0b500c338164605ddbaba6ae2f0bc1a7c00d86562bbac23680e",
+      "repair": 0,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.329
+        ],
+        "l1a_clk2ff_bmc": [
+          "FAIL",
+          0.561
+        ]
+      },
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1a_clk2ff_bmc",
+        "first_diff_time": 4,
+        "diff_ports": [
+          "res_o"
+        ],
+        "lines": [
+          "step=3: IN[clk=0, clr_acc_i=0, en_i=1, in_vld_i=0, op_a_i=00000000, op_b_i=00000000, opcode_i=000, rst_n=1]",
+          "step=3: OUT(gold/cand)[res_o:xxxxxxxxxxxx/xxxxxxxxxxxx]",
+          "step=4: IN[clk=1, clr_acc_i=0, en_i=1, in_vld_i=1, op_a_i=00000000, op_b_i=00000000, opcode_i=000, rst_n=1] <-- FIRST_DIFF",
+          "step=4: OUT(gold/cand)[res_o:000000101000/000100100000*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "mux_tree_restructure",
+      "parent": "gold",
+      "cand_hash": "7e34caaa84bff0b500c338164605ddbaba6ae2f0bc1a7c00d86562bbac23680e",
+      "repair": 1,
+      "mode": "beam",
+      "local": false,
+      "scope": "bounded_4state_k4",
+      "round_calls": 2,
+      "cumulative_tokens": [
+        12056,
+        6297
+      ],
+      "stop": "",
+      "streak": 1,
+      "cand_id": "r2_7e34caaa",
+      "decision": {
+        "round": 2,
+        "strategy": "mux_tree_restructure",
+        "status": "PATCH_TRUNCATED",
+        "note": "patch#1 finish=length: Truncated patch"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 20.785,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.329
+        ],
+        "l1a_clk2ff_bmc": [
+          "FAIL",
+          0.561
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "kind": "counterexample",
+      "cand_hash": "03976d50e872b5c3999d0913caa01d7e73a650ea0a0da2a416cd35218f771baf",
+      "repair": 0,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.354
+        ],
+        "l1a_clk2ff_bmc": [
+          "FAIL",
+          0.662
+        ]
+      },
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1a_clk2ff_bmc",
+        "first_diff_time": 4,
+        "diff_ports": [
+          "carry_o",
+          "sat_o"
+        ],
+        "lines": [
+          "step=3: IN[clk=0, clr_acc_i=0, en_i=1, in_vld_i=1, op_a_i=00000000, op_b_i=00000000, opcode_i=100, rst_n=1]",
+          "step=3: OUT(gold/cand)[carry_o:x/x, sat_o:x/x]",
+          "step=4: IN[clk=1, clr_acc_i=0, en_i=1, in_vld_i=0, op_a_i=00000000, op_b_i=00000000, opcode_i=000, rst_n=1] <-- FIRST_DIFF",
+          "step=4: OUT(gold/cand)[carry_o:x/0*, sat_o:x/0*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "kind": "counterexample",
+      "cand_hash": "a0765ee8b7464102c95d346444219c026866a08ae9847f6a0c4003e8d04ec39b",
+      "repair": 1,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.358
+        ],
+        "l1a_clk2ff_bmc": [
+          "FAIL",
+          0.646
+        ]
+      },
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1a_clk2ff_bmc",
+        "first_diff_time": 4,
+        "diff_ports": [
+          "carry_o"
+        ],
+        "lines": [
+          "step=3: IN[clk=0, clr_acc_i=0, en_i=1, in_vld_i=1, op_a_i=00000000, op_b_i=00000000, opcode_i=101, rst_n=1]",
+          "step=3: OUT(gold/cand)[carry_o:x/x]",
+          "step=4: IN[clk=1, clr_acc_i=0, en_i=1, in_vld_i=1, op_a_i=00000000, op_b_i=00000000, opcode_i=000, rst_n=1] <-- FIRST_DIFF",
+          "step=4: OUT(gold/cand)[carry_o:x/0*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "kind": "counterexample",
+      "cand_hash": "410970ca8da5139235a27e765dbc696eb85dbc06f35f5fac689d29b9065f1545",
+      "repair": 2,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.332
+        ],
+        "l1a_clk2ff_bmc": [
+          "FAIL",
+          0.678
+        ]
+      },
+      "failure": "SEQ_NEQ",
+      "action": "abandon",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1a_clk2ff_bmc",
+        "first_diff_time": 4,
+        "diff_ports": [
+          "carry_o",
+          "sat_o"
+        ],
+        "lines": [
+          "step=3: IN[clk=0, clr_acc_i=0, en_i=1, in_vld_i=1, op_a_i=00000000, op_b_i=00000000, opcode_i=000, rst_n=1]",
+          "step=3: OUT(gold/cand)[carry_o:x/x, sat_o:x/x]",
+          "step=4: IN[clk=1, clr_acc_i=0, en_i=1, in_vld_i=1, op_a_i=00000000, op_b_i=00000010, opcode_i=010, rst_n=1] <-- FIRST_DIFF",
+          "step=4: OUT(gold/cand)[carry_o:x/0*, sat_o:x/0*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "parent": "gold",
+      "cand_hash": "410970ca8da5139235a27e765dbc696eb85dbc06f35f5fac689d29b9065f1545",
+      "repair": 2,
+      "mode": "search",
+      "local": false,
+      "scope": "bounded_4state_k4",
+      "round_calls": 3,
+      "cumulative_tokens": [
+        28250,
+        11236
+      ],
+      "stop": "",
+      "streak": 2,
+      "cand_id": "r3_03976d50",
+      "decision": {
+        "round": 3,
+        "strategy": "carry_chain_prefix_tree",
+        "status": "FAIL(SEQ_NEQ)",
+        "note": "Formal counterexample found in l1a_clk2ff_bmc"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 37.129,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.332
+        ],
+        "l1a_clk2ff_bmc": [
+          "FAIL",
+          0.678
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "local_sharing",
+      "parent": "gold",
+      "cand_hash": "",
+      "repair": 0,
+      "mode": "search",
+      "local": true,
+      "scope": "",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        30245,
+        27620
+      ],
+      "stop": "patience_exhausted(no_improve_streak=3)",
+      "streak": 3,
+      "cand_id": "",
+      "decision": {
+        "round": 4,
+        "strategy": "local_sharing",
+        "status": "PARSE_ERROR",
+        "note": "finish=length | head='<<<<<<< SEARCH         carry_comb  = alu_wide[12]; =======         carry_comb  = alu_wide[12]; >>>>>>> REPLACE <<<<<<< S'"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 68.238,
+      "checks": {}
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 30245,
+    "completion_tokens": 27620,
+    "total_tokens": 57865,
+    "est_cost_cny": 0.28145
+  },
+  "elapsed_seconds": 71.224,
+  "llm_calls_used": 7,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "status": "PROVEN(BEST)",
+      "area": 750.386,
+      "delay": 1024.64,
+      "d_area_pct": -19.77,
+      "d_delay_pct": 29.97,
+      "drag_dim": "delay",
+      "crit_summary": "b_s1 [1]->reg:zero_o.D(22g,ltp=23)",
+      "score_j": 0.7911,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "mux_tree_restructure",
+      "status": "PATCH_TRUNCATED",
+      "note": "patch#1 finish=length: Truncated patch"
+    },
+    {
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "FAIL(SEQ_NEQ)",
+      "note": "Formal counterexample found in l1a_clk2ff_bmc"
+    },
+    {
+      "round": 4,
+      "strategy": "local_sharing",
+      "status": "PARSE_ERROR",
+      "note": "finish=length | head='<<<<<<< SEARCH         carry_comb  = alu_wide[12]; =======         carry_comb  = alu_wide[12]; >>>>>>> REPLACE <<<<<<< S'"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v23_live_paired/blind/1/V23/opcode_mac/optimized.v"
+}

@@ -1,0 +1,336 @@
+{
+  "case_id": "case1",
+  "top": "barrel_shifter",
+  "is_sequential": false,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(4/4)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 45.752,
+    "comb_area_um2": 45.752,
+    "seq_area_um2": 0.0,
+    "seq_ratio": 0.0,
+    "cell_count": 31,
+    "depth_ltp": 5,
+    "delay_ps": 213.25,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "MUX2_X1",
+        10,
+        18.62
+      ],
+      [
+        "MUX2_X2",
+        5,
+        11.97
+      ],
+      [
+        "NOR2_X1",
+        3,
+        2.394
+      ],
+      [
+        "NOR3_X1",
+        2,
+        2.128
+      ],
+      [
+        "BUF_X4",
+        1,
+        1.862
+      ],
+      [
+        "NAND2_X1",
+        2,
+        1.596
+      ],
+      [
+        "AND2_X1",
+        1,
+        1.064
+      ],
+      [
+        "AOI21_X1",
+        1,
+        1.064
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r3_4ea1d4fa",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v23_live_paired/public/1/V23/case1/candidates/r3_4ea1d4fa.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "unified_eval(sby:PASS, eqy:PASS; unified:PASS, official:PASS)",
+    "trust_tier": 1,
+    "area_um2": 44.688,
+    "delay_ps": 214.26,
+    "depth_ltp": 5,
+    "score_j": 0.78979,
+    "attempts": [
+      {
+        "cand_id": "r3_4ea1d4fa",
+        "score_j": 0.7898,
+        "passed": true,
+        "parameter_results": [],
+        "checks": {},
+        "verify_status": "PROVEN",
+        "proof_scope": "unified_eval(sby:PASS, eqy:PASS; unified:PASS, official:PASS)"
+      }
+    ],
+    "detail": "Candidate r3_4ea1d4fa passed independent FinalVerifier (PROVEN)"
+  },
+  "agent_variant": "D",
+  "final_checks_completed": 1,
+  "gold_reason": null,
+  "arithmetic": {},
+  "parameter_checks": [],
+  "events": [
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "mux_tree_restructure",
+      "parent": "gold",
+      "cand_hash": "b6a75224b9e0f41ed2b32a66c7c9e4ac37588ffb23c31e82ed85cf34082ca14e",
+      "repair": 0,
+      "mode": "beam",
+      "local": false,
+      "scope": "2state_unbounded_xfree",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        2413,
+        778
+      ],
+      "stop": "",
+      "streak": 1,
+      "cand_id": "r1_b6a75224",
+      "decision": {
+        "round": 1,
+        "strategy": "mux_tree_restructure",
+        "status": "PROVEN(POOL)",
+        "area": 45.752,
+        "delay": 213.36,
+        "d_area_pct": 0.0,
+        "d_delay_pct": 0.05,
+        "drag_dim": "delay",
+        "crit_summary": "ctrl [2]->out [0](4g,ltp=5)",
+        "score_j": 0.8002,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.80015,
+      "rescue": false,
+      "elapsed": 5.232,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.319
+        ],
+        "l1_comb_fraig": [
+          "PROVEN",
+          0.146
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "safe_equiv_cleanup",
+      "parent": "gold",
+      "cand_hash": "1fe4b4822abcbb1fffd920164b5ca45c970061f0c2d1f32ac5033a8a8e88e94a",
+      "repair": 0,
+      "mode": "beam",
+      "local": false,
+      "scope": "2state_unbounded_xfree",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        4900,
+        1717
+      ],
+      "stop": "",
+      "streak": 1,
+      "cand_id": "r2_1fe4b482",
+      "decision": {
+        "round": 2,
+        "strategy": "safe_equiv_cleanup",
+        "status": "PROVEN(POOL)",
+        "area": 61.978,
+        "delay": 301.03,
+        "d_area_pct": 35.47,
+        "d_delay_pct": 41.16,
+        "drag_dim": "both",
+        "crit_summary": "ctrl [2]->out [0](8g,ltp=8)",
+        "score_j": 1.1008,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 1.10081,
+      "rescue": false,
+      "elapsed": 9.734,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.32
+        ],
+        "l1_comb_fraig": [
+          "PROVEN",
+          0.155
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "resource_sharing_cse",
+      "parent": "gold",
+      "cand_hash": "4ea1d4fa4fb09067e363868b706f55563a8ff446b684571c0795164d05786227",
+      "repair": 0,
+      "mode": "search",
+      "local": false,
+      "scope": "2state_unbounded_xfree",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        7437,
+        2191
+      ],
+      "stop": "",
+      "streak": 0,
+      "cand_id": "r3_4ea1d4fa",
+      "decision": {
+        "round": 3,
+        "strategy": "resource_sharing_cse",
+        "status": "PROVEN(BEST)",
+        "area": 44.688,
+        "delay": 214.26,
+        "d_area_pct": -2.33,
+        "d_delay_pct": 0.47,
+        "drag_dim": "delay",
+        "crit_summary": "ctrl [0]->out [0](4g,ltp=5)",
+        "score_j": 0.7898,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.78979,
+      "rescue": false,
+      "elapsed": 13.281,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.311
+        ],
+        "l1_comb_fraig": [
+          "PROVEN",
+          0.172
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "boolean_algebra_simplify",
+      "parent": "r3_4ea1d4fa",
+      "cand_hash": "eb7cd27d35fe1064ddac5807dc1b6c376fc7aca567a070c7285c2b7ec3ce8761",
+      "repair": 0,
+      "mode": "search",
+      "local": false,
+      "scope": "2state_unbounded_xfree",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        9153,
+        2879
+      ],
+      "stop": "max_rounds_reached(4/4)",
+      "streak": 1,
+      "cand_id": "r4_eb7cd27d",
+      "decision": {
+        "round": 4,
+        "strategy": "boolean_algebra_simplify",
+        "status": "PROVEN(POOL)",
+        "area": 46.55,
+        "delay": 213.25,
+        "d_area_pct": 1.74,
+        "d_delay_pct": 0.0,
+        "drag_dim": "area",
+        "crit_summary": "ctrl [2]->out [0](4g,ltp=5)",
+        "score_j": 0.8087,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.80872,
+      "rescue": false,
+      "elapsed": 17.312,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.32
+        ],
+        "l1_comb_fraig": [
+          "PROVEN",
+          0.136
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 9153,
+    "completion_tokens": 2879,
+    "total_tokens": 12032,
+    "est_cost_cny": 0.04134
+  },
+  "elapsed_seconds": 20.945,
+  "llm_calls_used": 4,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "mux_tree_restructure",
+      "status": "PROVEN(POOL)",
+      "area": 45.752,
+      "delay": 213.36,
+      "d_area_pct": 0.0,
+      "d_delay_pct": 0.05,
+      "drag_dim": "delay",
+      "crit_summary": "ctrl [2]->out [0](4g,ltp=5)",
+      "score_j": 0.8002,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "safe_equiv_cleanup",
+      "status": "PROVEN(POOL)",
+      "area": 61.978,
+      "delay": 301.03,
+      "d_area_pct": 35.47,
+      "d_delay_pct": 41.16,
+      "drag_dim": "both",
+      "crit_summary": "ctrl [2]->out [0](8g,ltp=8)",
+      "score_j": 1.1008,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 3,
+      "strategy": "resource_sharing_cse",
+      "status": "PROVEN(BEST)",
+      "area": 44.688,
+      "delay": 214.26,
+      "d_area_pct": -2.33,
+      "d_delay_pct": 0.47,
+      "drag_dim": "delay",
+      "crit_summary": "ctrl [0]->out [0](4g,ltp=5)",
+      "score_j": 0.7898,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "boolean_algebra_simplify",
+      "status": "PROVEN(POOL)",
+      "area": 46.55,
+      "delay": 213.25,
+      "d_area_pct": 1.74,
+      "d_delay_pct": 0.0,
+      "drag_dim": "area",
+      "crit_summary": "ctrl [2]->out [0](4g,ltp=5)",
+      "score_j": 0.8087,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v23_live_paired/public/1/V23/case1/optimized.v"
+}

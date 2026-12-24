@@ -1,0 +1,336 @@
+{
+  "case_id": "protocol_arbiter",
+  "top": "protocol_arbiter",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "patience_exhausted(no_improve_streak=4)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 389.424,
+    "comb_area_um2": 280.896,
+    "seq_area_um2": 108.528,
+    "seq_ratio": 0.2787,
+    "cell_count": 257,
+    "depth_ltp": 9,
+    "delay_ps": 383.98,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFF_X1",
+        24,
+        108.528
+      ],
+      [
+        "OAI21_X1",
+        32,
+        34.048
+      ],
+      [
+        "NAND2_X1",
+        33,
+        26.334
+      ],
+      [
+        "AOI21_X2",
+        11,
+        20.482
+      ],
+      [
+        "NOR2_X1",
+        24,
+        19.152
+      ],
+      [
+        "AOI21_X1",
+        17,
+        18.088
+      ],
+      [
+        "AOI22_X1",
+        9,
+        11.97
+      ],
+      [
+        "XOR2_X1",
+        7,
+        11.172
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "gold",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/tests/fixtures/hidden_blind_v23/protocol_arbiter.v",
+    "delivered_is_gold": true,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "gold_baseline",
+    "trust_tier": 1,
+    "area_um2": 389.424,
+    "delay_ps": 383.98,
+    "depth_ltp": 9,
+    "score_j": 0.8,
+    "attempts": [],
+    "detail": "Delivered immutable Gold baseline (no surviving superior candidate)"
+  },
+  "agent_variant": "D",
+  "arithmetic": {},
+  "parameter_checks": [],
+  "events": [
+    {
+      "round": 1,
+      "kind": "counterexample",
+      "failure": "X_STATE_MISMATCH",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_seq_4state_bmc",
+        "first_diff_time": 5,
+        "diff_ports": [
+          "grant_id_o",
+          "observed"
+        ],
+        "lines": [
+          "step=4: IN[burst_0=0, burst_1=1, burst_2=1, burst_3=1, clk=0, lock_0=0, lock_1=1, lock_2=0]",
+          "step=4: OUT(gold/cand)[grant_id_o:10/10, observed:0/0]",
+          "step=5: IN[burst_0=0, burst_1=1, burst_2=1, burst_3=1, clk=0, lock_0=1, lock_1=1, lock_2=0] <-- FIRST_DIFF",
+          "step=5: OUT(gold/cand)[grant_id_o:00/11*, observed:0/1*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "cmp_sub_fusion",
+      "cand_id": "r1_76b8b6a1",
+      "decision": {
+        "round": 1,
+        "strategy": "cmp_sub_fusion",
+        "status": "PATCH_TRUNCATED",
+        "note": "patch#1 finish=length: Truncated patch"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 13.443,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.345
+        ],
+        "l1_seq_4state_bmc": [
+          "FAIL",
+          1.001
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "X_STATE_MISMATCH",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_seq_4state_bmc",
+        "first_diff_time": 9,
+        "diff_ports": [
+          "grant_id_o",
+          "observed"
+        ],
+        "lines": [
+          "step=8: IN[burst_0=0, burst_1=0, burst_2=0, burst_3=0, clk=0, lock_0=0, lock_1=0, lock_2=0]",
+          "step=8: OUT(gold/cand)[grant_id_o:00/00, observed:0/0]",
+          "step=9: IN[burst_0=0, burst_1=0, burst_2=0, burst_3=0, clk=0, lock_0=0, lock_1=0, lock_2=0] <-- FIRST_DIFF",
+          "step=9: OUT(gold/cand)[grant_id_o:00/01*, observed:0/1*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "X_STATE_MISMATCH",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_seq_4state_bmc",
+        "first_diff_time": 10,
+        "diff_ports": [
+          "grant_id_o",
+          "observed"
+        ],
+        "lines": [
+          "step=9: IN[burst_0=0, burst_1=0, burst_2=0, burst_3=1, clk=0, lock_0=0, lock_1=1, lock_2=0]",
+          "step=9: OUT(gold/cand)[grant_id_o:00/00, observed:1/1]",
+          "step=10: IN[burst_0=0, burst_1=0, burst_2=0, burst_3=1, clk=0, lock_0=0, lock_1=0, lock_2=0] <-- FIRST_DIFF",
+          "step=10: OUT(gold/cand)[grant_id_o:00/01*, observed:0/1*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "resource_sharing_cse",
+      "cand_id": "r2_19a831eb",
+      "decision": {
+        "round": 2,
+        "strategy": "resource_sharing_cse",
+        "status": "BOUNDED_PASS(POOL)",
+        "area": 412.3,
+        "delay": 477.9,
+        "d_area_pct": 5.87,
+        "d_delay_pct": 24.46,
+        "drag_dim": "both",
+        "crit_summary": "rr_ptr [1]->reg:burst_cnt[1].D(12g,ltp=13)",
+        "score_j": 0.9028,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.90275,
+      "rescue": false,
+      "elapsed": 33.985,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.32
+        ],
+        "l1_seq_4state_bmc": [
+          "BOUNDED_PASS",
+          6.537
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.294
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "cond_arith_refactor",
+      "cand_id": "r3_8d717634",
+      "decision": {
+        "round": 3,
+        "strategy": "cond_arith_refactor",
+        "status": "BOUNDED_PASS(POOL)",
+        "area": 423.206,
+        "delay": 470.43,
+        "d_area_pct": 8.67,
+        "d_delay_pct": 22.51,
+        "drag_dim": "both",
+        "crit_summary": "rr_ptr [1]->reg:burst_cnt[1].D(13g,ltp=13)",
+        "score_j": 0.9109,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.91092,
+      "rescue": false,
+      "elapsed": 48.84,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.32
+        ],
+        "l1_seq_4state_bmc": [
+          "BOUNDED_PASS",
+          6.802
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.366
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "mux_tree_restructure",
+      "cand_id": "r4_d1f34fcc",
+      "decision": {
+        "round": 4,
+        "strategy": "mux_tree_restructure",
+        "status": "BOUNDED_PASS(POOL)",
+        "area": 375.06,
+        "delay": 501.7,
+        "d_area_pct": -3.69,
+        "d_delay_pct": 30.66,
+        "drag_dim": "delay",
+        "crit_summary": "rr_ptr [1]->reg:rr_ptr[1].D(8g,ltp=11)",
+        "score_j": 0.8735,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.87353,
+      "rescue": false,
+      "elapsed": 64.538,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.333
+        ],
+        "l1_seq_4state_bmc": [
+          "BOUNDED_PASS",
+          7.292
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.317
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 36296,
+    "completion_tokens": 13165,
+    "total_tokens": 49461,
+    "est_cost_cny": 0.17791
+  },
+  "elapsed_seconds": 64.55,
+  "llm_calls_used": 7,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "cmp_sub_fusion",
+      "status": "PATCH_TRUNCATED",
+      "note": "patch#1 finish=length: Truncated patch"
+    },
+    {
+      "round": 2,
+      "strategy": "resource_sharing_cse",
+      "status": "BOUNDED_PASS(POOL)",
+      "area": 412.3,
+      "delay": 477.9,
+      "d_area_pct": 5.87,
+      "d_delay_pct": 24.46,
+      "drag_dim": "both",
+      "crit_summary": "rr_ptr [1]->reg:burst_cnt[1].D(12g,ltp=13)",
+      "score_j": 0.9028,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 3,
+      "strategy": "cond_arith_refactor",
+      "status": "BOUNDED_PASS(POOL)",
+      "area": 423.206,
+      "delay": 470.43,
+      "d_area_pct": 8.67,
+      "d_delay_pct": 22.51,
+      "drag_dim": "both",
+      "crit_summary": "rr_ptr [1]->reg:burst_cnt[1].D(13g,ltp=13)",
+      "score_j": 0.9109,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "mux_tree_restructure",
+      "status": "BOUNDED_PASS(POOL)",
+      "area": 375.06,
+      "delay": 501.7,
+      "d_area_pct": -3.69,
+      "d_delay_pct": 30.66,
+      "drag_dim": "delay",
+      "crit_summary": "rr_ptr [1]->reg:rr_ptr[1].D(8g,ltp=11)",
+      "score_j": 0.8735,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v23_live_paired/blind/1/D/protocol_arbiter/optimized.v"
+}

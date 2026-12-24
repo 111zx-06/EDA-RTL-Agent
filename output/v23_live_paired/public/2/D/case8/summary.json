@@ -1,0 +1,363 @@
+{
+  "case_id": "case8",
+  "top": "verified_radix2_div",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "patience_exhausted(no_improve_streak=4)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 445.018,
+    "comb_area_um2": 295.792,
+    "seq_area_um2": 149.226,
+    "seq_ratio": 0.3353,
+    "cell_count": 266,
+    "depth_ltp": 11,
+    "delay_ps": 476.51,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFF_X1",
+        33,
+        149.226
+      ],
+      [
+        "MUX2_X1",
+        24,
+        44.688
+      ],
+      [
+        "XNOR2_X1",
+        22,
+        35.112
+      ],
+      [
+        "XOR2_X1",
+        14,
+        22.344
+      ],
+      [
+        "NAND2_X1",
+        26,
+        20.748
+      ],
+      [
+        "INV_X1",
+        25,
+        13.3
+      ],
+      [
+        "AOI21_X1",
+        12,
+        12.768
+      ],
+      [
+        "OAI222_X1",
+        6,
+        12.768
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "gold",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v23_frozen_d/benchmarks/public/case8/rtl.v",
+    "delivered_is_gold": true,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "gold_baseline",
+    "trust_tier": 1,
+    "area_um2": 445.018,
+    "delay_ps": 476.51,
+    "depth_ltp": 11,
+    "score_j": 0.8,
+    "attempts": [],
+    "detail": "Delivered immutable Gold baseline (no surviving superior candidate)"
+  },
+  "agent_variant": "D",
+  "arithmetic": {},
+  "parameter_checks": [],
+  "events": [
+    {
+      "round": 1,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (abc pdr)",
+        "first_diff_time": 30,
+        "diff_ports": [
+          "result"
+        ],
+        "lines": [
+          "step_t=10: IN[clk=1, rst=0, dividend=10010010, divisor=00000000, sign=0, opn_valid=1, res_ready=1] | OUT(gold/cand)[result:0000000000000000/0000000000000000]",
+          "step_t=20: IN[clk=1, rst=0, dividend=11011010, divisor=00000000, sign=0, opn_valid=1, res_ready=0] | OUT(gold/cand)[result:0000000100100100/0000000100100100]",
+          "step_t=30: IN[clk=1, rst=0, dividend=00000000, divisor=00000000, sign=1, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:1111111010111000/1111111101001100] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "cand_id": "r1_930e9659",
+      "decision": {
+        "round": 1,
+        "strategy": "state_reg_pruning",
+        "status": "PROVEN(POOL)",
+        "area": 451.934,
+        "delay": 506.1,
+        "d_area_pct": 1.55,
+        "d_delay_pct": 6.21,
+        "drag_dim": "both",
+        "crit_summary": "SR [10]->reg:REMAINER[7].D(8g,ltp=10)",
+        "score_j": 0.8264,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.8264,
+      "rescue": false,
+      "elapsed": 10.516,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.264
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          0.9
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (abc pdr)",
+        "first_diff_time": 30,
+        "diff_ports": [
+          "result"
+        ],
+        "lines": [
+          "step_t=10: IN[clk=1, rst=0, dividend=11100000, divisor=00000001, sign=0, opn_valid=1, res_ready=0] | OUT(gold/cand)[result:0000000000000000/0000000000000000]",
+          "step_t=20: IN[clk=1, rst=0, dividend=00000000, divisor=00000000, sign=0, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:0000000111000000/0000000111000000]",
+          "step_t=30: IN[clk=1, rst=0, dividend=00000000, divisor=00000000, sign=0, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:0000000110000010/1101000110000010] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "carry_chain_prefix_tree",
+      "cand_id": "r2_153c8796",
+      "decision": {
+        "round": 2,
+        "strategy": "carry_chain_prefix_tree",
+        "status": "PATCH_TRUNCATED",
+        "note": "patch#1 finish=length: Truncated patch"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 24.391,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.298
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "FAIL",
+          0.798
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "fsm_encoding_opt",
+      "cand_id": "r3_0f5600fa",
+      "decision": {
+        "round": 3,
+        "strategy": "fsm_encoding_opt",
+        "status": "PROVEN(DUP_PPA_RETRY)",
+        "area": 445.018,
+        "delay": 476.51,
+        "d_area_pct": 0.0,
+        "d_delay_pct": 0.0,
+        "drag_dim": "area",
+        "crit_summary": "SR [9]->reg:REMAINER[1].D(11g,ltp=11)",
+        "score_j": 0.8,
+        "note": "Duplicate PPA fingerprint with gold -> free anti-dup rewrite"
+      },
+      "score_j": 0.8,
+      "rescue": false,
+      "elapsed": 30.076,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.301
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          1.017
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "fsm_encoding_opt",
+      "cand_id": "r3_a831b73e",
+      "decision": {
+        "round": 3,
+        "strategy": "fsm_encoding_opt",
+        "status": "PROVEN(POOL)",
+        "area": 444.752,
+        "delay": 486.81,
+        "d_area_pct": -0.06,
+        "d_delay_pct": 2.16,
+        "drag_dim": "delay",
+        "crit_summary": "SR [10]->reg:REMAINER[7].D(9g,ltp=11)",
+        "score_j": 0.8062,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.80619,
+      "rescue": false,
+      "elapsed": 36.194,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.28
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          1.265
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (abc pdr)",
+        "first_diff_time": 50,
+        "diff_ports": [
+          "result"
+        ],
+        "lines": [
+          "step_t=30: IN[clk=1, rst=0, dividend=10000000, divisor=00100010, sign=1, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:1111111010110000/1111111010110000]",
+          "step_t=40: IN[clk=1, rst=0, dividend=01000011, divisor=00000000, sign=1, opn_valid=1, res_ready=0] | OUT(gold/cand)[result:1111110001100000/1111110001100000]",
+          "step_t=50: IN[clk=1, rst=0, dividend=00000000, divisor=00000000, sign=1, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:1111011111000000/1111101110111110] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "carry_select_precompute",
+      "cand_id": "r4_251993b9",
+      "decision": {
+        "round": 4,
+        "strategy": "carry_select_precompute",
+        "status": "PROVEN(POOL)",
+        "area": 454.86,
+        "delay": 461.64,
+        "d_area_pct": 2.21,
+        "d_delay_pct": -3.12,
+        "drag_dim": "area",
+        "crit_summary": "SR [12]->reg:REMAINER[7].D(10g,ltp=11)",
+        "score_j": 0.8017,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.8017,
+      "rescue": false,
+      "elapsed": 44.984,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.3
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          1.047
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 23029,
+    "completion_tokens": 10229,
+    "total_tokens": 33258,
+    "est_cost_cny": 0.12789
+  },
+  "elapsed_seconds": 44.996,
+  "llm_calls_used": 8,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "status": "PROVEN(POOL)",
+      "area": 451.934,
+      "delay": 506.1,
+      "d_area_pct": 1.55,
+      "d_delay_pct": 6.21,
+      "drag_dim": "both",
+      "crit_summary": "SR [10]->reg:REMAINER[7].D(8g,ltp=10)",
+      "score_j": 0.8264,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "PATCH_TRUNCATED",
+      "note": "patch#1 finish=length: Truncated patch"
+    },
+    {
+      "round": 3,
+      "strategy": "fsm_encoding_opt",
+      "status": "PROVEN(DUP_PPA_RETRY)",
+      "area": 445.018,
+      "delay": 476.51,
+      "d_area_pct": 0.0,
+      "d_delay_pct": 0.0,
+      "drag_dim": "area",
+      "crit_summary": "SR [9]->reg:REMAINER[1].D(11g,ltp=11)",
+      "score_j": 0.8,
+      "note": "Duplicate PPA fingerprint with gold -> free anti-dup rewrite"
+    },
+    {
+      "round": 3,
+      "strategy": "fsm_encoding_opt",
+      "status": "PROVEN(POOL)",
+      "area": 444.752,
+      "delay": 486.81,
+      "d_area_pct": -0.06,
+      "d_delay_pct": 2.16,
+      "drag_dim": "delay",
+      "crit_summary": "SR [10]->reg:REMAINER[7].D(9g,ltp=11)",
+      "score_j": 0.8062,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "carry_select_precompute",
+      "status": "PROVEN(POOL)",
+      "area": 454.86,
+      "delay": 461.64,
+      "d_area_pct": 2.21,
+      "d_delay_pct": -3.12,
+      "drag_dim": "area",
+      "crit_summary": "SR [12]->reg:REMAINER[7].D(10g,ltp=11)",
+      "score_j": 0.8017,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v23_live_paired/public/2/D/case8/optimized.v"
+}

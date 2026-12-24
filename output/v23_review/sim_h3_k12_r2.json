@@ -1,0 +1,10 @@
+{
+  "repeat": 2,
+  "sha256": "77f08065ed6002d4e50f168b02c59d5678e12362c207bab6010473b2bc311a95",
+  "same_script": true,
+  "status": "BOUNDED_PASS",
+  "seconds": 134.261,
+  "scope": "bounded_4state_k12",
+  "timeout": 180,
+  "detail": "PASS"
+}

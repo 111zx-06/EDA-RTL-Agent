@@ -1,0 +1,418 @@
+{
+  "case_id": "case8",
+  "top": "verified_radix2_div",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(5/5)",
+  "rounds_executed": 5,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 445.018,
+    "comb_area_um2": 295.792,
+    "seq_area_um2": 149.226,
+    "seq_ratio": 0.3353,
+    "cell_count": 266,
+    "depth_ltp": 11,
+    "delay_ps": 476.51,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFF_X1",
+        33,
+        149.226
+      ],
+      [
+        "MUX2_X1",
+        24,
+        44.688
+      ],
+      [
+        "XNOR2_X1",
+        22,
+        35.112
+      ],
+      [
+        "XOR2_X1",
+        14,
+        22.344
+      ],
+      [
+        "NAND2_X1",
+        26,
+        20.748
+      ],
+      [
+        "INV_X1",
+        25,
+        13.3
+      ],
+      [
+        "AOI21_X1",
+        12,
+        12.768
+      ],
+      [
+        "OAI222_X1",
+        6,
+        12.768
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r3_c18bca30",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v23_live_paired/public/1/D/case8/candidates/r3_c18bca30.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)",
+    "trust_tier": 1,
+    "area_um2": 441.826,
+    "delay_ps": 475.68,
+    "depth_ltp": 12,
+    "score_j": 0.79589,
+    "attempts": [
+      {
+        "cand_id": "r3_c18bca30",
+        "score_j": 0.7959,
+        "passed": true,
+        "parameter_results": [],
+        "verify_status": "PROVEN",
+        "proof_scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)"
+      }
+    ],
+    "detail": "Candidate r3_c18bca30 passed independent FinalVerifier (PROVEN)"
+  },
+  "agent_variant": "D",
+  "arithmetic": {},
+  "parameter_checks": [],
+  "events": [
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "cand_id": "r1_c6c14e65",
+      "decision": {
+        "round": 1,
+        "strategy": "state_reg_pruning",
+        "status": "PROVEN(BEST)",
+        "area": 444.752,
+        "delay": 475.86,
+        "d_area_pct": -0.06,
+        "d_delay_pct": -0.14,
+        "drag_dim": "area",
+        "crit_summary": "NEG_DIVISOR [2]->reg:REMAINER[4].D(10g,ltp=12)",
+        "score_j": 0.7993,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.79929,
+      "rescue": false,
+      "elapsed": 6.778,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.365
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          0.881
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "SYNTAX_ERROR",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SYNTAX_ERROR",
+        "source": "l0",
+        "headline": "Yosys elaboration/check failed: Warning: multiple conflicting drivers for verified_radix2_div.$/mnt/c/workspace/EDA/output/v23_live_paired/public/1/D/case8/candidates/r2_d5a238d3.v:88$or$73_Y:\n    port Y[0] of cell $/mnt",
+        "first_diff_time": null,
+        "diff_ports": [],
+        "lines": [
+          "Warning: multiple conflicting drivers for verified_radix2_div.$/mnt/c/workspace/EDA/output/v23_live_paired/public/1/D/case8/candidates/r2_d5a238d3.v:88$or$73_Y:",
+          "    port Y[0] of cell $/mnt/c/workspace/EDA/output/v23_live_paired/public/1/D/case8/candidates/r2_d5a238d3.v:88$or$73 ($or)",
+          "    port Y[0] of cell $/mnt/c/workspace/EDA/output/v23_live_paired/public/1/D/case8/candidates/r2_d5a238d3.v:96$or$17 ($or)",
+          "Warning: found logic loop in module verified_radix2_div:",
+          "    cell $/mnt/c/workspace/EDA/output/v23_live_paired/public/1/D/case8/candidates/r2_d5a238d3.v:96$or$17 ($or) source: /mnt/c/workspac"
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (abc pdr)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "result"
+        ],
+        "lines": [
+          "step_t=20: IN[clk=1, rst=0, dividend=01101000, divisor=10000000, sign=0, opn_valid=1, res_ready=0] | OUT(gold/cand)[result:0000000101011110/0000000101011110]",
+          "step_t=30: IN[clk=1, rst=0, dividend=00000000, divisor=00000000, sign=0, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:0000001010111100/0000001010111100]",
+          "step_t=40: IN[clk=1, rst=0, dividend=00000000, divisor=00000000, sign=0, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:0000000101111010/0101000101111010] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "abandon",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (abc pdr)",
+        "first_diff_time": 30,
+        "diff_ports": [
+          "result"
+        ],
+        "lines": [
+          "step_t=10: IN[clk=1, rst=0, dividend=11111111, divisor=00000011, sign=0, opn_valid=1, res_ready=0] | OUT(gold/cand)[result:0000000000000000/0000000000000000]",
+          "step_t=20: IN[clk=1, rst=0, dividend=10000000, divisor=00000000, sign=1, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:1111111100000010/1111111100000010]",
+          "step_t=30: IN[clk=1, rst=0, dividend=00000000, divisor=00000000, sign=1, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:1111110100000100/0101001100000010] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "carry_chain_prefix_tree",
+      "cand_id": "r2_d5a238d3",
+      "decision": {
+        "round": 2,
+        "strategy": "carry_chain_prefix_tree",
+        "status": "FAIL(SEQ_NEQ)",
+        "note": "SBY counterexample found (abc pdr)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 18.372,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.345
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "FAIL",
+          0.864
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "control_data_decouple",
+      "cand_id": "r3_c18bca30",
+      "decision": {
+        "round": 3,
+        "strategy": "control_data_decouple",
+        "status": "PROVEN(BEST)",
+        "area": 441.826,
+        "delay": 475.68,
+        "d_area_pct": -0.72,
+        "d_delay_pct": -0.17,
+        "drag_dim": "delay",
+        "crit_summary": "NEG_DIVISOR [2]->reg:REMAINER[4].D(10g,ltp=12)",
+        "score_j": 0.7959,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.79589,
+      "rescue": false,
+      "elapsed": 24.092,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.324
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          0.86
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "carry_select_precompute",
+      "cand_id": "r4_5d4da9e8",
+      "decision": {
+        "round": 4,
+        "strategy": "carry_select_precompute",
+        "status": "PROVEN(POOL)",
+        "area": 455.658,
+        "delay": 462.23,
+        "d_area_pct": 2.39,
+        "d_delay_pct": -3.0,
+        "drag_dim": "area",
+        "crit_summary": "SR [12]->reg:A[7].D(9g,ltp=10)",
+        "score_j": 0.803,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.80296,
+      "rescue": false,
+      "elapsed": 30.419,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.327
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          0.866
+        ]
+      }
+    },
+    {
+      "round": 5,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (abc pdr)",
+        "first_diff_time": 30,
+        "diff_ports": [
+          "result"
+        ],
+        "lines": [
+          "step_t=10: IN[clk=1, rst=0, dividend=10001001, divisor=00010010, sign=0, opn_valid=1, res_ready=0] | OUT(gold/cand)[result:0000000000000000/0000000000000000]",
+          "step_t=20: IN[clk=1, rst=0, dividend=00000000, divisor=00000000, sign=0, opn_valid=1, res_ready=0] | OUT(gold/cand)[result:0000000100010010/0000000100010010]",
+          "step_t=30: IN[clk=1, rst=0, dividend=00000000, divisor=00000000, sign=1, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:1111111011011100/0010001011011010] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "round": 5,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (abc pdr)",
+        "first_diff_time": 30,
+        "diff_ports": [
+          "result"
+        ],
+        "lines": [
+          "step_t=10: IN[clk=1, rst=0, dividend=11010111, divisor=00100011, sign=0, opn_valid=1, res_ready=0] | OUT(gold/cand)[result:0000000000000000/0000000000000000]",
+          "step_t=20: IN[clk=1, rst=0, dividend=11100010, divisor=00000000, sign=0, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:0000000110101110/0000000110101110]",
+          "step_t=30: IN[clk=1, rst=0, dividend=00000000, divisor=00000000, sign=1, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:1111110110100100/0100001110100010] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "round": 5,
+      "kind": "counterexample",
+      "failure": "SEQ_NEQ",
+      "action": "abandon",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (abc pdr)",
+        "first_diff_time": 30,
+        "diff_ports": [
+          "result"
+        ],
+        "lines": [
+          "step_t=10: IN[clk=1, rst=0, dividend=11111111, divisor=11000101, sign=0, opn_valid=1, res_ready=0] | OUT(gold/cand)[result:0000000000000000/0000000000000000]",
+          "step_t=20: IN[clk=1, rst=0, dividend=10000000, divisor=00000000, sign=1, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:1111111111111110/1111111111111110]",
+          "step_t=30: IN[clk=1, rst=0, dividend=00000000, divisor=00000000, sign=1, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:1111110111111100/1111101111111110] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 5,
+      "strategy": "fsm_encoding_opt",
+      "cand_id": "r5_8574fe0f",
+      "decision": {
+        "round": 5,
+        "strategy": "fsm_encoding_opt",
+        "status": "FAIL(SEQ_NEQ)",
+        "note": "SBY counterexample found (abc pdr)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 40.729,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.325
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "FAIL",
+          0.859
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 26740,
+    "completion_tokens": 8995,
+    "total_tokens": 35735,
+    "est_cost_cny": 0.12544
+  },
+  "elapsed_seconds": 44.323,
+  "llm_calls_used": 9,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "status": "PROVEN(BEST)",
+      "area": 444.752,
+      "delay": 475.86,
+      "d_area_pct": -0.06,
+      "d_delay_pct": -0.14,
+      "drag_dim": "area",
+      "crit_summary": "NEG_DIVISOR [2]->reg:REMAINER[4].D(10g,ltp=12)",
+      "score_j": 0.7993,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "FAIL(SEQ_NEQ)",
+      "note": "SBY counterexample found (abc pdr)"
+    },
+    {
+      "round": 3,
+      "strategy": "control_data_decouple",
+      "status": "PROVEN(BEST)",
+      "area": 441.826,
+      "delay": 475.68,
+      "d_area_pct": -0.72,
+      "d_delay_pct": -0.17,
+      "drag_dim": "delay",
+      "crit_summary": "NEG_DIVISOR [2]->reg:REMAINER[4].D(10g,ltp=12)",
+      "score_j": 0.7959,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "carry_select_precompute",
+      "status": "PROVEN(POOL)",
+      "area": 455.658,
+      "delay": 462.23,
+      "d_area_pct": 2.39,
+      "d_delay_pct": -3.0,
+      "drag_dim": "area",
+      "crit_summary": "SR [12]->reg:A[7].D(9g,ltp=10)",
+      "score_j": 0.803,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 5,
+      "strategy": "fsm_encoding_opt",
+      "status": "FAIL(SEQ_NEQ)",
+      "note": "SBY counterexample found (abc pdr)"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v23_live_paired/public/1/D/case8/optimized.v"
+}

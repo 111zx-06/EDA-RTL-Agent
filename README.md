@@ -1,20 +1,35 @@
 # EDA-RTL-Agent
 
-基于 **LangGraph + Yosys/ABC + SBY/EQY/Icarus Verilog + DeepSeek** 的全自动 Verilog RTL 优化与等价性验证闭环 Agent（当前版本：**v2.2 / `D` 组**）。
+基于 **LangGraph + Yosys/ABC + SBY/EQY/Icarus Verilog + DeepSeek** 的 Verilog RTL 自动优化与等价性验证 Agent。最新评测为 **v2.3**，仓库中的 Agent 源码和快速复现命令仍对应 **v2.2（D 组）**。
 
-- **完整方案报告**：[docs/reports/大作业最终方案报告.md](docs/reports/大作业最终方案报告.md)
-- **项目开发约定**：[AGENT.md](AGENT.md)
-- **架构设计说明**：[docs/architecture_design.md](docs/architecture_design.md)
-- **独立复核报告**：[docs/v22_independent_review.md](docs/v22_independent_review.md)
+## v2.3 配对评测（2026-12-24）
 
-## 核心特性
+[评测报告](docs/v23_evaluation_report.md) · [独立复核](docs/v23_independent_review.md) · [28 组配对数据](output/v23_live_paired/pairs.csv) · [56 份交付复算表](output/v23_review/deliveries.csv)
+
+**公开题两轮均有 8/8 优于原始 RTL，但平均 J 未达标。** 相比同批 v2.2 D，v2.3 在公开题上合计少用 **40.93%** 的 Token，累计耗时减少 **23.60%**。两轮平均 J 分别为 0.74755 和 0.73068，均高于 0.720 的目标。16 组直接比较中，v2.3 有 5 胜、5 平、6 负。
+
+| 测试集 | 轮数 | D 优于原版 | v2.3 优于原版 | D 平均 J | v2.3 平均 J | D 总 Token | v2.3 总 Token |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [公开 8 题](output/v23_live_paired/public) | 2 | 14/16 | 16/16 | 0.73388 | 0.73912 | 415,115 | 245,217 |
+| [自建模拟 4 题](output/v23_live_paired/hidden_sim) | 2 | 5/8 | 8/8 | 0.76219 | 0.74277 | 262,292 | 175,694 |
+| [自建盲测 4 题](output/v23_live_paired/blind) | 1 | 2/4 | 3/4 | 0.76814 | 0.76766 | 208,348 | 199,828 |
+
+每题每轮等权，`J = 0.5 × 面积比 + 0.3 × 延时比`，越低越好。原始 RTL（Gold）的 J 为 0.80000。模拟集和盲测集均为自建电路。两版合计发出 357 次 `deepseek-flash` 请求，按[用量账本](output/v23_live_paired/calls.jsonl)估算费用约 ¥5.50。
+
+**验证范围**　公开题 16 份 v2.3 交付均通过原定检查。补充[复位测试](output/v23_review/reset_probe.json)发现，首轮 `case6` 在 `Rst=X/Z` 时与原版行为不同。`sim_h3` 两轮终审仅通过仿真，补测通过了 12 步有界检查。表中保留原批次成绩。
+
+## v2.2 源码与文档
+
+[完整方案报告](docs/reports/大作业最终方案报告.md) · [项目开发约定](AGENT.md) · [架构设计](docs/architecture_design.md) · [独立复核](docs/v22_independent_review.md)
+
+### 核心特性
 
 - **统一综合评估口径**：Nangate45（`pdk/NangateOpenCellLibrary_typical.lib`，`set_driving_cell BUF_X1` / `set_load 10`），`synth + dfflibmap + abc -constr + stat + ltp -noff`。
 - **14 节点 LangGraph 闭环状态机**：`InitAndAnalyze` → `BaselineSynthAndDiagnose` → `PlanAndBudgetGate` → `CandidateGenerator` → `L0Lint` → `L1Formal` → `L2Simulation` → `CounterexampleExtractor` / `PatchRepair` → `CandidateSynthAndDiagnose` → `EvaluateAndUpdatePool` → `StopController` → `FinalVerifier` → `ReportGenerator`。
 - **零硬编码 RTLIL 位级算术底座**：支持恢复式比较—减法链（`shared_mux` / `shared_xor`）与同步/异步复位预求和流水线（`presum_reset` / `presum_trim` / `presum_blocks` / `presum_blocks_trim`），配合 LLM 正交探索与严格 `SEARCH/REPLACE` 局部修复。
 - **七状态分层等价性验证金字塔**：不可逆 `FAIL` 优先裁决格，覆盖 L0 端口/参数默认值/网表红线、L1 组合 `&fraig -y` & 四态 SAT / 时序 `clk2fflogic` BMC & `smtbmc bitwuzla` / `abc pdr` / `boolector` 调度、L2 四阶段 `xorshift32` 自动 TB 与 5 项防假 `PASS` 活性自检，以及 `FinalVerifier` 逐名终审回滚。
 
-## 核心实测结果（v2.2 `D` 组，`deepseek-flash`）
+### 历史实测结果（v2.2 `D` 组，`deepseek-flash`）
 
 代理目标：`J = 0.5 × (Area / Base_Area) + 0.3 × (Delay / Base_Delay)`（Gold 基线恒为 `0.80000`，越低越优；**未纳入 Token 与耗时**，非官方课程分数）。
 
@@ -40,7 +55,7 @@
 └── outputs/                  # 历史实验对比表（CSV / XLSX）
 ```
 
-## 快速复现（WSL2 `Ubuntu-24.04`）
+## v2.2 快速复现（WSL2 `Ubuntu-24.04`）
 
 ```bash
 source ~/eda-venv/bin/activate
