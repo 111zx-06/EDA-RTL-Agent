@@ -28,6 +28,18 @@ class AgentState(TypedDict, total=False):
     rescue_used: bool
 
     # --- Iteration control & search ---
+    control_streak: int
+    control_hash: str
+    control_ports: list[str]
+    local_pending: bool
+    local_used: bool
+    local_mode: bool
+    round_kind: str
+    round_improved: bool
+    round_gain: float
+    last_settled_round: int
+    structural_best_id: str
+    polish_used: bool
     tier_name: str
     round_idx: int
     max_rounds: int
@@ -56,6 +68,8 @@ class AgentState(TypedDict, total=False):
     repair_count: int
     max_repairs: int
     repair_action: str  # deterministic_header_fix | llm_patch | abandon
+    l2_mode: str
+    l2_risks: list[str]
     verify_status: str
     proof_scope: str
     subcheck_results: dict[str, Any]

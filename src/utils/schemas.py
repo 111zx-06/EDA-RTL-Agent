@@ -180,6 +180,7 @@ class BottleneckReport:
     high_fanout_nodes: list[str] = field(default_factory=list)
     reset_ff_overhead: str = ""
     j_sensitivity: str = ""
+    dead_registers: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
@@ -187,6 +188,8 @@ class BottleneckReport:
             d.pop("reset_ff_overhead", None)
         if not d.get("j_sensitivity"):
             d.pop("j_sensitivity", None)
+        if not d.get("dead_registers"):
+            d.pop("dead_registers", None)
         return d
 
 

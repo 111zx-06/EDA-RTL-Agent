@@ -18,6 +18,7 @@ def _extract_param_port_widths(
     top: str,
     params: dict[str, Any],
     yosys_bin: str = "yosys",
+    timeout_s: float = 20,
 ) -> dict[str, int]:
     """Query Yosys after chparam to obtain exact elaborated port widths for non-default parameters."""
     chp = "\n".join(_chparam_lines(top, params))
@@ -39,7 +40,7 @@ def _extract_param_port_widths(
             cwd=td_p,
             capture_output=True,
             text=True,
-            timeout=20,
+            timeout=timeout_s,
         )
         if proc.returncode != 0 or not jout.is_file():
             return {}
@@ -685,6 +686,27 @@ def run_l1_formal(
             timeout=frm_to,
             yosys_bin=cfg.yosys_bin,
         )
+        if not use_c2ff and seq_steps > 10 and r_seq4.status == VerificationStatus.TIMEOUT.value:
+            r_fb = _run_seq_bounded_4state(
+                gold_path,
+                cand_path,
+                profile,
+                work_dir / "seq_4state_k10",
+                params,
+                steps=10,
+                use_clk2fflogic=False,
+                timeout=min(frm_to, 30),
+                yosys_bin=cfg.yosys_bin,
+            )
+            if r_fb.status in {VerificationStatus.BOUNDED_PASS.value, VerificationStatus.FAIL.value}:
+                r_fb.extra.update(
+                    target_depth=seq_steps,
+                    completed_depth=10,
+                    target_timeout_s=frm_to,
+                )
+                if r_fb.status == VerificationStatus.BOUNDED_PASS.value:
+                    r_fb.proof_scope = f"bounded_4state_k10(target_k{seq_steps}_timeout)"
+                r_seq4 = r_fb
         results[r_seq4.name] = r_seq4
         return results
 

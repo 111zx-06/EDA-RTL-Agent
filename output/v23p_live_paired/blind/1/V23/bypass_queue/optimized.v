@@ -1,0 +1,172 @@
+`timescale 1ns/1ps
+// Blind sequential circuit: enable-gated 4-entry circular queue with empty bypass,
+// simultaneous full read/write handling, pointer wrap-around, and hold-on-disable.
+module bypass_queue #(
+    parameter W = 8
+) (
+    input  wire         clk,
+    input  wire         rst_n,
+    input  wire         en_i,
+    input  wire         clr_i,
+    input  wire         push_i,
+    input  wire         pop_i,
+    input  wire         bypass_en_i,
+    input  wire [W-1:0] din_i,
+    output reg  [W-1:0] dout_o,
+    output reg          dout_vld_o,
+    output wire         empty_o,
+    output wire         full_o,
+    output wire         almost_full_o,
+    output reg  [2:0]   count_o,
+    output reg          rw_conflict_o,
+    output wire         observed
+);
+    // Fixed 4-entry storage slots so pointer widths remain invariant under W sweeps
+    reg [W-1:0] slot0;
+    reg [W-1:0] slot1;
+    reg [W-1:0] slot2;
+    reg [W-1:0] slot3;
+
+    reg [1:0] wr_ptr;
+    reg [1:0] rd_ptr;
+    reg       last_wr_lsb;      // was last_wr_ptr[0]
+    reg       last_was_bypass;
+    reg       wrapped_flag;
+
+    // Direct count decode (count is always 0..4)
+    assign empty_o       = ~(|count_o);
+    assign full_o        = count_o[2] & ~count_o[1] & ~count_o[0];
+    assign almost_full_o = (count_o[2] & ~count_o[1] & ~count_o[0]) |
+                           (~count_o[2] & count_o[1] & count_o[0]);
+
+    // Combinational read mux across the four storage slots
+    reg [W-1:0] head_data;
+    always @(*) begin
+        case (rd_ptr)
+            2'd0:    head_data = slot0;
+            2'd1:    head_data = slot1;
+            2'd2:    head_data = slot2;
+            default: head_data = slot3;
+        endcase
+    end
+
+    // Effective operation resolution
+    wire do_bypass = empty_o && push_i && pop_i && bypass_en_i;
+    wire can_pop   = (!empty_o) && pop_i;
+    wire can_push  = push_i && ((!full_o) || can_pop);
+    wire sim_rw    = push_i && pop_i && full_o;
+    wire overflow  = full_o && push_i && (!pop_i);
+    wire underflow = empty_o && pop_i && (!push_i);
+
+    // 2-bit natural overflow wraps 3->0 automatically.
+    wire [1:0] wr_ptr_next_inc = wr_ptr + 2'd1;
+    wire [1:0] rd_ptr_next_inc = rd_ptr + 2'd1;
+    wire       wr_will_wrap    = (wr_ptr == 2'd3);
+
+    // Shared count adder: single 3-bit adder with signed delta operand
+    wire       count_inc = can_push && !can_pop;
+    wire       count_dec = can_pop && !can_push;
+    wire [2:0] count_delta = count_inc ? 3'd1 : (count_dec ? 3'b111 : 3'd0);
+    wire [2:0] count_upd   = count_o + count_delta;
+
+    // Next pointers, occupancy count, and output/conflict controls
+    reg [1:0]   next_wr_ptr;
+    reg [1:0]   next_rd_ptr;
+    reg [2:0]   next_count;
+    reg [W-1:0] next_dout;
+    reg         next_vld;
+    reg         next_conflict;
+    reg         next_wrapped;
+
+    always @(*) begin
+        next_wr_ptr   = wr_ptr;
+        next_rd_ptr   = rd_ptr;
+        next_count    = count_o;
+        next_dout     = dout_o;
+        next_vld      = 1'b0;
+        next_conflict = 1'b0;
+        next_wrapped  = wrapped_flag;
+
+        if (clr_i) begin
+            next_wr_ptr   = 2'd0;
+            next_rd_ptr   = 2'd0;
+            next_count    = 3'd0;
+            next_dout     = {W{1'b0}};
+            next_vld      = 1'b0;
+            next_conflict = 1'b0;
+            next_wrapped  = 1'b0;
+        end else if (do_bypass) begin
+            next_dout     = din_i;
+            next_vld      = 1'b1;
+            next_conflict = 1'b0;
+        end else begin
+            if (can_pop) begin
+                next_dout   = head_data;
+                next_vld    = 1'b1;
+                next_rd_ptr = rd_ptr_next_inc;
+            end
+            if (can_push) begin
+                next_wr_ptr = wr_ptr_next_inc;
+                if (wr_will_wrap) begin
+                    next_wrapped = 1'b1;
+                end
+            end
+
+            next_count = count_upd;
+
+            if (sim_rw || overflow || underflow) begin
+                next_conflict = 1'b1;
+            end
+        end
+    end
+
+    // Storage write enables gated by overall enable, clear, and bypass
+    wire write_en = en_i && (!clr_i) && (!do_bypass) && can_push;
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            slot0           <= {W{1'b0}};
+            slot1           <= {W{1'b0}};
+            slot2           <= {W{1'b0}};
+            slot3           <= {W{1'b0}};
+            wr_ptr          <= 2'd0;
+            rd_ptr          <= 2'd0;
+            last_wr_lsb     <= 1'b0;
+            last_was_bypass <= 1'b0;
+            wrapped_flag    <= 1'b0;
+            count_o         <= 3'd0;
+            dout_o          <= {W{1'b0}};
+            dout_vld_o      <= 1'b0;
+            rw_conflict_o   <= 1'b0;
+        end else if (en_i) begin
+            wr_ptr          <= next_wr_ptr;
+            rd_ptr          <= next_rd_ptr;
+            wrapped_flag    <= next_wrapped;
+            count_o         <= next_count;
+            dout_o          <= next_dout;
+            dout_vld_o      <= next_vld;
+            rw_conflict_o   <= next_conflict;
+            last_was_bypass <= (!clr_i) && do_bypass;
+
+            if (clr_i) begin
+                slot0       <= {W{1'b0}};
+                slot1       <= {W{1'b0}};
+                slot2       <= {W{1'b0}};
+                slot3       <= {W{1'b0}};
+                last_wr_lsb <= 1'b0;
+            end else if (write_en) begin
+                last_wr_lsb <= wr_ptr[0];
+                case (wr_ptr)
+                    2'd0:    slot0 <= din_i;
+                    2'd1:    slot1 <= din_i;
+                    2'd2:    slot2 <= din_i;
+                    default: slot3 <= din_i;
+                endcase
+            end
+        end
+    end
+
+    // Combinational summary exposing empty/full/bypass/conflict/wrap/data changes
+    assign observed = dout_vld_o ^ empty_o ^ full_o ^ almost_full_o ^ rw_conflict_o
+                    ^ last_was_bypass ^ wrapped_flag ^ last_wr_lsb ^ dout_o[0];
+endmodule

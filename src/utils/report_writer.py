@@ -47,6 +47,9 @@ def write_case_report(
         "baseline_metrics": base,
         "final_verdict": verdict,
         "agent_variant": cfg.agent_variant,
+        "final_checks_completed": sum(a["passed"] for a in verdict.get("attempts", [])),
+        "gold_reason": ("quarantined" if verdict.get("attempts") else "no_improvement")
+                       if verdict.get("delivered_is_gold") else None,
         "arithmetic": prof.get("arithmetic", {}),
         "parameter_checks": state.get("parameter_checks", []),
         "events": state.get("events", []),

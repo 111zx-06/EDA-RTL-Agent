@@ -1,0 +1,1006 @@
+{
+  "case_id": "sim_h1",
+  "top": "pipe_mac_alu",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(5/5)",
+  "rounds_executed": 5,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 997.5,
+    "comb_area_um2": 609.14,
+    "seq_area_um2": 388.36,
+    "seq_ratio": 0.3893,
+    "cell_count": 575,
+    "depth_ltp": 19,
+    "delay_ps": 793.46,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFFR_X1",
+        73,
+        388.36
+      ],
+      [
+        "XNOR2_X1",
+        59,
+        94.164
+      ],
+      [
+        "MUX2_X1",
+        36,
+        67.032
+      ],
+      [
+        "OAI21_X1",
+        52,
+        55.328
+      ],
+      [
+        "NAND2_X1",
+        69,
+        55.062
+      ],
+      [
+        "AOI21_X1",
+        37,
+        39.368
+      ],
+      [
+        "XOR2_X1",
+        22,
+        35.112
+      ],
+      [
+        "NOR2_X1",
+        42,
+        33.516
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r3_dec71ba2",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v23p_live_paired/hidden_sim/1/V23P/sim_h1/candidates/r3_dec71ba2.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "2state_post_reset_unbounded+bounded_4state_k4+sim_4state_seed_deadbeef+sim_4state_seed_13579bdf+sim_4state_seed_cafebabe + alt[PROVEN,PROVEN]",
+    "trust_tier": 1,
+    "area_um2": 884.982,
+    "delay_ps": 800.78,
+    "depth_ltp": 19,
+    "score_j": 0.74637,
+    "attempts": [
+      {
+        "cand_id": "r3_dec71ba2",
+        "score_j": 0.7464,
+        "passed": true,
+        "parameter_results": [
+          {
+            "params": {
+              "W": 8
+            },
+            "status": "PROVEN",
+            "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+            "detail": "Formal equivalence proven (+ bounded check)"
+          },
+          {
+            "params": {
+              "W": 20
+            },
+            "status": "PROVEN",
+            "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+            "detail": "Formal equivalence proven (+ bounded check)"
+          }
+        ],
+        "checks": {
+          "l0_lint": {
+            "status": "PROVEN",
+            "scope": "l0_clean",
+            "seconds": 0.209
+          },
+          "l1a_clk2ff_bmc": {
+            "status": "BOUNDED_PASS",
+            "scope": "bounded_4state_k4",
+            "seconds": 0.462
+          },
+          "l1b_sby_prove_smtbmc_bitwuzla": {
+            "status": "TIMEOUT",
+            "scope": "2state_post_reset_unbounded",
+            "seconds": 1.381
+          },
+          "l1b_sby_prove_abc_pdr": {
+            "status": "PROVEN",
+            "scope": "2state_post_reset_unbounded",
+            "seconds": 1.045
+          },
+          "l2_sim_s0": {
+            "status": "SIM_PASS",
+            "scope": "sim_4state_seed_deadbeef",
+            "seconds": 0.406
+          },
+          "l2_sim_s1": {
+            "status": "SIM_PASS",
+            "scope": "sim_4state_seed_13579bdf",
+            "seconds": 0.238
+          },
+          "l2_sim_s2": {
+            "status": "SIM_PASS",
+            "scope": "sim_4state_seed_cafebabe",
+            "seconds": 0.24
+          }
+        },
+        "verify_status": "PROVEN",
+        "proof_scope": "2state_post_reset_unbounded+bounded_4state_k4+sim_4state_seed_deadbeef+sim_4state_seed_13579bdf+sim_4state_seed_cafebabe + alt[PROVEN,PROVEN]"
+      }
+    ],
+    "detail": "Candidate r3_dec71ba2 passed independent FinalVerifier (PROVEN)"
+  },
+  "agent_variant": "D",
+  "final_checks_completed": 1,
+  "gold_reason": null,
+  "arithmetic": {},
+  "parameter_checks": [
+    {
+      "params": {
+        "W": 8
+      },
+      "status": "valid",
+      "ports": {
+        "clk_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "arst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "in_vld": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_sel": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "use_acc": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_a": [
+          "input",
+          8,
+          0,
+          0,
+          0
+        ],
+        "op_b": [
+          "input",
+          8,
+          0,
+          0,
+          0
+        ],
+        "out_vld": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "out_sum": [
+          "output",
+          8,
+          0,
+          0,
+          0
+        ],
+        "out_ovf": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "self_status": "PROVEN",
+      "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+      "reason": "Formal equivalence proven (+ bounded check)"
+    },
+    {
+      "params": {
+        "W": 20
+      },
+      "status": "valid",
+      "ports": {
+        "clk_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "arst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "in_vld": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_sel": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "use_acc": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_a": [
+          "input",
+          20,
+          0,
+          0,
+          0
+        ],
+        "op_b": [
+          "input",
+          20,
+          0,
+          0,
+          0
+        ],
+        "out_vld": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "out_sum": [
+          "output",
+          20,
+          0,
+          0,
+          0
+        ],
+        "out_ovf": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "self_status": "PROVEN",
+      "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+      "reason": "Formal equivalence proven (+ bounded check)"
+    },
+    {
+      "params": {
+        "W": 14
+      },
+      "status": "unverified",
+      "ports": {
+        "clk_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "arst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "in_vld": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_sel": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "use_acc": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_a": [
+          "input",
+          14,
+          0,
+          0,
+          0
+        ],
+        "op_b": [
+          "input",
+          14,
+          0,
+          0,
+          0
+        ],
+        "out_vld": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "out_sum": [
+          "output",
+          14,
+          0,
+          0,
+          0
+        ],
+        "out_ovf": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "reason": "self-check limit"
+    },
+    {
+      "params": {
+        "W": 18
+      },
+      "status": "unverified",
+      "ports": {
+        "clk_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "arst_n": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "in_vld": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_sel": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "use_acc": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "op_a": [
+          "input",
+          18,
+          0,
+          0,
+          0
+        ],
+        "op_b": [
+          "input",
+          18,
+          0,
+          0,
+          0
+        ],
+        "out_vld": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "out_sum": [
+          "output",
+          18,
+          0,
+          0,
+          0
+        ],
+        "out_ovf": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "reason": "self-check limit"
+    }
+  ],
+  "events": [
+    {
+      "round": 1,
+      "kind": "counterexample",
+      "cand_hash": "9553b2b02d0e407195cd96ed25d28f2ed6d04346a6a13f8114fae3bbc26173c5",
+      "repair": 0,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.216
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.558
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "FAIL",
+          0.645
+        ]
+      },
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_ovf"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:1/0] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "kind": "counterexample",
+      "cand_hash": "9553b2b02d0e407195cd96ed25d28f2ed6d04346a6a13f8114fae3bbc26173c5",
+      "repair": 1,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.227
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.566
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "FAIL",
+          0.665
+        ]
+      },
+      "failure": "SEQ_NEQ",
+      "action": "abandon",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_ovf"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:1/0] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "resource_sharing_cse",
+      "parent": "gold",
+      "cand_hash": "9553b2b02d0e407195cd96ed25d28f2ed6d04346a6a13f8114fae3bbc26173c5",
+      "repair": 1,
+      "mode": "beam",
+      "local": false,
+      "scope": "2state_post_reset_unbounded",
+      "round_calls": 2,
+      "cumulative_tokens": [
+        6151,
+        1980
+      ],
+      "stop": "",
+      "streak": 1,
+      "cand_id": "r1_9553b2b0",
+      "decision": {
+        "round": 1,
+        "strategy": "resource_sharing_cse",
+        "status": "FAIL(SEQ_NEQ)",
+        "note": "SBY counterexample found (smtbmc bitwuzla)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 15.357,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.227
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.566
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "FAIL",
+          0.665
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "cand_hash": "dd3638ff784d1c75cf5bcc127a611b3d0cc2557d514117cfab07b5a9fc97585f",
+      "repair": 0,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.229
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.578
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "FAIL",
+          0.777
+        ]
+      },
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_ovf"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/1] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "cand_hash": "dd3638ff784d1c75cf5bcc127a611b3d0cc2557d514117cfab07b5a9fc97585f",
+      "repair": 1,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.215
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.521
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "FAIL",
+          0.661
+        ]
+      },
+      "failure": "SEQ_NEQ",
+      "action": "abandon",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_ovf"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/1] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "control_data_decouple",
+      "parent": "gold",
+      "cand_hash": "dd3638ff784d1c75cf5bcc127a611b3d0cc2557d514117cfab07b5a9fc97585f",
+      "repair": 1,
+      "mode": "beam",
+      "local": false,
+      "scope": "2state_post_reset_unbounded",
+      "round_calls": 2,
+      "cumulative_tokens": [
+        12231,
+        3915
+      ],
+      "stop": "",
+      "streak": 1,
+      "cand_id": "r2_dd3638ff",
+      "decision": {
+        "round": 2,
+        "strategy": "control_data_decouple",
+        "status": "FAIL(SEQ_NEQ)",
+        "note": "SBY counterexample found (smtbmc bitwuzla)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 24.361,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.215
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.521
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "FAIL",
+          0.661
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "local_sharing",
+      "parent": "gold",
+      "cand_hash": "dec71ba28d586ae6b517f00196dd59564e80ff7c5957f8741bd046da989b3bb5",
+      "repair": 0,
+      "mode": "search",
+      "local": true,
+      "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        13400,
+        4065
+      ],
+      "stop": "",
+      "streak": 0,
+      "cand_id": "r3_dec71ba2",
+      "decision": {
+        "round": 3,
+        "strategy": "local_sharing",
+        "status": "PROVEN(BEST)",
+        "area": 884.982,
+        "delay": 800.78,
+        "d_area_pct": -11.28,
+        "d_delay_pct": 0.92,
+        "drag_dim": "delay",
+        "crit_summary": "$auto$dfflibmap.cc:453->alu_wide [16](19g,ltp=19)",
+        "score_j": 0.7464,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.74637,
+      "rescue": false,
+      "elapsed": 29.106,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.248
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.49
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "TIMEOUT",
+          1.311
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          0.934
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "kind": "counterexample",
+      "cand_hash": "cea89ead782d10928b08e12a1ecb9819016a0cb40ed4baf7ace971e3f7f27f51",
+      "repair": 0,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.223
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.492
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "FAIL",
+          0.718
+        ]
+      },
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_sum"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_sum:0000000000000000/0000000000000000]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_sum:0000000000000000/0000000000000000]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_sum:0000000000000000/1000000000000000] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "kind": "counterexample",
+      "cand_hash": "d8b7650a930987c164e689804fe2da98827fdc155117682acc5320805f6cb91c",
+      "repair": 1,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.217
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.493
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "FAIL",
+          0.82
+        ]
+      },
+      "failure": "SEQ_NEQ",
+      "action": "abandon",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_sum"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_sum:0000000000000000/0000000000000000]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_sum:0000000000000000/0000000000000000]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_sum:0000000000000000/1000000000000000] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "state_reg_pruning",
+      "parent": "r3_dec71ba2",
+      "cand_hash": "d8b7650a930987c164e689804fe2da98827fdc155117682acc5320805f6cb91c",
+      "repair": 1,
+      "mode": "search",
+      "local": false,
+      "scope": "2state_post_reset_unbounded",
+      "round_calls": 2,
+      "cumulative_tokens": [
+        19539,
+        5867
+      ],
+      "stop": "",
+      "streak": 1,
+      "cand_id": "r4_cea89ead",
+      "decision": {
+        "round": 4,
+        "strategy": "state_reg_pruning",
+        "status": "FAIL(SEQ_NEQ)",
+        "note": "SBY counterexample found (smtbmc bitwuzla)"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 37.284,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.217
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.493
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "FAIL",
+          0.82
+        ]
+      }
+    },
+    {
+      "round": 5,
+      "kind": "counterexample",
+      "cand_hash": "5a237b3ed9f07fea5b16d57b52df7986c76d3671cb1156146523af1f9ea352df",
+      "repair": 0,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.221
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.513
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "FAIL",
+          0.621
+        ]
+      },
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (smtbmc bitwuzla)",
+        "first_diff_time": 40,
+        "diff_ports": [
+          "out_ovf"
+        ],
+        "lines": [
+          "step_t=20: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=30: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/0]",
+          "step_t=40: IN[clk_i=1, arst_n=1, in_vld=0, op_sel=00, use_acc=0, op_a=0000000000000000, op_b=0000000000000000] | OUT(gold/cand)[out_ovf:0/1] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 5,
+      "strategy": "mux_tree_restructure",
+      "parent": "gold",
+      "cand_hash": "ce6510c657751d8957c9495a19a5fdf8c27d3fbbeae923fb6fbbb726c7a64d2e",
+      "repair": 1,
+      "mode": "search",
+      "local": false,
+      "scope": "2state_post_reset_unbounded+bounded_4state_k4",
+      "round_calls": 2,
+      "cumulative_tokens": [
+        25842,
+        7838
+      ],
+      "stop": "max_rounds_reached(5/5)",
+      "streak": 2,
+      "cand_id": "r5_5a237b3e",
+      "decision": {
+        "round": 5,
+        "strategy": "mux_tree_restructure",
+        "status": "PROVEN(POOL)",
+        "area": 1027.824,
+        "delay": 787.37,
+        "d_area_pct": 3.04,
+        "d_delay_pct": -0.77,
+        "drag_dim": "area",
+        "crit_summary": "a_s1 [0]->alu_wide [15](20g,ltp=21)",
+        "score_j": 0.8129,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.8129,
+      "rescue": false,
+      "elapsed": 49.059,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.213
+        ],
+        "l1a_clk2ff_bmc": [
+          "BOUNDED_PASS",
+          0.554
+        ],
+        "l1b_sby_prove_smtbmc_bitwuzla": [
+          "TIMEOUT",
+          1.566
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          1.099
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 25842,
+    "completion_tokens": 7838,
+    "total_tokens": 33680,
+    "est_cost_cny": 0.11439
+  },
+  "elapsed_seconds": 59.274,
+  "llm_calls_used": 9,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "resource_sharing_cse",
+      "status": "FAIL(SEQ_NEQ)",
+      "note": "SBY counterexample found (smtbmc bitwuzla)"
+    },
+    {
+      "round": 2,
+      "strategy": "control_data_decouple",
+      "status": "FAIL(SEQ_NEQ)",
+      "note": "SBY counterexample found (smtbmc bitwuzla)"
+    },
+    {
+      "round": 3,
+      "strategy": "local_sharing",
+      "status": "PROVEN(BEST)",
+      "area": 884.982,
+      "delay": 800.78,
+      "d_area_pct": -11.28,
+      "d_delay_pct": 0.92,
+      "drag_dim": "delay",
+      "crit_summary": "$auto$dfflibmap.cc:453->alu_wide [16](19g,ltp=19)",
+      "score_j": 0.7464,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "state_reg_pruning",
+      "status": "FAIL(SEQ_NEQ)",
+      "note": "SBY counterexample found (smtbmc bitwuzla)"
+    },
+    {
+      "round": 5,
+      "strategy": "mux_tree_restructure",
+      "status": "PROVEN(POOL)",
+      "area": 1027.824,
+      "delay": 787.37,
+      "d_area_pct": 3.04,
+      "d_delay_pct": -0.77,
+      "drag_dim": "area",
+      "crit_summary": "a_s1 [0]->alu_wide [15](20g,ltp=21)",
+      "score_j": 0.8129,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v23p_live_paired/hidden_sim/1/V23P/sim_h1/optimized.v"
+}

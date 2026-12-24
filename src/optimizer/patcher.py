@@ -133,6 +133,37 @@ def apply_search_replace(source_text: str, blocks: list[tuple[str, str]]) -> tup
     return True, updated, f"Applied {applied} SEARCH/REPLACE block(s)"
 
 
+def valid_local_change(parent: str, candidate: str) -> bool:
+    """Allow only arithmetic RHS edits in simple, declared vector assignments."""
+    if parent == candidate or len(parent.splitlines()) != len(candidate.splitlines()):
+        return False
+    types = {}
+    for decl in re.finditer(r"\b(?:wire|reg|logic|input)\s+(?:wire\s+)?(signed\s+)?(\[[^]]+\])\s+([^;\n)]+)", parent):
+        for item in decl[3].split(","):
+            name = re.match(r"\s*(\w+)", item)
+            if name:
+                types[name[1]] = (bool(decl[1]), re.sub(r"\s+", "", decl[2]))
+    assignment = re.compile(r"([^;]*?\b(\w+)\s*(?<![<>=!])=(?!=))\s*([^;]+)(;.*)")
+    for old, new in zip(parent.splitlines(), candidate.splitlines()):
+        if old == new:
+            continue
+        a, b = assignment.fullmatch(old), assignment.fullmatch(new)
+        if not a or not b or a[1] != b[1] or a[4] != b[4] or a[2] not in types:
+            return False
+        if not re.search(r"[+-]", a[3]) or re.search(r"[?:<>=!@#/\[\]]", a[3]+b[3]):
+            return False
+        def shape(expr):
+            nums = re.findall(r"\b\d+(?:'[bhd]\w+)?", expr)
+            names = set(re.findall(r"\b[A-Za-z_]\w*", re.sub(r"\d+'[bhd]\w+", "", expr)))
+            return nums, names
+        literals, operands = shape(a[3])
+        if not operands or not operands <= types.keys() or len({types[x] for x in operands}) != 1:
+            return False
+        if shape(b[3]) != (literals, operands):
+            return False
+    return True
+
+
 def decide_repair_action(
     failure_class: str,
     repair_count: int,

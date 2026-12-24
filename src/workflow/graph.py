@@ -11,6 +11,7 @@ from langgraph.graph import END, StateGraph
 
 from src.optimizer.llm_client import BaseLLMClient, DeepSeekClient
 from src.optimizer.patcher import (
+    valid_local_change,
     apply_search_replace,
     decide_repair_action,
     extract_plan_block,
@@ -20,7 +21,7 @@ from src.optimizer.patcher import (
 )
 from src.optimizer.structures import available_plans, emit_structure, plan_messages, read_plan
 from src.optimizer.playbook import select_playbook_cards
-from src.optimizer.prompts import build_generation_messages, build_patch_repair_messages
+from src.optimizer.prompts import build_local_messages, build_generation_messages, build_patch_repair_messages
 from src.optimizer.strategy import select_parent_and_strategy, select_round1_beam_strategies
 from src.synthesis.bottleneck import diagnose_bottleneck
 from src.synthesis.evaluator import compute_score_j, run_synthesis
@@ -42,16 +43,18 @@ from src.utils.schemas import (
     VerificationStatus,
 )
 from src.utils.verilog_utils import rtl_sha256
-from src.verifier.counterexample import extract_counterexample
+from src.verifier.counterexample import control_update, extract_counterexample
 from src.verifier.l0_lint import run_l0_lint
 from src.verifier.l1_formal import run_l1_formal, upgrade_bounded_proof
-from src.verifier.l2_sim import run_l2_simulation
-from src.verifier.pipeline import aggregate_verification_status
+from src.verifier.comb_guard import try_comb_sensitivity_fix
+from src.verifier.pipeline import aggregate_verification_status, plan_after_l1, run_planned_l2
 from src.workflow.budget import (
     check_pre_call_budget,
     estimate_prompt_tokens,
     evaluate_stop_conditions,
     can_rescue,
+    settle_round,
+    qualifies_for_polish,
     repair_threshold,
 )
 from src.workflow.elite_pool import ElitePool
@@ -325,12 +328,20 @@ def build_rtl_agent_graph(
         if cfg.agent_variant in {"C", "D"}:
             options = available_plans(profile.arithmetic, set(state.get("proven_plans", [])),
                                       set(state.get("strategy_history", [])))
+        kind = "search"
+        structural = pool.candidates.get(state.get("structural_best_id", ""))
         if options:
+            kind = "structure"
             parent_id, strategy = pool.gold_id, options[0]
         elif cfg.structures_only:
             return {"gate_allowed": False, "stop_reason": "structural_search_complete", "elapsed_seconds": elapsed}
+        elif (structural and not state.get("polish_used")
+              and qualifies_for_polish(structural, pool.candidates[pool.gold_id])):
+            kind = "polish"
+            parent_id, strategy = structural.cand_id, "critical_path_polish"
         elif next_round <= beam_k and (next_round - 1) < len(beam_strats):
             parent_id = pool.gold_id
+            kind = "beam"
             strategy = beam_strats[next_round - 1]
         else:
             anchors = pool.get_anchors()
@@ -350,6 +361,15 @@ def build_rtl_agent_graph(
             )
             if strategy in {"pareto_repair_delay", "pareto_repair_area"}:
                 repaired_pairs.append([parent_id, strategy])
+
+        local = (state.get("local_pending", False) and kind in {"beam", "search"})
+        if local:
+            parent_id = pool.gold_id
+            if strategy.startswith("pareto_repair_"):
+                repaired_pairs.pop()
+            strategy = ("local_delay" if kind == "beam" and strategy in
+                        {"mux_tree_restructure", "carry_chain_prefix_tree", "control_data_decouple"}
+                        else "local_sharing")
 
         # Pre-call budget check BEFORE generating prompt or calling API
         parent_cand = pool.candidates[parent_id]
@@ -378,9 +398,15 @@ def build_rtl_agent_graph(
         return {
             "gate_allowed": True,
             "round_idx": next_round,
+            "round_kind": kind, "local_mode": local,
+            "local_pending": False if local else state.get("local_pending", False),
+            "local_used": local or state.get("local_used", False),
+            "control_streak": 0 if local else state.get("control_streak", 0),
+            "polish_used": kind == "polish" or state.get("polish_used", False),
+            "round_improved": False, "round_gain": 0.0,
             "structure_options": options,
             "repair_fingerprint": "",
-            "cand_id": "",
+            "cand_id": "", "cand_hash": "",
             "verify_status": "",
             "proof_scope": "",
             "active_parent_id": parent_id,
@@ -441,7 +467,7 @@ def build_rtl_agent_graph(
                 path.write_text(code, encoding="utf-8", newline="\n")
             except (ValueError, OSError) as exc:
                 event = dict(round=state["round_idx"], strategy=plan, status="EMIT_FAILED", note=str(exc))
-                return dict(ledger, cand_valid=False, no_improve_streak=state["no_improve_streak"] + 1,
+                return dict(ledger, cand_valid=False,
                             sliding_history=[*state["sliding_history"], event][-6:], elapsed_seconds=_elapsed(state))
             return dict(ledger, cand_valid=True, cand_id=cid, cand_hash=chash, cand_path=str(path),
                         elapsed_seconds=_elapsed(state))
@@ -455,6 +481,19 @@ def build_rtl_agent_graph(
         cards = select_playbook_cards(parent_bn, max_cards=2)
         extra_dir = state.get("extra_gen_directive", "")
         dup_retry_used = bool(state.get("dup_retry_used", False))
+        local = state.get("local_mode", False)
+        use_block_patch = (
+            (not local)
+            and len(parent_rtl.splitlines()) >= 120
+            and (
+                state["round_idx"] >= 2
+                or state["active_strategy"]
+                in {"pareto_repair_delay", "pareto_repair_area", "critical_path_polish"}
+            )
+        )
+        can_retry = state["round_kind"] != "polish" and not local
+        call_limit = TIER_BUDGETS[state["tier_name"]].max_llm_calls_per_round
+        gen_max_tokens = min(cfg.deepseek_max_tokens, 4096) if use_block_patch else cfg.deepseek_max_tokens
 
         messages = build_generation_messages(
             parent_rtl=parent_rtl,
@@ -467,7 +506,12 @@ def build_rtl_agent_graph(
             round_idx=state["round_idx"],
             playbook_cards=cards,
             extra_directive=extra_dir,
+            edit_mode="block_patch" if use_block_patch else "full",
         )
+
+        if local:
+            messages = build_local_messages(parent_rtl, state.get("control_ports", []),
+                                            state["active_strategy"])
 
         # Double-check exact prompt token estimate right before API call
         est_in = estimate_prompt_tokens(messages)
@@ -479,7 +523,7 @@ def build_rtl_agent_graph(
             _elapsed(state),
             state["runtime_budget_s"],
             est_in=est_in,
-            est_out=cfg.deepseek_max_tokens,
+            est_out=gen_max_tokens,
             config=cfg,
         )
         if not ok:
@@ -497,7 +541,7 @@ def build_rtl_agent_graph(
         resp = _get_llm().chat(
             messages,
             temperature=gen_temp,
-            max_tokens=cfg.deepseek_max_tokens,
+            max_tokens=gen_max_tokens,
             model=explore_model,
             reasoning_effort=explore_effort,
         )
@@ -539,7 +583,26 @@ def build_rtl_agent_graph(
                 "elapsed_seconds": _elapsed(state),
             }
 
-        code = extract_verilog_block(resp.content)
+        def _parse_gen_code(r_obj) -> str | None:
+            if local:
+                p_ok, blocks, _ = parse_search_replace_strict(r_obj.content)
+                if p_ok and r_obj.finish_reason != "length":
+                    applied, changed, _ = apply_search_replace(parent_rtl, blocks)
+                    if applied and valid_local_change(parent_rtl, changed):
+                        return changed
+                return None
+            if use_block_patch:
+                p_ok, blocks, p_err = parse_search_replace_strict(r_obj.content)
+                if p_ok and r_obj.finish_reason != "length":
+                    applied, changed, _ = apply_search_replace(parent_rtl, blocks)
+                    if applied:
+                        return changed
+                elif p_err == "NO_BLOCKS" and r_obj.finish_reason != "length":
+                    return extract_verilog_block(r_obj.content)
+                return None
+            return extract_verilog_block(r_obj.content)
+
+        code = _parse_gen_code(resp)
         if not code:
             # Allow at most 1 lightweight format-correction retry (reasoning_effort="none" to prevent length truncation)
             ok_retry, _ = check_pre_call_budget(
@@ -553,20 +616,22 @@ def build_rtl_agent_graph(
                 est_out=min(cfg.deepseek_max_tokens, 4096),
                 config=cfg,
             )
-            if ok_retry:
+            if ok_retry and can_retry and r_calls < call_limit:
                 retry_msgs = list(messages)
                 if resp.content.strip():
                     retry_msgs.append({"role": "assistant", "content": resp.content[:600]})
-                retry_msgs.append(
-                    {
-                        "role": "user",
-                        "content": (
-                            "Your previous response did not contain a complete Verilog module code block. "
-                            "Immediately output a 4-line PLAN: header followed by the complete optimized "
-                            "Verilog module inside a single ```verilog ... ``` code fence."
-                        ),
-                    }
+                retry_instruction = (
+                    "Your previous response did not contain valid, uniquely matching SEARCH/REPLACE blocks. "
+                    "Immediately output a 4-line PLAN: header followed by exact SEARCH/REPLACE blocks "
+                    "(or a single complete ```verilog ... ``` module code block as fallback)."
+                    if use_block_patch
+                    else (
+                        "Your previous response did not contain a complete Verilog module code block. "
+                        "Immediately output a 4-line PLAN: header followed by the complete optimized "
+                        "Verilog module inside a single ```verilog ... ``` code fence."
+                    )
                 )
+                retry_msgs.append({"role": "user", "content": retry_instruction})
                 r2 = _get_llm().chat(
                     retry_msgs,
                     temperature=0.1,
@@ -587,7 +652,7 @@ def build_rtl_agent_graph(
                 )
                 if r2.ok:
                     resp = r2
-                    code = extract_verilog_block(r2.content)
+                    code = _parse_gen_code(r2)
 
         if not code:
             snippet = resp.content.strip().replace("\n", " ")[:120]
@@ -606,13 +671,12 @@ def build_rtl_agent_graph(
                 "completion_tokens_used": c_used,
                 "llm_calls_used": calls_used,
                 "round_llm_calls": r_calls,
-                "no_improve_streak": state.get("no_improve_streak", 0) + 1,
                 "sliding_history": hist[-6:],
                 "elapsed_seconds": _elapsed(state),
             }
 
         chash = rtl_sha256(code)
-        if pool.is_duplicate_hash(chash) and not dup_retry_used:
+        if pool.is_duplicate_hash(chash) and not dup_retry_used and can_retry and r_calls < call_limit:
             # Up to 1 free anti-duplicate rewrite within the same round without penalizing no_improve_streak
             dup_retry_used = True
             ok_adup, _ = check_pre_call_budget(
@@ -682,7 +746,6 @@ def build_rtl_agent_graph(
                 "completion_tokens_used": c_used,
                 "llm_calls_used": calls_used,
                 "round_llm_calls": r_calls,
-                "no_improve_streak": state.get("no_improve_streak", 0) + 1,
                 "sliding_history": hist[-6:],
                 "elapsed_seconds": _elapsed(state),
             }
@@ -733,7 +796,9 @@ def build_rtl_agent_graph(
         for k, v in l1_res.items():
             subs[k] = v.to_dict()
         st, scope, _ = aggregate_verification_status(_subchecks_from_dict(subs))
+        mode, risks = plan_after_l1(st, profile, Path(state["gold_path"]), Path(state["cand_path"]))
         return {
+            "l2_mode": mode, "l2_risks": list(risks),
             "subcheck_results": subs,
             "verify_status": st,
             "proof_scope": scope,
@@ -744,11 +809,10 @@ def build_rtl_agent_graph(
     def node_l2_simulation(state: AgentState) -> dict[str, Any]:
         profile = _profile_from_dict(state["rtl_profile"])
         wdir = Path(state["work_dir"]) / "verify" / f"{state['cand_id']}_rep{state.get('repair_count', 0)}" / "l2"
-        l2_res = run_l2_simulation(
-            Path(state["gold_path"]), Path(state["cand_path"]), profile, wdir, tb_path=None, config=cfg
-        )
-        subs = dict(state.get("subcheck_results", {}))
-        subs[l2_res.name] = l2_res.to_dict()
+        checks = run_planned_l2(Path(state["gold_path"]), Path(state["cand_path"]), profile,
+                                wdir, state["l2_mode"], state["l2_risks"], cfg)
+        subs = dict(state["subcheck_results"])
+        subs.update({k: v.to_dict() for k, v in checks.items()})
         st, scope, _ = aggregate_verification_status(_subchecks_from_dict(subs))
         return {
             "subcheck_results": subs,
@@ -768,11 +832,16 @@ def build_rtl_agent_graph(
             fcls, state.get("repair_count", 0), state.get("max_repairs", cfg.max_repairs_per_round)
         )
         fingerprint = rtl_sha256(cex.to_compact_text()) if cex else ""
-        if state.get("structure_options") or cfg.structures_only:
+        if (state.get("structure_options") or cfg.structures_only or state.get("local_mode")
+                or state.get("round_kind") == "polish"):
             action = "abandon"
         tier = TIER_BUDGETS[state["tier_name"]]
         if state.get("round_llm_calls", 0) >= tier.max_llm_calls_per_round:
             action = "abandon"
+        if (cex and cex.source == "l2_sim" and not profile.is_sequential
+                and state.get("repair_count", 0) < state["max_repairs"]
+                and try_comb_sensitivity_fix(Path(state["cand_path"]).read_text(), profile)):
+            action = "comb_sensitivity_fix"
         if fingerprint and fingerprint == state.get("repair_fingerprint"):
             action = "abandon"
         # Check pre-call budget if LLM patch is needed
@@ -792,11 +861,14 @@ def build_rtl_agent_graph(
                 action = "abandon"
 
         updates: dict[str, Any] = {
+            **control_update(state, profile, state.get("cand_hash", ""), cex),
             "failure_class": fcls,
             "counterexample": cex.to_dict() if cex else None,
             "repair_action": action,
             "repair_fingerprint": fingerprint,
             "events": [*state["events"], dict(round=state["round_idx"], kind="counterexample",
+                       cand_hash=state["cand_hash"], repair=state.get("repair_count", 0),
+                       checks={k: [v.status, v.elapsed_s] for k, v in subs.items()},
                        failure=fcls, action=action, cex=cex.to_dict() if cex else None)],
             "elapsed_seconds": _elapsed(state),
         }
@@ -812,7 +884,6 @@ def build_rtl_agent_graph(
                     "note": cex.headline[:100] if cex else state.get("verify_status", "FAIL"),
                 },
             ]
-            updates["no_improve_streak"] = state.get("no_improve_streak", 0) + 1
             updates["sliding_history"] = hist[-5:]
         return updates
 
@@ -822,6 +893,15 @@ def build_rtl_agent_graph(
         cand_path = Path(state["cand_path"])
         cand_text = cand_path.read_text(encoding="utf-8-sig")
         new_rep_cnt = state.get("repair_count", 0) + 1
+
+        if action == "comb_sensitivity_fix":
+            fixed = try_comb_sensitivity_fix(cand_text, _profile_from_dict(state["rtl_profile"]))
+            if not fixed:
+                return dict(cand_valid=False)
+            patched_path = cand_path.with_name(f"{state['cand_id']}_p{new_rep_cnt}.v")
+            patched_path.write_text(fixed, encoding="utf-8", newline="\n")
+            return dict(cand_path=str(patched_path), cand_hash=rtl_sha256(fixed),
+                        cand_valid=True, repair_count=new_rep_cnt, subcheck_results={})
 
         # 1. Deterministic 0-Token header fix for INTERFACE_ERROR
         if action == "deterministic_header_fix":
@@ -852,10 +932,14 @@ def build_rtl_agent_graph(
             counterexample_text="\n".join(cex_lines[:15]),
             repair_attempt=new_rep_cnt,
         )
+        patch_cap = min(
+            cfg.deepseek_max_tokens,
+            max(cfg.deepseek_patch_max_tokens, 3072 if len(cand_text.splitlines()) >= 120 else 2048),
+        )
         ok, reason = check_pre_call_budget(
             state["prompt_tokens_used"], state["completion_tokens_used"],
             state["token_budget_in"], state["token_budget_out"], _elapsed(state),
-            state["runtime_budget_s"], estimate_prompt_tokens(messages), min(cfg.deepseek_patch_max_tokens, 2048),
+            state["runtime_budget_s"], estimate_prompt_tokens(messages), patch_cap,
             config=cfg,
         )
         if not ok:
@@ -863,7 +947,7 @@ def build_rtl_agent_graph(
         resp = _get_llm().chat(
             messages,
             temperature=0.1,
-            max_tokens=min(cfg.deepseek_patch_max_tokens, 2048),
+            max_tokens=patch_cap,
             model=cfg.deepseek_model,
             reasoning_effort="none",
         )
@@ -900,7 +984,6 @@ def build_rtl_agent_graph(
                 "completion_tokens_used": c_used,
                 "llm_calls_used": calls_used,
                 "round_llm_calls": r_calls,
-                "no_improve_streak": state.get("no_improve_streak", 0) + 1,
                 "sliding_history": hist[-5:],
                 "elapsed_seconds": _elapsed(state),
             }
@@ -947,7 +1030,6 @@ def build_rtl_agent_graph(
                 "completion_tokens_used": c_used,
                 "llm_calls_used": calls_used,
                 "round_llm_calls": r_calls,
-                "no_improve_streak": state.get("no_improve_streak", 0) + 1,
                 "sliding_history": hist[-5:],
                 "elapsed_seconds": _elapsed(state),
             }
@@ -1054,6 +1136,7 @@ def build_rtl_agent_graph(
                 metrics = sw["metrics"]
                 arts = sw["artifacts"] or arts
                 score_j = float(sw["score_j"])
+                cur_scope, cur_subs = sw["proof_scope"], sw["subchecks"]
 
         bn = diagnose_bottleneck(profile, metrics, arts)
         return {
@@ -1076,7 +1159,6 @@ def build_rtl_agent_graph(
         if cm.get("status") != "PASS" or score_j is None:
             pool.mark_rejected(state.get("cand_hash", ""))
             return {
-                "no_improve_streak": state.get("no_improve_streak", 0) + 1,
                 "elapsed_seconds": _elapsed(state),
             }
 
@@ -1113,6 +1195,9 @@ def build_rtl_agent_graph(
         if (
             not accepted
             and not state.get("structure_options")
+            and not state.get("local_mode")
+            and state.get("round_kind") != "polish"
+            and state["round_llm_calls"] < tier.max_llm_calls_per_round
             and "Duplicate PPA fingerprint" in reason
             and not state.get("dup_retry_used", False)
         ):
@@ -1161,13 +1246,9 @@ def build_rtl_agent_graph(
         )
         effective_improve = refreshed or refreshed_tier2_active
 
-        no_imp = 0 if effective_improve else (state.get("no_improve_streak", 0) + 1)
-        low_gain = state.get("low_gain_streak", 0)
-        if effective_improve:
-            gain = prev_active_best_j - float(score_j)
-            low_gain = (low_gain + 1) if (0 < gain < tier.min_score_gain) else 0
-        else:
-            low_gain = 0
+        structural_id = state.get("structural_best_id", "")
+        if state.get("structure_options") and refreshed and v_status == "PROVEN":
+            structural_id = cand.cand_id
 
         tag = "BEST" if refreshed else ("BEST_T2" if refreshed_tier2_active else ("POOL" if accepted else "DROP"))
         hist = [
@@ -1190,8 +1271,9 @@ def build_rtl_agent_graph(
             "best_candidate_id": pool.best_score_candidate().cand_id,
             "proven_plans": [*state["proven_plans"], state["active_strategy"]]
                 if state.get("structure_options") and v_status == "PROVEN" else state["proven_plans"],
-            "no_improve_streak": no_imp,
-            "low_gain_streak": low_gain,
+            "round_improved": effective_improve,
+            "round_gain": prev_active_best_j - float(score_j),
+            "structural_best_id": structural_id,
             "pending_anti_dup_retry": False,
             "sliding_history": hist[-6:],
             "elapsed_seconds": _elapsed(state),
@@ -1205,6 +1287,9 @@ def build_rtl_agent_graph(
                     "events": [*state["events"], dict(kind="stop", round=state["round_idx"],
                                reason=state.get("stop_reason", ""), decision=(state["sliding_history"] or [{}])[-1])]}
         tier = TIER_BUDGETS.get(state.get("tier_name", "M"), TIER_BUDGETS["M"])
+        settlement = settle_round(state, improved=state.get("round_improved", False),
+                                  gain=state.get("round_gain", 0.0))
+        state = {**state, **settlement}
         stop, reason = evaluate_stop_conditions(
             round_idx=state.get("round_idx", 0),
             max_rounds=state["max_rounds"],
@@ -1220,6 +1305,19 @@ def build_rtl_agent_graph(
             init_beam_k=state.get("init_beam_k", 1),
             pending_anti_dup_retry=bool(state.get("pending_anti_dup_retry", False)),
         )
+        if state.get("round_kind") == "polish" and not reason.startswith(
+                ("input_token", "output_token", "runtime_budget")):
+            stop = True
+            reason = ("polish_improved" if state["round_improved"] else
+                      "polish_no_gain" if state.get("cand_score_j") is not None else "polish_failed")
+        soft = reason.startswith(("patience_", "low_marginal_"))
+        if soft and state.get("structure_options") and available_plans(
+                state["rtl_profile"]["arithmetic"], set(state["proven_plans"]), set(state["strategy_history"])):
+            stop, reason = False, ""
+        if soft and state.get("local_pending") and not state.get("local_used"):
+            stop, reason = False, ""
+        if state.get("verify_status") != "FAIL":
+            settlement.update(control_streak=0, control_hash="")
         rescued = False
         if stop and cfg.agent_variant == "D" and not cfg.structures_only:
             pool = ElitePool.load(Path(state["pool_path"]))
@@ -1232,11 +1330,17 @@ def build_rtl_agent_graph(
                     rescued, stop = True, False
         last = (state.get("sliding_history") or [{}])[-1]
         event = dict(kind="attempt", round=state["round_idx"], strategy=state["active_strategy"],
+                     parent=state["active_parent_id"], cand_hash=state.get("cand_hash"),
+                     repair=state.get("repair_count"), mode=state["round_kind"], local=state["local_mode"],
+                     scope=state.get("proof_scope"), round_calls=state.get("round_llm_calls"),
+                     cumulative_tokens=[state["prompt_tokens_used"], state["completion_tokens_used"]],
+                     stop=reason if stop else "", streak=state["no_improve_streak"],
                      cand_id=state.get("cand_id"), decision=last if last.get("round") == state["round_idx"] else {},
                      score_j=state.get("cand_score_j"), rescue=rescued, elapsed=elapsed,
                      checks={k: [v["status"], v["elapsed_s"]] for k, v in state.get("subcheck_results", {}).items()})
         return {
             "events": [*state["events"], event],
+            **settlement,
             "rescue_used": rescued or state.get("rescue_used", False),
             "should_stop": stop,
             "stop_reason": reason if stop else state.get("stop_reason", ""),
@@ -1326,7 +1430,7 @@ def build_rtl_agent_graph(
         "L1Formal",
         lambda s: (
             "CandidateSynthAndDiagnose"
-            if s.get("verify_status") == VerificationStatus.PROVEN.value
+            if s["l2_mode"] == "done"
             else (
                 "CounterexampleExtractor"
                 if s.get("verify_status") == VerificationStatus.FAIL.value

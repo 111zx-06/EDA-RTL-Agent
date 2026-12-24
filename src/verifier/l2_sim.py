@@ -538,6 +538,7 @@ def run_l2_simulation(
     min_edges: int = 20,
     min_active_cycles: int = 20,
     config: AppConfig | None = None,
+    deadline: float | None = None,
 ) -> SubcheckResult:
     """Run 4-state Icarus Verilog simulation with anti-fake-PASS liveness assertions and global t_min diff."""
     t0 = time.monotonic()
@@ -559,6 +560,13 @@ def run_l2_simulation(
     if tb_path is not None:
         tb_text = tb_path.resolve().read_text(encoding="utf-8-sig")
     else:
+        if params:
+            from dataclasses import replace
+            from src.verifier.l1_formal import _extract_param_port_widths
+            widths = _extract_param_port_widths(gold_path, profile.top, params, cfg.yosys_bin)
+            if any(p.name not in widths for p in profile.ports):
+                return SubcheckResult("l2_sim", "ERROR", detail="Cannot resolve parameter widths")
+            profile = replace(profile, ports=[replace(p, width=widths[p.name]) for p in profile.ports])
         tb_text = generate_auto_tb(profile, params=params, random_cycles=random_cycles, seed=seed)
 
     tb_mod_m = re.search(r"\bmodule\s+([A-Za-z_]\w*)\s*[;(]", tb_text)
@@ -570,6 +578,9 @@ def run_l2_simulation(
             elapsed_s=round(time.monotonic() - t0, 3),
         )
     tb_top = tb_mod_m.group(1)
+
+    def remaining():
+        return cfg.l2_sim_timeout_s if deadline is None else max(0, deadline - time.monotonic())
 
     def _sim_one(label: str, rtl: Path) -> tuple[dict[str, list[tuple[int, str]]], int]:
         vcd = work_dir / f"{label}.vcd"
@@ -585,7 +596,7 @@ def run_l2_simulation(
             capture_output=True,
             text=True,
             errors="replace",
-            timeout=cfg.l2_sim_timeout_s,
+            timeout=remaining(),
         )
         if comp.returncode != 0:
             raise RuntimeError(f"{label} compile error: {(comp.stderr or comp.stdout).strip()[:400]}")
@@ -595,7 +606,7 @@ def run_l2_simulation(
             capture_output=True,
             text=True,
             errors="replace",
-            timeout=cfg.l2_sim_timeout_s,
+            timeout=remaining(),
         )
         if sim.returncode != 0:
             raise RuntimeError(f"{label} vvp error: {(sim.stderr or sim.stdout).strip()[:400]}")

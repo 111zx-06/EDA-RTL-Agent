@@ -1,0 +1,304 @@
+{
+  "case_id": "sim_h4",
+  "top": "iter_gcd_unit",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "patience_exhausted(no_improve_streak=2)",
+  "rounds_executed": 3,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 356.174,
+    "comb_area_um2": 256.69,
+    "seq_area_um2": 99.484,
+    "seq_ratio": 0.2793,
+    "cell_count": 230,
+    "depth_ltp": 11,
+    "delay_ps": 554.39,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFF_X1",
+        22,
+        99.484
+      ],
+      [
+        "XNOR2_X1",
+        21,
+        33.516
+      ],
+      [
+        "AOI21_X1",
+        26,
+        27.664
+      ],
+      [
+        "OAI21_X1",
+        21,
+        22.344
+      ],
+      [
+        "NOR2_X1",
+        23,
+        18.354
+      ],
+      [
+        "AOI21_X2",
+        9,
+        16.758
+      ],
+      [
+        "NAND2_X1",
+        17,
+        13.566
+      ],
+      [
+        "OAI21_X2",
+        7,
+        13.034
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r1_58b75dd5",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v23p_live_paired/hidden_sim/2/V23/sim_h4/candidates/r1_58b75dd5.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "2state_post_reset_unbounded",
+    "trust_tier": 1,
+    "area_um2": 330.372,
+    "delay_ps": 454.38,
+    "depth_ltp": 12,
+    "score_j": 0.70966,
+    "attempts": [
+      {
+        "cand_id": "r1_58b75dd5",
+        "score_j": 0.7097,
+        "passed": true,
+        "parameter_results": [],
+        "checks": {
+          "l0_lint": {
+            "status": "PROVEN",
+            "scope": "l0_clean",
+            "seconds": 0.212
+          },
+          "l1b_sby_prove_abc_pdr": {
+            "status": "PROVEN",
+            "scope": "2state_post_reset_unbounded",
+            "seconds": 0.86
+          },
+          "l2_sim_s0": {
+            "status": "SIM_PASS",
+            "scope": "sim_4state_seed_deadbeef",
+            "seconds": 0.229
+          },
+          "l2_sim_s1": {
+            "status": "SIM_PASS",
+            "scope": "sim_4state_seed_13579bdf",
+            "seconds": 0.302
+          },
+          "l2_sim_s2": {
+            "status": "SIM_PASS",
+            "scope": "sim_4state_seed_cafebabe",
+            "seconds": 0.234
+          }
+        },
+        "verify_status": "PROVEN",
+        "proof_scope": "2state_post_reset_unbounded"
+      }
+    ],
+    "detail": "Candidate r1_58b75dd5 passed independent FinalVerifier (PROVEN)"
+  },
+  "agent_variant": "D",
+  "final_checks_completed": 1,
+  "gold_reason": null,
+  "arithmetic": {},
+  "parameter_checks": [],
+  "events": [
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "cmp_sub_fusion",
+      "parent": "gold",
+      "cand_hash": "58b75dd5c3a1ad15bbcb7f8ec62a6ba630eed1ea44a9a7b2d08bca3f911117e9",
+      "repair": 0,
+      "mode": "beam",
+      "local": false,
+      "scope": "2state_post_reset_unbounded",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        2246,
+        858
+      ],
+      "stop": "",
+      "streak": 0,
+      "cand_id": "r1_58b75dd5",
+      "decision": {
+        "round": 1,
+        "strategy": "cmp_sub_fusion",
+        "status": "PROVEN(BEST)",
+        "area": 330.372,
+        "delay": 454.38,
+        "d_area_pct": -7.24,
+        "d_delay_pct": -18.04,
+        "drag_dim": "area",
+        "crit_summary": "reg_a [1]->reg:reg_b[7].D(12g,ltp=12)",
+        "score_j": 0.7097,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.70966,
+      "rescue": false,
+      "elapsed": 5.738,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.208
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          0.9
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "cond_arith_refactor",
+      "parent": "gold",
+      "cand_hash": "ef7ecb765c3eb5184ad6648bcd5c3cb89ce7ac8baecfe5b0481c4979dfd4f10c",
+      "repair": 0,
+      "mode": "beam",
+      "local": false,
+      "scope": "2state_post_reset_unbounded",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        4575,
+        1729
+      ],
+      "stop": "",
+      "streak": 1,
+      "cand_id": "r2_ef7ecb76",
+      "decision": {
+        "round": 2,
+        "strategy": "cond_arith_refactor",
+        "status": "PROVEN(POOL)",
+        "area": 328.51,
+        "delay": 462.77,
+        "d_area_pct": -7.77,
+        "d_delay_pct": -16.53,
+        "drag_dim": "area",
+        "crit_summary": "reg_a [1]->reg:reg_b[5].D(12g,ltp=13)",
+        "score_j": 0.7116,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.71159,
+      "rescue": false,
+      "elapsed": 10.389,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.208
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          0.94
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "state_reg_pruning",
+      "parent": "r2_ef7ecb76",
+      "cand_hash": "d08e62d093c6f0ddccc54e7f7d54685f08dbd45ffe7c228020f377e09d7d9906",
+      "repair": 0,
+      "mode": "search",
+      "local": false,
+      "scope": "2state_post_reset_unbounded",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        7037,
+        2805
+      ],
+      "stop": "patience_exhausted(no_improve_streak=2)",
+      "streak": 2,
+      "cand_id": "r3_d08e62d0",
+      "decision": {
+        "round": 3,
+        "strategy": "state_reg_pruning",
+        "status": "PROVEN(POOL)",
+        "area": 371.07,
+        "delay": 501.54,
+        "d_area_pct": 4.18,
+        "d_delay_pct": -9.53,
+        "drag_dim": "area",
+        "crit_summary": "reg_a [1]->reg:reg_b[6].D(11g,ltp=12)",
+        "score_j": 0.7923,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.79231,
+      "rescue": false,
+      "elapsed": 15.413,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.198
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          0.904
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 7037,
+    "completion_tokens": 2805,
+    "total_tokens": 9842,
+    "est_cost_cny": 0.03651
+  },
+  "elapsed_seconds": 17.263,
+  "llm_calls_used": 3,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "cmp_sub_fusion",
+      "status": "PROVEN(BEST)",
+      "area": 330.372,
+      "delay": 454.38,
+      "d_area_pct": -7.24,
+      "d_delay_pct": -18.04,
+      "drag_dim": "area",
+      "crit_summary": "reg_a [1]->reg:reg_b[7].D(12g,ltp=12)",
+      "score_j": 0.7097,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "cond_arith_refactor",
+      "status": "PROVEN(POOL)",
+      "area": 328.51,
+      "delay": 462.77,
+      "d_area_pct": -7.77,
+      "d_delay_pct": -16.53,
+      "drag_dim": "area",
+      "crit_summary": "reg_a [1]->reg:reg_b[5].D(12g,ltp=13)",
+      "score_j": 0.7116,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 3,
+      "strategy": "state_reg_pruning",
+      "status": "PROVEN(POOL)",
+      "area": 371.07,
+      "delay": 501.54,
+      "d_area_pct": 4.18,
+      "d_delay_pct": -9.53,
+      "drag_dim": "area",
+      "crit_summary": "reg_a [1]->reg:reg_b[6].D(11g,ltp=12)",
+      "score_j": 0.7923,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v23p_live_paired/hidden_sim/2/V23/sim_h4/optimized.v"
+}

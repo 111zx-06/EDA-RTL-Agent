@@ -1,0 +1,525 @@
+{
+  "case_id": "case8",
+  "top": "verified_radix2_div",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(5/5)",
+  "rounds_executed": 5,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 445.018,
+    "comb_area_um2": 295.792,
+    "seq_area_um2": 149.226,
+    "seq_ratio": 0.3353,
+    "cell_count": 266,
+    "depth_ltp": 11,
+    "delay_ps": 476.51,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFF_X1",
+        33,
+        149.226
+      ],
+      [
+        "MUX2_X1",
+        24,
+        44.688
+      ],
+      [
+        "XNOR2_X1",
+        22,
+        35.112
+      ],
+      [
+        "XOR2_X1",
+        14,
+        22.344
+      ],
+      [
+        "NAND2_X1",
+        26,
+        20.748
+      ],
+      [
+        "INV_X1",
+        25,
+        13.3
+      ],
+      [
+        "AOI21_X1",
+        12,
+        12.768
+      ],
+      [
+        "OAI222_X1",
+        6,
+        12.768
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r4_4222bf66",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case8/candidates/r4_4222bf66_p2.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)",
+    "trust_tier": 1,
+    "area_um2": 438.368,
+    "delay_ps": 460.18,
+    "depth_ltp": 12,
+    "score_j": 0.78225,
+    "attempts": [
+      {
+        "cand_id": "r4_4222bf66",
+        "score_j": 0.7823,
+        "passed": true,
+        "parameter_results": [],
+        "checks": {},
+        "verify_status": "PROVEN",
+        "proof_scope": "unified_eval(sby:PASS; unified:PASS, official:PASS)"
+      }
+    ],
+    "detail": "Candidate r4_4222bf66 passed independent FinalVerifier (PROVEN)"
+  },
+  "agent_variant": "D",
+  "final_checks_completed": 1,
+  "gold_reason": null,
+  "arithmetic": {},
+  "parameter_checks": [],
+  "events": [
+    {
+      "round": 1,
+      "kind": "counterexample",
+      "cand_hash": "ed80343bbeecbb39af9dab8038384600ffc9fea27e802260b6b2b3a0ead9754f",
+      "repair": 0,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.23
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "FAIL",
+          0.891
+        ]
+      },
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (abc pdr)",
+        "first_diff_time": 20,
+        "diff_ports": [
+          "result"
+        ],
+        "lines": [
+          "step_t=0: IN[clk=1, rst=1, dividend=10000010, divisor=00000000, sign=1, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:1011111110000000/0000000000000000]",
+          "step_t=10: IN[clk=1, rst=0, dividend=10000000, divisor=00000000, sign=1, opn_valid=1, res_ready=0] | OUT(gold/cand)[result:0000000000000000/0000000000000000]",
+          "step_t=20: IN[clk=1, rst=0, dividend=00000000, divisor=00000000, sign=0, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:0000000100000000/1111111100000000] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "parent": "gold",
+      "cand_hash": "ed80343bbeecbb39af9dab8038384600ffc9fea27e802260b6b2b3a0ead9754f",
+      "repair": 1,
+      "mode": "beam",
+      "local": false,
+      "scope": "2state_post_reset_unbounded",
+      "round_calls": 2,
+      "cumulative_tokens": [
+        5168,
+        3047
+      ],
+      "stop": "",
+      "streak": 1,
+      "cand_id": "r1_ed80343b",
+      "decision": {
+        "round": 1,
+        "strategy": "state_reg_pruning",
+        "status": "PATCH_TRUNCATED",
+        "note": "patch#1 finish=length: Truncated patch"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 13.67,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.23
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "FAIL",
+          0.891
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "carry_chain_prefix_tree",
+      "parent": "gold",
+      "cand_hash": "1215b201627945f7ba40d58d9773cf7dda64f42f1905b42ff3098070689a4fd9",
+      "repair": 0,
+      "mode": "beam",
+      "local": false,
+      "scope": "2state_post_reset_unbounded",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        7615,
+        4733
+      ],
+      "stop": "",
+      "streak": 0,
+      "cand_id": "r2_1215b201",
+      "decision": {
+        "round": 2,
+        "strategy": "carry_chain_prefix_tree",
+        "status": "PROVEN(BEST)",
+        "area": 449.806,
+        "delay": 442.45,
+        "d_area_pct": 1.08,
+        "d_delay_pct": -7.15,
+        "drag_dim": "area",
+        "crit_summary": "SR [9]->reg:REMAINER[6].D(11g,ltp=11)",
+        "score_j": 0.7839,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.78394,
+      "rescue": false,
+      "elapsed": 20.152,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.27
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          0.977
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "kind": "counterexample",
+      "cand_hash": "f59ce0097ee41ba8ce18dd51f62c9b0897efa993a408b9271ca06ac27d40f89a",
+      "repair": 0,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.214
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "FAIL",
+          0.877
+        ]
+      },
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l1_sby",
+        "headline": "SBY counterexample found (abc pdr)",
+        "first_diff_time": 30,
+        "diff_ports": [
+          "result"
+        ],
+        "lines": [
+          "step_t=10: IN[clk=1, rst=0, dividend=11111110, divisor=00000001, sign=0, opn_valid=1, res_ready=0] | OUT(gold/cand)[result:0000000000000000/0000000000000000]",
+          "step_t=20: IN[clk=1, rst=0, dividend=00000000, divisor=00000000, sign=0, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:0000000111111100/0000000111111100]",
+          "step_t=30: IN[clk=1, rst=0, dividend=00000000, divisor=00000000, sign=0, opn_valid=0, res_ready=0] | OUT(gold/cand)[result:0000000111111010/0000001111111000] <-- ASSERT_FAIL"
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "kind": "counterexample",
+      "cand_hash": "999742e98d0dcfd4d910d22f5bc79a6f1b06de50116067f5577d8012c2edd9c4",
+      "repair": 1,
+      "checks": {
+        "l0_lint": [
+          "FAIL",
+          0.076
+        ]
+      },
+      "failure": "SYNTAX_ERROR",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SYNTAX_ERROR",
+        "source": "l0",
+        "headline": "iverilog syntax error: /mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case8/candidates/r3_f59ce009_p1.v:44: error: Index carry[9] is out of range.\n1 error(s) during elaboration.",
+        "first_diff_time": null,
+        "diff_ports": [],
+        "lines": [
+          "/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case8/candidates/r3_f59ce009_p1.v:44: error: Index carry[9] is out of range.",
+          "1 error(s) during elaboration."
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "fsm_encoding_opt",
+      "parent": "r2_1215b201",
+      "cand_hash": "c8a08742a471b0782e70438167b9263745c53f77991d2600333fc679065f48a9",
+      "repair": 2,
+      "mode": "search",
+      "local": false,
+      "scope": "2state_post_reset_unbounded",
+      "round_calls": 3,
+      "cumulative_tokens": [
+        17493,
+        8460
+      ],
+      "stop": "",
+      "streak": 1,
+      "cand_id": "r3_f59ce009",
+      "decision": {
+        "round": 3,
+        "strategy": "fsm_encoding_opt",
+        "status": "PROVEN(POOL)",
+        "area": 439.698,
+        "delay": 464.01,
+        "d_area_pct": -1.2,
+        "d_delay_pct": -2.62,
+        "drag_dim": "area",
+        "crit_summary": "SR [9]->reg:REMAINER[1].D(3g,ltp=12)",
+        "score_j": 0.7862,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.78615,
+      "rescue": false,
+      "elapsed": 33.765,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.238
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          1.08
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "kind": "counterexample",
+      "cand_hash": "4222bf66c8af824414f9e6aeac60d5f28385705459fdceb48a1da533163c4738",
+      "repair": 0,
+      "checks": {
+        "l0_lint": [
+          "FAIL",
+          0.135
+        ]
+      },
+      "failure": "SYNTAX_ERROR",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SYNTAX_ERROR",
+        "source": "l0",
+        "headline": "Yosys elaboration/check failed: Warning: multiple conflicting drivers for verified_radix2_div.$/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case8/candidates/r4_4222bf66.v:48$or$21_Y:\n    port Y[0] of cell $",
+        "first_diff_time": null,
+        "diff_ports": [],
+        "lines": [
+          "Warning: multiple conflicting drivers for verified_radix2_div.$/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case8/candidates/r4_4222bf66.v:48$or$21_Y:",
+          "    port Y[0] of cell $/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case8/candidates/r4_4222bf66.v:48$or$21 ($or)",
+          "    port Y[0] of cell $/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case8/candidates/r4_4222bf66.v:46$or$18 ($or)",
+          "    port Y[0] of cell $/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case8/candidates/r4_4222bf66.v:38$and$15 ($and)",
+          "Warning: multiple conflicting drivers for verifie"
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "kind": "counterexample",
+      "cand_hash": "aaa64ec015ea96f5b67ca4e5b43bc3d4bee09a257fcaa61bf71907f54567a3b8",
+      "repair": 1,
+      "checks": {
+        "l0_lint": [
+          "FAIL",
+          0.146
+        ]
+      },
+      "failure": "SYNTAX_ERROR",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SYNTAX_ERROR",
+        "source": "l0",
+        "headline": "Yosys elaboration/check failed: Warning: multiple conflicting drivers for verified_radix2_div.$/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case8/candidates/r4_4222bf66_p1.v:58$or$27_Y:\n    port Y[0] of cel",
+        "first_diff_time": null,
+        "diff_ports": [],
+        "lines": [
+          "Warning: multiple conflicting drivers for verified_radix2_div.$/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case8/candidates/r4_4222bf66_p1.v:58$or$27_Y:",
+          "    port Y[0] of cell $/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case8/candidates/r4_4222bf66_p1.v:58$or$27 ($or)",
+          "    port Y[0] of cell $/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case8/candidates/r4_4222bf66_p1.v:56$or$24 ($or)",
+          "    port Y[3] of cell $/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case8/candidates/r4_4222bf66_p1.v:38$and$15 ($and)",
+          "Warning: multiple conflicting drivers"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "carry_select_precompute",
+      "parent": "r3_f59ce009",
+      "cand_hash": "b477ec00d8c27f03c29bf2f5480fdaa97784082fb63a6095003b18dec5003278",
+      "repair": 2,
+      "mode": "search",
+      "local": false,
+      "scope": "2state_post_reset_unbounded",
+      "round_calls": 3,
+      "cumulative_tokens": [
+        27918,
+        12178
+      ],
+      "stop": "",
+      "streak": 0,
+      "cand_id": "r4_4222bf66",
+      "decision": {
+        "round": 4,
+        "strategy": "carry_select_precompute",
+        "status": "PROVEN(BEST)",
+        "area": 438.368,
+        "delay": 460.18,
+        "d_area_pct": -1.49,
+        "d_delay_pct": -3.43,
+        "drag_dim": "area",
+        "crit_summary": "SR [9]->reg:REMAINER[5].D(12g,ltp=12)",
+        "score_j": 0.7823,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.78225,
+      "rescue": false,
+      "elapsed": 45.168,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.216
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          0.998
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 5,
+      "strategy": "control_data_decouple",
+      "parent": "r2_1215b201",
+      "cand_hash": "522d8a4eb22e531062868991bebfba8598d82c8d872b547280ad05ee10416f67",
+      "repair": 0,
+      "mode": "search",
+      "local": false,
+      "scope": "2state_post_reset_unbounded",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        31302,
+        13518
+      ],
+      "stop": "max_rounds_reached(5/5)",
+      "streak": 1,
+      "cand_id": "r5_522d8a4e",
+      "decision": {
+        "round": 5,
+        "strategy": "control_data_decouple",
+        "status": "PROVEN(POOL)",
+        "area": 451.668,
+        "delay": 506.1,
+        "d_area_pct": 1.49,
+        "d_delay_pct": 6.21,
+        "drag_dim": "both",
+        "crit_summary": "SR [10]->reg:REMAINER[7].D(8g,ltp=10)",
+        "score_j": 0.8261,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.8261,
+      "rescue": false,
+      "elapsed": 50.857,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.232
+        ],
+        "l1b_sby_prove_abc_pdr": [
+          "PROVEN",
+          0.905
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 31302,
+    "completion_tokens": 13518,
+    "total_tokens": 44820,
+    "est_cost_cny": 0.17075
+  },
+  "elapsed_seconds": 54.637,
+  "llm_calls_used": 10,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "status": "PATCH_TRUNCATED",
+      "note": "patch#1 finish=length: Truncated patch"
+    },
+    {
+      "round": 2,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "PROVEN(BEST)",
+      "area": 449.806,
+      "delay": 442.45,
+      "d_area_pct": 1.08,
+      "d_delay_pct": -7.15,
+      "drag_dim": "area",
+      "crit_summary": "SR [9]->reg:REMAINER[6].D(11g,ltp=11)",
+      "score_j": 0.7839,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 3,
+      "strategy": "fsm_encoding_opt",
+      "status": "PROVEN(POOL)",
+      "area": 439.698,
+      "delay": 464.01,
+      "d_area_pct": -1.2,
+      "d_delay_pct": -2.62,
+      "drag_dim": "area",
+      "crit_summary": "SR [9]->reg:REMAINER[1].D(3g,ltp=12)",
+      "score_j": 0.7862,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "carry_select_precompute",
+      "status": "PROVEN(BEST)",
+      "area": 438.368,
+      "delay": 460.18,
+      "d_area_pct": -1.49,
+      "d_delay_pct": -3.43,
+      "drag_dim": "area",
+      "crit_summary": "SR [9]->reg:REMAINER[5].D(12g,ltp=12)",
+      "score_j": 0.7823,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 5,
+      "strategy": "control_data_decouple",
+      "status": "PROVEN(POOL)",
+      "area": 451.668,
+      "delay": 506.1,
+      "d_area_pct": 1.49,
+      "d_delay_pct": 6.21,
+      "drag_dim": "both",
+      "crit_summary": "SR [10]->reg:REMAINER[7].D(8g,ltp=10)",
+      "score_j": 0.8261,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case8/optimized.v"
+}

@@ -1,0 +1,665 @@
+{
+  "case_id": "case2",
+  "top": "fp_rounding",
+  "is_sequential": false,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(4/4)",
+  "rounds_executed": 4,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 115.178,
+    "comb_area_um2": 115.178,
+    "seq_area_um2": 0.0,
+    "seq_ratio": 0.0,
+    "cell_count": 80,
+    "depth_ltp": 12,
+    "delay_ps": 781.59,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "XNOR2_X1",
+        12,
+        19.152
+      ],
+      [
+        "NAND4_X4",
+        3,
+        14.364
+      ],
+      [
+        "NOR4_X4",
+        3,
+        14.364
+      ],
+      [
+        "NOR2_X1",
+        14,
+        11.172
+      ],
+      [
+        "XOR2_X1",
+        7,
+        11.172
+      ],
+      [
+        "NOR4_X1",
+        6,
+        7.98
+      ],
+      [
+        "INV_X1",
+        13,
+        6.916
+      ],
+      [
+        "AOI21_X1",
+        5,
+        5.32
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r2_b7c47ce5",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case2/candidates/r2_b7c47ce5_p1.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS, eqy:PASS; unified:PASS, official:PASS) + alt[PROVEN,PROVEN]",
+    "trust_tier": 1,
+    "area_um2": 104.272,
+    "delay_ps": 450.9,
+    "depth_ltp": 7,
+    "score_j": 0.62573,
+    "attempts": [
+      {
+        "cand_id": "r2_b7c47ce5",
+        "score_j": 0.6257,
+        "passed": true,
+        "parameter_results": [
+          {
+            "params": {
+              "DAT_WIDTH": 12
+            },
+            "status": "PROVEN",
+            "scope": "full_4state_unbounded_param({'DAT_WIDTH': 12})",
+            "detail": "Formal equivalence proven"
+          },
+          {
+            "params": {
+              "DAT_WIDTH": 30
+            },
+            "status": "PROVEN",
+            "scope": "full_4state_unbounded_param({'DAT_WIDTH': 30})",
+            "detail": "Formal equivalence proven"
+          }
+        ],
+        "checks": {},
+        "verify_status": "PROVEN",
+        "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS, eqy:PASS; unified:PASS, official:PASS) + alt[PROVEN,PROVEN]"
+      }
+    ],
+    "detail": "Candidate r2_b7c47ce5 passed independent FinalVerifier (PROVEN)"
+  },
+  "agent_variant": "D",
+  "final_checks_completed": 1,
+  "gold_reason": null,
+  "arithmetic": {},
+  "parameter_checks": [
+    {
+      "params": {
+        "DAT_WIDTH": 12
+      },
+      "status": "valid",
+      "ports": {
+        "abs_value_i": [
+          "input",
+          12,
+          0,
+          0,
+          0
+        ],
+        "sign_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "round_sticky_bits_i": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "rnd_mode_i": [
+          "input",
+          3,
+          0,
+          0,
+          0
+        ],
+        "effective_subtraction_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "abs_rounded_o": [
+          "output",
+          12,
+          0,
+          0,
+          0
+        ],
+        "sign_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "exact_zero_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "self_status": "PROVEN",
+      "scope": "full_4state_unbounded_param({'DAT_WIDTH': 12})",
+      "reason": "Formal equivalence proven"
+    },
+    {
+      "params": {
+        "DAT_WIDTH": 30
+      },
+      "status": "valid",
+      "ports": {
+        "abs_value_i": [
+          "input",
+          30,
+          0,
+          0,
+          0
+        ],
+        "sign_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "round_sticky_bits_i": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "rnd_mode_i": [
+          "input",
+          3,
+          0,
+          0,
+          0
+        ],
+        "effective_subtraction_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "abs_rounded_o": [
+          "output",
+          30,
+          0,
+          0,
+          0
+        ],
+        "sign_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "exact_zero_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "self_status": "PROVEN",
+      "scope": "full_4state_unbounded_param({'DAT_WIDTH': 30})",
+      "reason": "Formal equivalence proven"
+    },
+    {
+      "params": {
+        "DAT_WIDTH": 21
+      },
+      "status": "unverified",
+      "ports": {
+        "abs_value_i": [
+          "input",
+          21,
+          0,
+          0,
+          0
+        ],
+        "sign_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "round_sticky_bits_i": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "rnd_mode_i": [
+          "input",
+          3,
+          0,
+          0,
+          0
+        ],
+        "effective_subtraction_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "abs_rounded_o": [
+          "output",
+          21,
+          0,
+          0,
+          0
+        ],
+        "sign_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "exact_zero_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "reason": "self-check limit"
+    },
+    {
+      "params": {
+        "DAT_WIDTH": 27
+      },
+      "status": "unverified",
+      "ports": {
+        "abs_value_i": [
+          "input",
+          27,
+          0,
+          0,
+          0
+        ],
+        "sign_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "round_sticky_bits_i": [
+          "input",
+          2,
+          0,
+          0,
+          0
+        ],
+        "rnd_mode_i": [
+          "input",
+          3,
+          0,
+          0,
+          0
+        ],
+        "effective_subtraction_i": [
+          "input",
+          1,
+          0,
+          0,
+          0
+        ],
+        "abs_rounded_o": [
+          "output",
+          27,
+          0,
+          0,
+          0
+        ],
+        "sign_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ],
+        "exact_zero_o": [
+          "output",
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "reason": "self-check limit"
+    }
+  ],
+  "events": [
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "control_data_decouple",
+      "parent": "gold",
+      "cand_hash": "fd01592bdd962fb652db2eef52dfcb1a8cbf29a14409d7db200cfcffbd4493c2",
+      "repair": 0,
+      "mode": "beam",
+      "local": false,
+      "scope": "full_4state_unbounded",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        2024,
+        1440
+      ],
+      "stop": "",
+      "streak": 0,
+      "cand_id": "r1_d47ecc84",
+      "decision": {
+        "round": 1,
+        "strategy": "control_data_decouple",
+        "status": "PROVEN(BEST)",
+        "area": 125.818,
+        "delay": 446.16,
+        "d_area_pct": 9.24,
+        "d_delay_pct": -42.92,
+        "drag_dim": "area",
+        "crit_summary": "abs_value_i [0]->rounded_fast [23](8g,ltp=8)",
+        "score_j": 0.7174,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.71744,
+      "rescue": false,
+      "elapsed": 13.34,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.246
+        ],
+        "l1_comb_4state": [
+          "PROVEN",
+          0.108
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.262
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "kind": "counterexample",
+      "cand_hash": "b7c47ce5f8460682047cb763d20c31aa25aed804d1508553bfeb0508e32c0fdd",
+      "repair": 0,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.217
+        ],
+        "l1_comb_4state": [
+          "FAIL",
+          0.1
+        ]
+      },
+      "failure": "X_STATE_MISMATCH",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_comb_4state",
+        "first_diff_time": 0,
+        "diff_ports": [
+          "abs_rounded_o"
+        ],
+        "lines": [
+          "IN[abs_value_i=000000000000000000000000, effective_subtraction_i=1, rnd_mode_i=101, round_sticky_bits_i=10, sign_i=1] <-- FIRST_DIFF",
+          "OUT(gold/cand)[abs_rounded_o:xxxxxxxxxxxxxxxxxxxxxxxx/00000000000000000000000x*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "safe_equiv_cleanup",
+      "parent": "gold",
+      "cand_hash": "15fa0d32d21094125b96ab4fe6a482e0b57f3971573a0c5d278c445043598d17",
+      "repair": 1,
+      "mode": "beam",
+      "local": false,
+      "scope": "full_4state_unbounded",
+      "round_calls": 2,
+      "cumulative_tokens": [
+        6244,
+        2535
+      ],
+      "stop": "",
+      "streak": 0,
+      "cand_id": "r2_b7c47ce5",
+      "decision": {
+        "round": 2,
+        "strategy": "safe_equiv_cleanup",
+        "status": "PROVEN(BEST)",
+        "area": 104.272,
+        "delay": 450.9,
+        "d_area_pct": -9.47,
+        "d_delay_pct": -42.31,
+        "drag_dim": "area",
+        "crit_summary": "rnd_mode_i [0]->abs_rounded_o [23](6g,ltp=7)",
+        "score_j": 0.6257,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.62573,
+      "rescue": false,
+      "elapsed": 19.243,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.239
+        ],
+        "l1_comb_4state": [
+          "PROVEN",
+          0.118
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.253
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "parent": "r2_b7c47ce5",
+      "cand_hash": "36734e041d9184477b9a1691154b6b23c3b9d5ed59002e1caf89c7306d7b896b",
+      "repair": 0,
+      "mode": "search",
+      "local": false,
+      "scope": "full_4state_unbounded",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        8598,
+        4040
+      ],
+      "stop": "",
+      "streak": 1,
+      "cand_id": "r3_36734e04",
+      "decision": {
+        "round": 3,
+        "strategy": "carry_chain_prefix_tree",
+        "status": "PROVEN(POOL)",
+        "area": 121.296,
+        "delay": 460.91,
+        "d_area_pct": 5.31,
+        "d_delay_pct": -41.03,
+        "drag_dim": "area",
+        "crit_summary": "round_sticky_bits_i [1->abs_rounded_o [22](9g,ltp=9)",
+        "score_j": 0.7035,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.70347,
+      "rescue": false,
+      "elapsed": 25.617,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.238
+        ],
+        "l1_comb_4state": [
+          "PROVEN",
+          0.121
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.25
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "resource_sharing_cse",
+      "parent": "r1_d47ecc84",
+      "cand_hash": "3ad9819c93eff79ad35718d59b31e913a5158bb1a8d0609c1ab56a19d8782935",
+      "repair": 0,
+      "mode": "search",
+      "local": false,
+      "scope": "full_4state_unbounded",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        11517,
+        4949
+      ],
+      "stop": "max_rounds_reached(4/4)",
+      "streak": 2,
+      "cand_id": "r4_3ad9819c",
+      "decision": {
+        "round": 4,
+        "strategy": "resource_sharing_cse",
+        "status": "PROVEN(POOL)",
+        "area": 116.774,
+        "delay": 716.09,
+        "d_area_pct": 1.39,
+        "d_delay_pct": -8.38,
+        "drag_dim": "area",
+        "crit_summary": "rnd_mode_i [0]->rounded_fast [23](11g,ltp=11)",
+        "score_j": 0.7818,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.78179,
+      "rescue": false,
+      "elapsed": 30.046,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.223
+        ],
+        "l1_comb_4state": [
+          "PROVEN",
+          0.098
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.221
+        ]
+      }
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 11517,
+    "completion_tokens": 4949,
+    "total_tokens": 16466,
+    "est_cost_cny": 0.06263
+  },
+  "elapsed_seconds": 34.371,
+  "llm_calls_used": 5,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "control_data_decouple",
+      "status": "PROVEN(BEST)",
+      "area": 125.818,
+      "delay": 446.16,
+      "d_area_pct": 9.24,
+      "d_delay_pct": -42.92,
+      "drag_dim": "area",
+      "crit_summary": "abs_value_i [0]->rounded_fast [23](8g,ltp=8)",
+      "score_j": 0.7174,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "safe_equiv_cleanup",
+      "status": "PROVEN(BEST)",
+      "area": 104.272,
+      "delay": 450.9,
+      "d_area_pct": -9.47,
+      "d_delay_pct": -42.31,
+      "drag_dim": "area",
+      "crit_summary": "rnd_mode_i [0]->abs_rounded_o [23](6g,ltp=7)",
+      "score_j": 0.6257,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 3,
+      "strategy": "carry_chain_prefix_tree",
+      "status": "PROVEN(POOL)",
+      "area": 121.296,
+      "delay": 460.91,
+      "d_area_pct": 5.31,
+      "d_delay_pct": -41.03,
+      "drag_dim": "area",
+      "crit_summary": "round_sticky_bits_i [1->abs_rounded_o [22](9g,ltp=9)",
+      "score_j": 0.7035,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "resource_sharing_cse",
+      "status": "PROVEN(POOL)",
+      "area": 116.774,
+      "delay": 716.09,
+      "d_area_pct": 1.39,
+      "d_delay_pct": -8.38,
+      "drag_dim": "area",
+      "crit_summary": "rnd_mode_i [0]->rounded_fast [23](11g,ltp=11)",
+      "score_j": 0.7818,
+      "note": "Accepted into ElitePool"
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case2/optimized.v"
+}

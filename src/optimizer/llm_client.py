@@ -53,6 +53,7 @@ class DeepSeekClient(BaseLLMClient):
             api_key=self.config.deepseek_api_key,
             base_url=self.config.deepseek_base_url,
             timeout=self.config.deepseek_timeout_s,
+            max_retries=0,
         )
 
     def chat(
@@ -112,10 +113,8 @@ class DeepSeekClient(BaseLLMClient):
                 )
             except Exception as exc:
                 last_err = f"{type(exc).__name__}: {exc}"
-                # If server rejects reasoning_effort param, retry immediately without it
-                if use_effort and "reasoning_effort" in last_err.lower():
-                    use_effort = False
-                    continue
+                if "reasoning_effort" in last_err.lower():
+                    break
                 if attempt < self.config.deepseek_max_retries:
                     time.sleep(backoff[min(attempt, len(backoff) - 1)])
         return LLMResponse(

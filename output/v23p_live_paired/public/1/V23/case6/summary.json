@@ -1,0 +1,513 @@
+{
+  "case_id": "case6",
+  "top": "LIFObuffer",
+  "is_sequential": true,
+  "error_message": null,
+  "stop_reason": "max_rounds_reached(5/5)",
+  "rounds_executed": 5,
+  "baseline_metrics": {
+    "status": "PASS",
+    "area_um2": 256.158,
+    "comb_area_um2": 143.108,
+    "seq_area_um2": 113.05,
+    "seq_ratio": 0.4413,
+    "cell_count": 136,
+    "depth_ltp": 6,
+    "delay_ps": 304.14,
+    "detail": "ok",
+    "top_cells_by_area": [
+      [
+        "DFF_X1",
+        25,
+        113.05
+      ],
+      [
+        "MUX2_X1",
+        16,
+        29.792
+      ],
+      [
+        "INV_X1",
+        15,
+        7.98
+      ],
+      [
+        "NAND2_X1",
+        10,
+        7.98
+      ],
+      [
+        "NOR3_X4",
+        2,
+        7.448
+      ],
+      [
+        "OAI21_X1",
+        7,
+        7.448
+      ],
+      [
+        "NOR2_X1",
+        9,
+        7.182
+      ],
+      [
+        "OAI211_X2",
+        3,
+        7.182
+      ]
+    ]
+  },
+  "final_verdict": {
+    "delivered_cand_id": "r2_6c1948fc",
+    "delivered_rtl_path": "/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23/case6/candidates/r2_6c1948fc.v",
+    "delivered_is_gold": false,
+    "overall_status": "PASS",
+    "verify_status": "PROVEN",
+    "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)",
+    "trust_tier": 1,
+    "area_um2": 253.232,
+    "delay_ps": 304.89,
+    "depth_ltp": 6,
+    "score_j": 0.79503,
+    "attempts": [
+      {
+        "cand_id": "r2_6c1948fc",
+        "score_j": 0.795,
+        "passed": true,
+        "parameter_results": [],
+        "checks": {},
+        "verify_status": "PROVEN",
+        "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)"
+      }
+    ],
+    "detail": "Candidate r2_6c1948fc passed independent FinalVerifier (PROVEN)"
+  },
+  "agent_variant": "D",
+  "final_checks_completed": 1,
+  "gold_reason": null,
+  "arithmetic": {},
+  "parameter_checks": [],
+  "events": [
+    {
+      "kind": "attempt",
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "parent": "gold",
+      "cand_hash": "8a2d0c943e0ad6e4632b79329c1ed013c6862957320c36c620d30bc10b62f28d",
+      "repair": 0,
+      "mode": "beam",
+      "local": false,
+      "scope": "bounded_4state_k10+sim_4state_seed_deadbeef",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        2076,
+        675
+      ],
+      "stop": "",
+      "streak": 1,
+      "cand_id": "r1_8a2d0c94",
+      "decision": {
+        "round": 1,
+        "strategy": "state_reg_pruning",
+        "status": "BOUNDED_PASS(POOL)",
+        "area": 264.138,
+        "delay": 306.13,
+        "d_area_pct": 3.12,
+        "d_delay_pct": 0.65,
+        "drag_dim": "both",
+        "crit_summary": "SP [0]->reg:stack_mem[2][3].D(6g,ltp=6)",
+        "score_j": 0.8175,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.81754,
+      "rescue": false,
+      "elapsed": 8.75,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.295
+        ],
+        "l1_seq_4state_bmc": [
+          "BOUNDED_PASS",
+          3.574
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.247
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 2,
+      "strategy": "mux_tree_restructure",
+      "parent": "gold",
+      "cand_hash": "6c1948fc53afb3d6f27d4218e5d31ee9e782a80520fa084a7c461b9a4794db2b",
+      "repair": 0,
+      "mode": "beam",
+      "local": false,
+      "scope": "bounded_4state_k10+sim_4state_seed_deadbeef",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        4223,
+        1494
+      ],
+      "stop": "",
+      "streak": 0,
+      "cand_id": "r2_6c1948fc",
+      "decision": {
+        "round": 2,
+        "strategy": "mux_tree_restructure",
+        "status": "BOUNDED_PASS(BEST_T2)",
+        "area": 253.232,
+        "delay": 304.89,
+        "d_area_pct": -1.14,
+        "d_delay_pct": 0.25,
+        "drag_dim": "delay",
+        "crit_summary": "SP [1]->reg:stack_mem[2][3].D(6g,ltp=6)",
+        "score_j": 0.795,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.79503,
+      "rescue": false,
+      "elapsed": 15.592,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.235
+        ],
+        "l1_seq_4state_bmc": [
+          "BOUNDED_PASS",
+          2.561
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.221
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "kind": "counterexample",
+      "cand_hash": "eafa22ff3fd4adcacd2ca92ea39172d7842769e4b1032b4571e914273c301392",
+      "repair": 0,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.21
+        ],
+        "l1_seq_4state_bmc": [
+          "FAIL",
+          0.903
+        ]
+      },
+      "failure": "X_STATE_MISMATCH",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_seq_4state_bmc",
+        "first_diff_time": 5,
+        "diff_ports": [
+          "EMPTY"
+        ],
+        "lines": [
+          "step=4: IN[EN=1, RW=0, Rst=0, clk=0, dataIn=0000]",
+          "step=4: OUT(gold/cand)[EMPTY:1/1]",
+          "step=5: IN[EN=1, RW=1, Rst=1, clk=0, dataIn=0000] <-- FIRST_DIFF",
+          "step=5: OUT(gold/cand)[EMPTY:0/1*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "kind": "counterexample",
+      "cand_hash": "758d9533a3746c41c840e649018b7062049d38b3a47cde73e4bd73cdfadcf275",
+      "repair": 1,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.306
+        ],
+        "l1_seq_4state_bmc": [
+          "FAIL",
+          1.12
+        ]
+      },
+      "failure": "X_STATE_MISMATCH",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "X_STATE_MISMATCH",
+        "source": "l1_sat",
+        "headline": "Formal counterexample found in l1_seq_4state_bmc",
+        "first_diff_time": 5,
+        "diff_ports": [
+          "EMPTY"
+        ],
+        "lines": [
+          "step=4: IN[EN=1, RW=0, Rst=0, clk=0, dataIn=0000]",
+          "step=4: OUT(gold/cand)[EMPTY:1/1]",
+          "step=5: IN[EN=1, RW=0, Rst=0, clk=0, dataIn=0000] <-- FIRST_DIFF",
+          "step=5: OUT(gold/cand)[EMPTY:0/1*] <-- FIRST_DIFF"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 3,
+      "strategy": "control_data_decouple",
+      "parent": "gold",
+      "cand_hash": "2712130679cf3ededa2a2e7c0120018a35cd7e29f84259c1bbf58ac7d5ec0974",
+      "repair": 2,
+      "mode": "search",
+      "local": false,
+      "scope": "bounded_4state_k10+sim_4state_seed_deadbeef",
+      "round_calls": 3,
+      "cumulative_tokens": [
+        10841,
+        4283
+      ],
+      "stop": "",
+      "streak": 1,
+      "cand_id": "r3_eafa22ff",
+      "decision": {
+        "round": 3,
+        "strategy": "control_data_decouple",
+        "status": "BOUNDED_PASS(POOL)",
+        "area": 273.98,
+        "delay": 310.54,
+        "d_area_pct": 6.96,
+        "d_delay_pct": 2.1,
+        "drag_dim": "both",
+        "crit_summary": "SP [1]->reg:stack_mem[3][3].D(6g,ltp=6)",
+        "score_j": 0.8411,
+        "note": "Accepted into ElitePool"
+      },
+      "score_j": 0.8411,
+      "rescue": false,
+      "elapsed": 32.912,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.223
+        ],
+        "l1_seq_4state_bmc": [
+          "BOUNDED_PASS",
+          2.576
+        ],
+        "l2_sim": [
+          "SIM_PASS",
+          0.243
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "kind": "counterexample",
+      "cand_hash": "d1250f71802dca1fe8d1b37c04997dc054ce76be9f56b476c37bd7244fe142e3",
+      "repair": 0,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.23
+        ],
+        "l1_seq_4state_bmc": [
+          "BOUNDED_PASS",
+          2.24
+        ],
+        "l2_sim": [
+          "FAIL",
+          0.226
+        ]
+      },
+      "failure": "SEQ_NEQ",
+      "action": "llm_patch",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l2_sim",
+        "headline": "Global earliest mismatch at t=65 on ['FULL']: FULL gold=0 vs cand=1",
+        "first_diff_time": 65,
+        "diff_ports": [
+          "FULL"
+        ],
+        "lines": [
+          "t=45: IN[dataIn=0000, RW=0, EN=1, Rst=0, clk=1] | OUT(gold/cand)[FULL:0/0]",
+          "t=55: IN[dataIn=0000, RW=0, EN=1, Rst=0, clk=1] | OUT(gold/cand)[FULL:0/0]",
+          "t=65: IN[dataIn=0000, RW=0, EN=1, Rst=0, clk=1] | OUT(gold/cand)[FULL:0/1*] <-- FIRST_DIFF",
+          "t=75: IN[dataIn=0000, RW=0, EN=1, Rst=0, clk=1] | OUT(gold/cand)[FULL:1/0*]"
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "kind": "counterexample",
+      "cand_hash": "04153aff1e71b05005dcc504e505e03a545e85feb906163db146fe55856ee107",
+      "repair": 1,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.24
+        ],
+        "l1_seq_4state_bmc": [
+          "BOUNDED_PASS",
+          2.283
+        ],
+        "l2_sim": [
+          "FAIL",
+          0.248
+        ]
+      },
+      "failure": "SEQ_NEQ",
+      "action": "abandon",
+      "cex": {
+        "failure_class": "SEQ_NEQ",
+        "source": "l2_sim",
+        "headline": "Global earliest mismatch at t=65 on ['FULL']: FULL gold=0 vs cand=1",
+        "first_diff_time": 65,
+        "diff_ports": [
+          "FULL"
+        ],
+        "lines": [
+          "t=45: IN[dataIn=0000, RW=0, EN=1, Rst=0, clk=1] | OUT(gold/cand)[FULL:0/0]",
+          "t=55: IN[dataIn=0000, RW=0, EN=1, Rst=0, clk=1] | OUT(gold/cand)[FULL:0/0]",
+          "t=65: IN[dataIn=0000, RW=0, EN=1, Rst=0, clk=1] | OUT(gold/cand)[FULL:0/1*] <-- FIRST_DIFF",
+          "t=75: IN[dataIn=0000, RW=0, EN=1, Rst=0, clk=1] | OUT(gold/cand)[FULL:1/0*]"
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 4,
+      "strategy": "fsm_encoding_opt",
+      "parent": "gold",
+      "cand_hash": "04153aff1e71b05005dcc504e505e03a545e85feb906163db146fe55856ee107",
+      "repair": 1,
+      "mode": "search",
+      "local": false,
+      "scope": "sim_4state_seed_deadbeef",
+      "round_calls": 2,
+      "cumulative_tokens": [
+        15362,
+        6099
+      ],
+      "stop": "",
+      "streak": 2,
+      "cand_id": "r4_d1250f71",
+      "decision": {
+        "round": 4,
+        "strategy": "fsm_encoding_opt",
+        "status": "FAIL(SEQ_NEQ)",
+        "note": "Global earliest mismatch at t=65 on ['FULL']: FULL gold=0 vs cand=1"
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 43.851,
+      "checks": {
+        "l0_lint": [
+          "PROVEN",
+          0.24
+        ],
+        "l1_seq_4state_bmc": [
+          "BOUNDED_PASS",
+          2.283
+        ],
+        "l2_sim": [
+          "FAIL",
+          0.248
+        ]
+      }
+    },
+    {
+      "kind": "attempt",
+      "round": 5,
+      "strategy": "local_sharing",
+      "parent": "gold",
+      "cand_hash": "",
+      "repair": 0,
+      "mode": "search",
+      "local": true,
+      "scope": "",
+      "round_calls": 1,
+      "cumulative_tokens": [
+        15940,
+        6209
+      ],
+      "stop": "max_rounds_reached(5/5)",
+      "streak": 3,
+      "cand_id": "",
+      "decision": {
+        "round": 5,
+        "strategy": "local_sharing",
+        "status": "PARSE_ERROR",
+        "note": "finish=stop | head=\"<<<<<<< SEARCH                 FULL = SP ? 0 : 1; =======                 FULL = (SP == 3'd0); >>>>>>> REPLACE <<<<<<< S\""
+      },
+      "score_j": null,
+      "rescue": false,
+      "elapsed": 44.737,
+      "checks": {}
+    }
+  ],
+  "tokens": {
+    "prompt_tokens": 15940,
+    "completion_tokens": 6209,
+    "total_tokens": 22149,
+    "est_cost_cny": 0.08155
+  },
+  "elapsed_seconds": 56.9,
+  "llm_calls_used": 8,
+  "sliding_history": [
+    {
+      "round": 1,
+      "strategy": "state_reg_pruning",
+      "status": "BOUNDED_PASS(POOL)",
+      "area": 264.138,
+      "delay": 306.13,
+      "d_area_pct": 3.12,
+      "d_delay_pct": 0.65,
+      "drag_dim": "both",
+      "crit_summary": "SP [0]->reg:stack_mem[2][3].D(6g,ltp=6)",
+      "score_j": 0.8175,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 2,
+      "strategy": "mux_tree_restructure",
+      "status": "BOUNDED_PASS(BEST_T2)",
+      "area": 253.232,
+      "delay": 304.89,
+      "d_area_pct": -1.14,
+      "d_delay_pct": 0.25,
+      "drag_dim": "delay",
+      "crit_summary": "SP [1]->reg:stack_mem[2][3].D(6g,ltp=6)",
+      "score_j": 0.795,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 3,
+      "strategy": "control_data_decouple",
+      "status": "BOUNDED_PASS(POOL)",
+      "area": 273.98,
+      "delay": 310.54,
+      "d_area_pct": 6.96,
+      "d_delay_pct": 2.1,
+      "drag_dim": "both",
+      "crit_summary": "SP [1]->reg:stack_mem[3][3].D(6g,ltp=6)",
+      "score_j": 0.8411,
+      "note": "Accepted into ElitePool"
+    },
+    {
+      "round": 4,
+      "strategy": "fsm_encoding_opt",
+      "status": "FAIL(SEQ_NEQ)",
+      "note": "Global earliest mismatch at t=65 on ['FULL']: FULL gold=0 vs cand=1"
+    },
+    {
+      "round": 5,
+      "strategy": "local_sharing",
+      "status": "PARSE_ERROR",
+      "note": "finish=stop | head=\"<<<<<<< SEARCH                 FULL = SP ? 0 : 1; =======                 FULL = (SP == 3'd0); >>>>>>> REPLACE <<<<<<< S\""
+    }
+  ],
+  "delivered_rtl": "/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23/case6/optimized.v"
+}

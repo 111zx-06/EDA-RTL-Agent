@@ -206,48 +206,39 @@ class ElitePool:
         }
 
     def get_pareto_repair_targets(self) -> dict[str, Any]:
-        """Identify strong single-dimension winners whose overall J >= Gold (0.8000).
+        """Identify strong single-dimension winners whose regressed dimension drags J.
 
-        - repair_delay_anchor: area_um2 < 0.92 * base_area and delay_ps > base_delay (J >= gold.score_j)
-        - repair_area_anchor:  delay_ps < 0.88 * base_delay and area_um2 > base_area (J >= gold.score_j)
+        Scores every candidate strictly against the current best active J (`best_j`):
+        an anchor is eligible only if restoring its regressed dimension to Gold
+        beats `best_j` by at least 0.010.
         """
-        gold = self.candidates.get(self.gold_id)
-        gold_j = gold.score_j if gold else 0.8000
+        best_j = self.best_active_score_j()
         active = [c for c in self._active_candidates(include_gold=False) if c.trust_tier <= 2]
 
-        delay_cands = [
-            c
-            for c in active
-            if c.score_j >= gold_j - 1e-6
-            and c.area_um2 < 0.92 * self.base_area
-            and c.delay_ps > self.base_delay
-        ]
-        area_cands = [
-            c
-            for c in active
-            if c.score_j >= gold_j - 1e-6
-            and c.delay_ps < 0.88 * self.base_delay
-            and c.area_um2 > self.base_area
-        ]
+        delay_candidates: list[tuple[tuple[float, float, float], EliteCandidate, float]] = []
+        area_candidates: list[tuple[tuple[float, float, float], EliteCandidate, float]] = []
 
-        delay_anchor = min(delay_cands, key=lambda c: (c.area_um2, c.score_j)) if delay_cands else None
-        area_anchor = min(area_cands, key=lambda c: (c.delay_ps, c.score_j)) if area_cands else None
+        if self.base_area > 0 and self.base_delay > 0:
+            for c in active:
+                if c.area_um2 < 0.94 * self.base_area and c.delay_ps > 1.03 * self.base_delay:
+                    hyp_j = 0.5 * (c.area_um2 / self.base_area) + 0.3
+                    pot = best_j - hyp_j
+                    if pot >= 0.010:
+                        delay_candidates.append(((pot, -c.area_um2, -c.score_j), c, pot))
+                if c.delay_ps < 0.88 * self.base_delay and c.area_um2 > 1.03 * self.base_area:
+                    hyp_j = 0.5 + 0.3 * (c.delay_ps / self.base_delay)
+                    pot = best_j - hyp_j
+                    if pot >= 0.010:
+                        area_candidates.append(((pot, -c.delay_ps, -c.score_j), c, pot))
 
-        delay_pot = (
-            0.5 * (1.0 - delay_anchor.area_um2 / self.base_area)
-            if (delay_anchor and self.base_area > 0)
-            else 0.0
-        )
-        area_pot = (
-            0.3 * (1.0 - area_anchor.delay_ps / self.base_delay)
-            if (area_anchor and self.base_delay > 0)
-            else 0.0
-        )
+        delay_best = max(delay_candidates, key=lambda x: x[0]) if delay_candidates else None
+        area_best = max(area_candidates, key=lambda x: x[0]) if area_candidates else None
+
         return {
-            "repair_delay_anchor": delay_anchor.cand_id if delay_anchor else None,
-            "repair_delay_potential": round(delay_pot, 5),
-            "repair_area_anchor": area_anchor.cand_id if area_anchor else None,
-            "repair_area_potential": round(area_pot, 5),
+            "repair_delay_anchor": delay_best[1].cand_id if delay_best else None,
+            "repair_delay_potential": round(delay_best[2], 5) if delay_best else 0.0,
+            "repair_area_anchor": area_best[1].cand_id if area_best else None,
+            "repair_area_potential": round(area_best[2], 5) if area_best else 0.0,
         }
 
     def get_pareto_front(self) -> list[EliteCandidate]:

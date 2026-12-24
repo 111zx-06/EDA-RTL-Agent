@@ -40,8 +40,8 @@ PLAYBOOK_CARDS: dict[str, PlaybookCard] = {
         card_id="wide_addsub_prefix_zero",
         title="Unified Add/Sub + Prefix + Carry-Free Zero",
         body=(
-            "Fold subtract inversion into ab_xor/cin without a separate b_eff mux. "
-            "Use 2-bit-grouped prefix tree (Sklansky/Brent-Kung, p=a|b) for wide carries. "
+            "For sign and magnitude, share sum and difference and reuse comparison. Preserve negative zero and truncation. "
+            "Avoid duplicating adders. "
             "Detect zero sum without waiting for carry via (a^b)=={(a|b)<<1,1'b0} (or bit-shifted kill check)."
         ),
     ),
@@ -58,18 +58,16 @@ PLAYBOOK_CARDS: dict[str, PlaybookCard] = {
         card_id="small_array_shift_stack",
         title="Shift-Register Small Buffer/Stack",
         body=(
-            "Replace indexed small storage arrays (<=8 entries) with a shift-register chain "
-            "(push shifts down, pop shifts up) to eliminate address decoders and read muxes. "
-            "Invert count encoding so FULL/EMPTY are 1-bit checks; omit resets on unobservable slots."
+            "Compare indexed pointers vs shift storage. Preserve full/empty including missed resets, "
+            "enable-gated reset, simultaneous read/write priority, bypass, hold, and exact X/Z slots."
         ),
     ),
     "small_ctrl_acc_fsm": PlaybookCard(
         card_id="small_ctrl_acc_fsm",
         title="Reachable-State FSM & Pre-Adder Gating",
         body=(
-            "Prune dead/duplicate registers and merge redundant FSM/flag bits. "
-            "Use reachable counter/FSM invariants to fold first-beat/clear post-adder MUXes "
-            "into pre-adder operand/carry gating (e.g. mask acc/carry with enable) before XOR."
+            "Share a single feedback adder. Fold first-beat clear into operand selection. "
+            "Avoid new FFs or a late output mux. Preserve saturation, enable, reset omissions, overflow and widths."
         ),
     ),
     "balanced_mux_cond_neg": PlaybookCard(
@@ -105,6 +103,8 @@ def select_playbook_cards(
 
     scored: list[tuple[int, str]] = []
 
+    if "gated_feedback_arithmetic" in pat_joined:
+        scored.append((99, "small_ctrl_acc_fsm"))
     if "wide_pipe_input_regs" in pat_joined or (seq_ratio >= 0.48 and reset_ff_cnt >= 48):
         scored.append((100, "wide_pipeline_ff_opt"))
     if "late_control_into_wide_inc_chain" in pat_joined:

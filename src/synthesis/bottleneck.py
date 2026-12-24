@@ -88,68 +88,177 @@ def _compute_reset_ff_overhead(
     return f"{rst_cnt} DFFR vs {norst_cnt} DFF (~0.80um2/FF savable on reset-protected internal stages)"
 
 
+_ABC_ROW_RE = re.compile(
+    r"ABC:\s+Path\s+(\d+)\s+--\s*\d+\s*:\s*\d+\s+(\d+)\s+(\S+).*?"
+    r"Df\s*=\s*([\d.]+).*?\bS\s*=\s*([\d.]+)"
+)
+_ABC_EP_RE = re.compile(r"Start-point\s*=\s*(.+?)\.\s+End-point\s*=\s*(.+?)\.\s*$")
+_ABC_DELAY_RE = re.compile(r"Delay\s*=\s*([\d.]+)\s*ps")
+
+
 def _parse_abc_critical_path(log_text: str) -> dict[str, Any]:
-    """Parse ABC `stime -p` path table, Start-point, End-point, slew, and fanout."""
-    path_re = re.compile(
-        r"ABC:\s+Path\s+(\d+)\s+--\s+\d+\s*:\s*\d+\s+(\d+)\s+([A-Za-z0-9_]+)\s+"
-        r"A\s*=\s*([0-9.]+)\s+Df\s*=\s*([0-9.]+)\s+[-0-9.]+\s*ps\s+S\s*=\s*([0-9.]+)\s*ps"
-    )
-    se_re = re.compile(
-        r"ABC:\s+Start-point\s*=\s*(.+?)\.\s+End-point\s*=\s*(.+?)\.\s*$",
-        re.M,
-    )
-
-    gates: list[str] = []
-    max_slew = 0.0
-    max_fo = 0
-    max_fo_node = ""
-    best_paths: list[list[tuple[int, int, str, float, float]]] = []
-    cur_path: list[tuple[int, int, str, float, float]] = []
-
-    for line in log_text.splitlines():
-        pm = path_re.search(line)
-        if pm:
-            step = int(pm.group(1))
-            fo = int(pm.group(2))
-            gate = pm.group(3)
-            df = float(pm.group(5))
-            slew = float(pm.group(6))
-            if step == 0 and cur_path:
-                best_paths.append(cur_path)
-                cur_path = []
-            cur_path.append((step, fo, gate, df, slew))
-    if cur_path:
-        best_paths.append(cur_path)
-
-    # Select the critical path with largest final arrival time Df
-    chosen = max(best_paths, key=lambda p: p[-1][3]) if best_paths else []
-    for step, fo, gate, _df, slew in chosen:
-        if gate != "pi":
-            gates.append(gate)
-            if slew > max_slew:
-                max_slew = slew
-            if fo > max_fo:
-                max_fo = fo
-                max_fo_node = f"{gate}(fo={fo})"
-
-    se_matches = se_re.findall(log_text)
-    start_raw, end_raw = se_matches[-1] if se_matches else ("", "")
-
+    """Parse ABC `stime -p` path blocks atomically and pick the max-delay complete block."""
     def _clean_ep(raw: str) -> str:
-        m = re.search(r"\((.+)\)", raw)
-        s = m.group(1).strip() if m else raw.strip()
+        s = raw.partition("(")[2].removesuffix(")").strip() if "(" in raw else raw.strip()
         return s.lstrip("\\")
 
+    def _new_block(delay: float = 0.0) -> dict[str, Any]:
+        return {
+            "delay": delay,
+            "start": "",
+            "end": "",
+            "gates": [],
+            "complete": False,
+            "max_slew": 0.0,
+            "peak": 0,
+            "peak_gate": "",
+        }
+
+    blocks: list[dict[str, Any]] = []
+    rec: dict[str, Any] | None = None
+    step = 0
+    valid = True
+    reported = False
+
+    for line in log_text.splitlines():
+        dm = _ABC_DELAY_RE.search(line)
+        rm = _ABC_ROW_RE.search(line)
+        if dm or (rm and int(rm.group(1)) == 0 and step > 0):
+            if rec is not None:
+                blocks.append(rec)
+            rec = _new_block(float(dm.group(1)) if dm else 0.0)
+            step = 0
+            valid = True
+            reported = bool(dm)
+        if rm:
+            if rec is None:
+                rec = _new_block(0.0)
+            idx = int(rm.group(1))
+            fo = int(rm.group(2))
+            gate = rm.group(3)
+            df = float(rm.group(4))
+            slew = float(rm.group(5))
+            valid = valid and (idx == step) and ((idx == 0) == (gate == "pi"))
+            step += 1
+            if idx > 0:
+                rec["gates"].append(gate)
+                if slew > rec["max_slew"]:
+                    rec["max_slew"] = slew
+                if fo > rec["peak"]:
+                    rec["peak"] = fo
+                    rec["peak_gate"] = gate
+                if not reported:
+                    rec["delay"] = df
+        elif "ABC:" in line and re.search(r"\bPath\s+\d+", line):
+            valid = False
+        em = _ABC_EP_RE.search(line)
+        if em and rec is not None:
+            rec["start"] = _clean_ep(em.group(1))
+            rec["end"] = _clean_ep(em.group(2))
+            rec["complete"] = bool(valid and rec["gates"] and rec["start"] and rec["end"])
+            blocks.append(rec)
+            rec = None
+            step = 0
+            valid = True
+            reported = False
+    if rec is not None:
+        blocks.append(rec)
+
+    chosen = max((b for b in blocks if b["complete"]), key=lambda b: b["delay"], default=None)
+    if chosen is None:
+        return {
+            "start": "",
+            "end": "",
+            "gate_count": 0,
+            "gates": [],
+            "all_gates": [],
+            "max_slew_ps": 0.0,
+            "max_fanout_node": "",
+        }
+    gates: list[str] = chosen["gates"]
     compact_gates = gates if len(gates) <= 8 else (gates[:4] + [f"...({len(gates) - 6})..."] + gates[-2:])
     return {
-        "start": _clean_ep(start_raw),
-        "end": _clean_ep(end_raw),
+        "start": chosen["start"],
+        "end": chosen["end"],
         "gate_count": len(gates),
         "gates": compact_gates,
         "all_gates": gates,
-        "max_slew_ps": round(max_slew, 1),
-        "max_fanout_node": max_fo_node,
+        "max_slew_ps": round(chosen["max_slew"], 1),
+        "max_fanout_node": f"{chosen['peak_gate']}(fo={chosen['peak']})" if chosen["peak"] else "",
     }
+
+
+def _find_dead_registers(pre_json_path: str | None, top: str) -> list[str]:
+    """Identify sequential registers whose Q bits never influence any observable output port."""
+    if not pre_json_path or not Path(pre_json_path).is_file():
+        return []
+    try:
+        data = json.loads(Path(pre_json_path).read_text(encoding="utf-8"))
+        mod = data.get("modules", {}).get(top, {})
+    except (OSError, json.JSONDecodeError):
+        return []
+
+    ports = mod.get("ports", {})
+    cells = mod.get("cells", {})
+    netnames = mod.get("netnames", {})
+    if not ports or not cells:
+        return []
+
+    observable: set[int] = set()
+    for pinfo in ports.values():
+        if pinfo.get("direction") in {"output", "inout"}:
+            for b in pinfo.get("bits", []):
+                if isinstance(b, int):
+                    observable.add(b)
+    if not observable:
+        return []
+
+    rev: dict[int, set[int]] = {}
+    for cell in cells.values():
+        conns = cell.get("connections", {})
+        pdirs = cell.get("port_directions", {})
+        if pdirs:
+            outs = [b for pn, bits in conns.items() if pdirs.get(pn) in {"output", "inout"} for b in bits if isinstance(b, int)]
+            ins = [b for pn, bits in conns.items() if pdirs.get(pn) in {"input", "inout"} for b in bits if isinstance(b, int)]
+            for ob in outs:
+                rev.setdefault(ob, set()).update(ins)
+        else:
+            # Conservative fallback for blackboxes / cells lacking port_directions
+            all_bits = [b for bits in conns.values() for b in bits if isinstance(b, int)]
+            for ob in all_bits:
+                rev.setdefault(ob, set()).update(all_bits)
+
+    stack = list(observable)
+    while stack:
+        cur = stack.pop()
+        for prev in rev.get(cur, ()):
+            if prev not in observable:
+                observable.add(prev)
+                stack.append(prev)
+
+    bit_to_pub_sig: dict[int, tuple[str, int]] = {}
+    for wname, winfo in netnames.items():
+        if winfo.get("hide_name", 0):
+            continue
+        clean_name = wname.lstrip("\\")
+        for idx, b in enumerate(winfo.get("bits", [])):
+            if isinstance(b, int) and b not in bit_to_pub_sig:
+                bit_to_pub_sig[b] = (clean_name, idx)
+
+    dead_bits_by_reg: dict[str, set[int]] = {}
+    for cell in cells.values():
+        if cell.get("type", "") not in RTLIL_FF_TYPES:
+            continue
+        q_bits = [b for b in cell.get("connections", {}).get("Q", []) if isinstance(b, int)]
+        if not q_bits or any(b in observable for b in q_bits):
+            continue
+        for b in q_bits:
+            info = bit_to_pub_sig.get(b)
+            if info:
+                dead_bits_by_reg.setdefault(info[0], set()).add(info[1])
+
+    ranked = sorted(dead_bits_by_reg.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    return [f"{name}({len(bits)}b)" for name, bits in ranked[:4]]
 
 
 def _back_annotate_endpoints(
@@ -249,6 +358,7 @@ def _mine_rtlil_patterns(
     profile: RTLProfile,
     metrics: SynthMetrics,
     crit: dict[str, Any],
+    dead_regs: list[str] | None = None,
 ) -> tuple[list[str], list[str]]:
     """Mine general pre-techmap RTLIL structural patterns and map to optimization strategies."""
     patterns: list[str] = []
@@ -256,6 +366,8 @@ def _mine_rtlil_patterns(
 
     cell_counts: Counter[str] = Counter()
     max_arith_width = 0
+    max_sub_width = 0
+    max_ord_cmp_width = 0
     mux_count = 0
     add_sub_count = 0
     sub_count = 0
@@ -269,6 +381,7 @@ def _mine_rtlil_patterns(
     small_mem_entries = 0
     small_mem_width = 0
     has_wide_addsub_zero_detect = False
+    feedback_add = False
 
     if pre_json_path and Path(pre_json_path).is_file():
         try:
@@ -309,10 +422,11 @@ def _mine_rtlil_patterns(
 
                 if ctype in {"$add", "$sub", "$alu"}:
                     add_sub_count += 1
-                    if ctype == "$sub":
-                        sub_count += 1
                     y_bits = conns.get("Y", [])
                     w = len(y_bits)
+                    if ctype == "$sub":
+                        sub_count += 1
+                        max_sub_width = max(max_sub_width, w)
                     max_arith_width = max(max_arith_width, w)
                     if w >= 8:
                         arith_y_bits.append((w, {b for b in y_bits if isinstance(b, int)}))
@@ -320,6 +434,8 @@ def _mine_rtlil_patterns(
                     cmp_count += 1
                     if ctype in {"$lt", "$le", "$gt", "$ge"}:
                         ord_cmp_count += 1
+                        cw = max(len(conns.get("A", [])), len(conns.get("B", [])))
+                        max_ord_cmp_width = max(max_ord_cmp_width, cw)
                 elif ctype in {"$mux", "$pmux"}:
                     mux_count += 1
                 elif ctype in RTLIL_FF_TYPES:
@@ -388,6 +504,23 @@ def _mine_rtlil_patterns(
                         small_mem_entries = mux_fed_banks
                         small_mem_width = w
                         break
+
+            # Follow muxes backwards from a register D to an adder fed by its Q.
+            for reg in cells.values():
+                if reg["type"] not in RTLIL_FF_TYPES:
+                    continue
+                q = set(reg["connections"].get("Q", [])) & ff_q_bits
+                frontier = set(reg["connections"].get("D", []))
+                for _ in range(4):
+                    nxt = set()
+                    for name in {bit_to_driver[b][0] for b in frontier if b in bit_to_driver}:
+                        op = cells[name]
+                        ins = set(op["connections"].get("A", []) + op["connections"].get("B", []))
+                        if op["type"] in {"$mux", "$pmux"}:
+                            nxt.update(ins)
+                        if op["type"] in {"$add", "$sub"} and len(q & ins) >= 3:
+                            feedback_add = True
+                    frontier = nxt
 
             # Probe 4: Wide add/sub followed by zero detection ($reduce_or/$logic_not/$eq 0/$ne 0)
             def _is_zero_const(bits: list[Any]) -> bool:
@@ -459,14 +592,20 @@ def _mine_rtlil_patterns(
         strategies.extend(["control_data_decouple", "carry_select_precompute"])
 
     # 5. Comparator + subtractor restore chain (Probe 3)
-    if (ord_cmp_count >= 4 and (sub_count >= 4 or add_sub_count >= 4)) or (
-        ord_cmp_count >= 2 and sub_count >= 2 and (metrics.depth_ltp or 0) >= 24
-    ):
+    if (
+        (ord_cmp_count >= 4 and (sub_count >= 4 or add_sub_count >= 4))
+        or (ord_cmp_count >= 2 and sub_count >= 2 and (metrics.depth_ltp or 0) >= 24)
+    ) and (not profile.is_sequential or max_sub_width >= 6):
         patterns.append(f"cmp_sub_restore_chain(cmp={ord_cmp_count},sub={max(sub_count, add_sub_count)})")
         strategies.append("cmp_sub_fusion")
     elif ord_cmp_count >= 1 and (sub_count >= 1 or (ord_cmp_count >= 2 and add_sub_count >= 1)):
-        patterns.append(f"cmp_sub_chain(cmp={ord_cmp_count},sub={max(sub_count, add_sub_count)})")
-        strategies.append("cmp_sub_fusion")
+        if (
+            not profile.is_sequential
+            or (max_sub_width >= 8 and max_ord_cmp_width >= 8)
+            or (sub_count >= 2 and ord_cmp_count >= 2 and max_sub_width >= 6)
+        ):
+            patterns.append(f"cmp_sub_chain(cmp={ord_cmp_count},sub={max(sub_count, add_sub_count)})")
+            strategies.append("cmp_sub_fusion")
 
     # 6. Wide add/sub followed by zero detection (Probe 4)
     if has_wide_addsub_zero_detect:
@@ -491,6 +630,26 @@ def _mine_rtlil_patterns(
     # 10. Sequential optimization for deep sequential circuits (lower priority than critical comb path)
     if profile.is_sequential and (metrics.seq_ratio or 0.0) >= 0.28 and (metrics.depth_ltp or 0) > 14:
         strategies.extend(["state_reg_pruning", "fsm_encoding_opt"])
+
+    if not profile.is_sequential and has_wide_addsub_zero_detect and sub_count and ord_cmp_count:
+        strategies[:0] = ["cond_arith_refactor", "resource_sharing_cse"]
+    if feedback_add:
+        patterns.insert(0, "gated_feedback_arithmetic")
+        strategies[:0] = ["resource_sharing_cse", "control_data_decouple"]
+    if (
+        profile.is_sequential
+        and sub_count
+        and ord_cmp_count
+        and not small_mem_entries
+        and (
+            (max_sub_width >= 8 and max_ord_cmp_width >= 8)
+            or (sub_count >= 2 and ord_cmp_count >= 2 and max_sub_width >= 6)
+        )
+    ):
+        strategies[:0] = ["cmp_sub_fusion", "cond_arith_refactor"]
+    if dead_regs:
+        patterns.insert(0, f"dead_unobservable_regs({','.join(dead_regs[:3])})")
+        strategies[:0] = ["state_reg_pruning", "safe_equiv_cleanup"]
 
     # Default fallback strategy
     if not strategies:
@@ -519,12 +678,18 @@ def diagnose_bottleneck(
     log_text = artifacts.get("log_text", "")
     crit = _parse_abc_critical_path(log_text)
     crit, high_fo = _back_annotate_endpoints(crit, artifacts.get("mapped_json_path"), profile.top)
+    dead_regs = (
+        _find_dead_registers(artifacts.get("pre_techmap_json_path"), profile.top)
+        if profile.is_sequential
+        else []
+    )
     patterns, strategies = _mine_rtlil_patterns(
         artifacts.get("pre_techmap_json_path"),
         profile.top,
         profile,
         metrics,
         crit,
+        dead_regs=dead_regs,
     )
     reset_overhead = _compute_reset_ff_overhead(
         log_text, artifacts.get("mapped_json_path"), profile.top, metrics.area_um2
@@ -553,4 +718,5 @@ def diagnose_bottleneck(
         high_fanout_nodes=high_fo[:3],
         reset_ff_overhead=reset_overhead,
         j_sensitivity=j_sens,
+        dead_registers=dead_regs,
     )

@@ -5,6 +5,10 @@ from __future__ import annotations
 from typing import Any
 
 STRATEGY_DESCRIPTIONS: dict[str, str] = {
+    "critical_path_polish": (
+        "Keep the proven parent architecture. Change only the critical carry or mux cone reported "
+        "below. Preserve all parameterized slices, reset and control. Aim for lower weighted J."
+    ),
     "safe_equiv_cleanup": (
         "Round-1 safe equivalent micro-architecture optimization: remove dead/redundant logic, "
         "factor common subexpressions, prune unused bits/registers, and simplify boolean/conditional "

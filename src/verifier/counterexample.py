@@ -192,6 +192,20 @@ def _parse_sby_trace_vcd(trace_vcd_path: Path, profile: RTLProfile) -> tuple[int
     return fail_t, diff_ports, notes + rows[-(13-len(notes)):]
 
 
+def control_update(state: dict, profile: RTLProfile, digest: str,
+                   cex: CounterexampleSummary | None) -> dict:
+    """Count different failing RTL versions, not repeated reports of one failure."""
+    ports = sorted(set(profile.control_output_candidates).intersection(cex.diff_ports)
+                   if cex and cex.failure_class == "SEQ_NEQ" else ())
+    if not ports:
+        return dict(control_streak=0, control_hash="")
+    if digest and digest == state.get("control_hash"):
+        return {}
+    streak = state.get("control_streak", 0) + 1
+    return dict(control_hash=digest, control_streak=streak, control_ports=ports,
+                local_pending=streak >= 2 or state.get("local_pending", False))
+
+
 def extract_counterexample(
     subchecks: dict[str, SubcheckResult],
     profile: RTLProfile,
@@ -222,7 +236,7 @@ def extract_counterexample(
 
     # 2. L1 formal counterexample
     for name, sc in subchecks.items():
-        if name == "l0_lint" or name == "l2_sim":
+        if name in {"l0_lint", "l2_sim", "sync_reset_xz_guard"}:
             continue
         if sc.status == VerificationStatus.FAIL.value:
             is_x = "4state" in name or "keepdc" in sc.proof_scope
@@ -265,6 +279,9 @@ def extract_counterexample(
 
     # 3. L2 simulation counterexample
     l2 = subchecks.get("l2_sim")
+    guard = subchecks.get("sync_reset_xz_guard")
+    if guard and guard.status == VerificationStatus.FAIL.value:
+        l2 = guard
     if l2 and l2.status == VerificationStatus.FAIL.value:
         has_xz = bool(l2.extra.get("has_xz_diff", False))
         if has_xz:
@@ -275,7 +292,7 @@ def extract_counterexample(
             fcls,
             CounterexampleSummary(
                 failure_class=fcls,
-                source="l2_sim",
+                source=l2.name,
                 headline=l2.detail,
                 first_diff_time=l2.extra.get("first_diff_time"),
                 diff_ports=l2.extra.get("diff_ports", []),

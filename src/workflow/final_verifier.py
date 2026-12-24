@@ -20,6 +20,7 @@ from src.verifier.l0_lint import parameter_proposals, probe_parameter_set, run_l
 from src.verifier.l1_formal import run_eqy_check, run_l1_formal
 from src.verifier.l2_sim import run_l2_simulation
 from src.verifier.pipeline import aggregate_verification_status
+from src.verifier.sync_reset_guard import run_sync_reset_xz_guard
 from src.workflow.elite_pool import ElitePool
 
 
@@ -141,6 +142,7 @@ def _verify_unknown_circuit_strict(
             random_cycles=600,
             config=config,
         )
+        r_sim.extra["required"] = True
         subchecks[f"l2_sim_s{idx}"] = r_sim
         if r_sim.status == VerificationStatus.FAIL.value:
             break
@@ -216,6 +218,12 @@ def check_candidate_parameters(gold: Path, cand: Path, profile: RTLProfile, work
         else:
             checks = run_l1_formal(gold, cand, profile, work / f"alt_{i}", params, cfg)
             status, scope, detail = aggregate_verification_status(checks)
+            if status in {"PROVEN", "BOUNDED_PASS"}:
+                guard = run_sync_reset_xz_guard(
+                    gold, cand, profile, work / f"alt_{i}" / "sync_reset_xz", cfg, params
+                )
+                if guard and guard.status == "FAIL":
+                    status, scope, detail = "FAIL", guard.proof_scope, guard.detail
         results.append(dict(params=params, status=status, scope=scope, detail=detail))
         if status == "FAIL":
             break
@@ -271,6 +279,15 @@ def run_final_verification(
                 gold_path, Path(cand.rtl_path), profile, cand_work, cfg
             )
 
+        if ok and custom_judge is None:
+            guard = run_sync_reset_xz_guard(
+                gold_path, Path(cand.rtl_path), profile, cand_work / "sync_reset_xz", cfg
+            )
+            if guard:
+                info.setdefault("subchecks", {})[guard.name] = guard.to_dict()
+                if guard.status == "FAIL":
+                    ok, v_status, scope = False, "FAIL", guard.proof_scope
+
         alt_results = []
         if ok and profile.params and custom_judge is None:
             if parameter_checks is None:
@@ -288,6 +305,7 @@ def run_final_verification(
                 if v_status == "PROVEN" and any(r["status"] == "BOUNDED_PASS" for r in alt_results):
                     v_status = "BOUNDED_PASS"
             else:
+                ok, v_status = False, VerificationStatus.INCONCLUSIVE.value
                 scope += " + alt[NO_COVERAGE]"
 
         attempts.append(
@@ -296,6 +314,9 @@ def run_final_verification(
                 "score_j": round(cand.score_j, 4),
                 "passed": ok,
                 "parameter_results": alt_results,
+                "checks": {k: {"status": sc["status"], "scope": sc.get("proof_scope", ""),
+                               "seconds": sc.get("elapsed_s")}
+                           for k, sc in info.get("subchecks", {}).items()},
                 "verify_status": v_status,
                 "proof_scope": scope,
             }

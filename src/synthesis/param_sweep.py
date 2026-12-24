@@ -12,9 +12,7 @@ from src.utils.cache import ResultCache
 from src.utils.config import AppConfig, load_config
 from src.utils.schemas import RTLProfile, SynthMetrics, VerificationStatus
 from src.utils.verilog_utils import rtl_sha256
-from src.verifier.l0_lint import run_l0_lint
-from src.verifier.l1_formal import run_l1_formal
-from src.verifier.pipeline import aggregate_verification_status
+from src.verifier.pipeline import verify_candidate
 
 OPT_LOCALPARAM_RE = re.compile(
     r"\blocalparam\s+(?:integer\s+|int\s+)?(OPT_(?:BLK|SPLIT)[A-Za-z0-9_]*)\s*=\s*(\d+)\s*;"
@@ -121,12 +119,9 @@ def run_localparam_sweep(
         sw_path = work_dir / f"{cand_path.stem}_{knob_name}_{val}.v"
         sw_path.write_text(sw_text, encoding="utf-8", newline="\n")
 
-        l0_res, _ = run_l0_lint(gold_path, sw_path, profile, work_dir / f"v_{val}_l0", config=cfg)
-        if l0_res.status != VerificationStatus.PROVEN.value:
-            tried.append(f"{val}:L0_FAIL")
-            continue
-        l1_res = run_l1_formal(gold_path, sw_path, profile, work_dir / f"v_{val}_l1", config=cfg, timeout_scale=0.6)
-        st, _, _ = aggregate_verification_status({"l0_lint": l0_res, **l1_res})
+        checked = verify_candidate(gold_path, sw_path, profile, work_dir / f"v_{val}",
+                                   config=cfg, timeout_scale=0.6)
+        st = checked.status
         if st != VerificationStatus.PROVEN.value:
             tried.append(f"{val}:{st}")
             continue
@@ -153,6 +148,7 @@ def run_localparam_sweep(
             best_hash = rtl_sha256(sw_text)
             best_metrics = syn
             best_val = val
+            best_check = checked
 
     if best_val != orig_val:
         # Re-synthesize winning variant with diag JSON so BottleneckReport is complete
@@ -171,6 +167,8 @@ def run_localparam_sweep(
             best_j = compute_score_j(win_m.area_um2, win_m.delay_ps, base_area, base_delay)
         return {
             "improved": True,
+            "proof_scope": best_check.proof_scope,
+            "subchecks": best_check.subchecks,
             "rtl_path": str(best_path),
             "rtl_hash": best_hash,
             "metrics": best_metrics,

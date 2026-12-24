@@ -32,6 +32,22 @@ HARD ENGINEERING RULES (violation = immediate rejection):
 """
 
 
+LOCAL_SYSTEM = """LOCAL ARITHMETIC ONLY. Freeze reset including omissions, stage registers, enable,
+control, handshake, priority, output timing, overflow detection and all X/Z behavior.
+Only edit existing single-line combinational arithmetic RHSs. Preserve identical operand widths,
+signedness, extension, truncation and carry. Share equal expressions across branches.
+For equal unsigned operands explicitly zero extended to W+1, (A & B) + (A | B) can reuse A+B.
+Do not change the extension. Return exact SEARCH/REPLACE blocks only, one line for one line."""
+
+
+def build_local_messages(parent: str, ports: list[str], target: str) -> list[dict[str, str]]:
+    return [{"role": "system", "content": LOCAL_SYSTEM},
+            {"role": "user", "content": (
+                f"Previous control failures on {ports}. Objective: {target}. "
+                "Use this format:\n<<<<<<< SEARCH\nold line\n=======\nnew line\n>>>>>>> REPLACE\n"
+                + parent)}]
+
+
 def build_generation_messages(
     parent_rtl: str,
     guardrails: dict[str, Any],
@@ -43,6 +59,7 @@ def build_generation_messages(
     round_idx: int,
     playbook_cards: list[str] | None = None,
     extra_directive: str = "",
+    edit_mode: str = "full",
 ) -> list[dict[str, str]]:
     """Construct cache-friendly [system, user] messages with bottleneck ledger, playbook & history."""
     strat_desc = STRATEGY_DESCRIPTIONS.get(strategy_name, strategy_name)
@@ -79,6 +96,34 @@ def build_generation_messages(
     guard_json = json.dumps(guardrails, ensure_ascii=False, separators=(",", ":"))
     bn_json = json.dumps(parent_bottleneck, ensure_ascii=False, separators=(",", ":"))
 
+    if edit_mode == "block_patch":
+        format_block = """OUTPUT FORMAT (STRICT — BLOCK SEARCH/REPLACE MODE):
+1. First emit a compact 4-to-6-line `PLAN:` block:
+PLAN:
+- Invariant: <observable port/cycle/4-state equivalence guarantee>
+- FF_Change: <internal register count/width/reset restructuring, or none>
+- CritPath_Cut: <exact logic/carry/mux restructuring targeting critical path or dominant cells>
+- Est_Delta_Area_Delay_J: <estimated % change in Area, Delay, and J>
+2. Immediately follow with one or more exact `SEARCH/REPLACE` blocks modifying ONLY the target datapath/logic blocks (you MAY add local wire/reg/localparam declarations and rewrite multi-line always/assign blocks; leave unchanged ports, resets, and unrelated control blocks verbatim):
+
+<<<<<<< SEARCH
+exact lines from Current Parent RTL
+=======
+replacement lines
+>>>>>>> REPLACE
+"""
+    else:
+        format_block = """OUTPUT FORMAT (STRICT):
+1. First emit a compact 4-to-6-line `PLAN:` block:
+PLAN:
+- Invariant: <observable port/cycle/4-state equivalence guarantee>
+- FF_Change: <internal register count/width/reset restructuring, or none>
+- CritPath_Cut: <exact logic/carry/mux restructuring targeting critical path or dominant cells>
+- Est_Delta_Area_Delay_J: <estimated % change in Area, Delay, and J>
+2. Immediately follow with a single complete ```verilog ... ``` code block containing the entire optimized module.
+Do NOT write any prose, explanations, or extra text outside the `PLAN:` block and the single ```verilog ... ``` code block.
+"""
+
     user_content = f"""## Immutable Semantic Guardrails
 {guard_json}
 
@@ -100,16 +145,7 @@ def build_generation_messages(
 {parent_rtl.strip()}
 ```
 
-OUTPUT FORMAT (STRICT):
-1. First emit a compact 4-to-6-line `PLAN:` block:
-PLAN:
-- Invariant: <observable port/cycle/4-state equivalence guarantee>
-- FF_Change: <internal register count/width/reset restructuring, or none>
-- CritPath_Cut: <exact logic/carry/mux restructuring targeting critical path or dominant cells>
-- Est_Delta_Area_Delay_J: <estimated % change in Area, Delay, and J>
-2. Immediately follow with a single complete ```verilog ... ``` code block containing the entire optimized module.
-Do NOT write any prose, explanations, or extra text outside the `PLAN:` block and the single ```verilog ... ``` code block.
-"""
+{format_block}"""
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user_content},

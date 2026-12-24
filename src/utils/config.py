@@ -35,6 +35,7 @@ TIER_BUDGETS: dict[str, BudgetTier] = {
     "S": BudgetTier(
         name="S",
         max_rounds=4,
+        patience=2,
         token_budget_in=35_000,
         token_budget_out=32_000,
         max_llm_calls_per_round=3,
@@ -43,6 +44,7 @@ TIER_BUDGETS: dict[str, BudgetTier] = {
     "M": BudgetTier(
         name="M",
         max_rounds=5,
+        patience=2,
         token_budget_in=50_000,
         token_budget_out=48_000,
         max_llm_calls_per_round=3,
@@ -77,14 +79,15 @@ class AppConfig:
     # DeepSeek / OpenAI-compatible API settings
     deepseek_api_key: str = ""
     deepseek_base_url: str = "https://api.deepseek.com"
-    deepseek_model: str = "deepseek-chat"
-    deepseek_explore_model: str = ""
+    deepseek_model: str = "deepseek-flash"
+    deepseek_explore_model: str = "deepseek-flash"
+    deepseek_reviewer_model: str = "deepseek-flash"
     deepseek_timeout_s: float = 120.0
     deepseek_max_retries: int = 2
     deepseek_max_tokens: int = 8192
     deepseek_patch_max_tokens: int = 2048
-    deepseek_reasoning_effort: str = ""
-    deepseek_explore_reasoning_effort: str = "low"
+    deepseek_reasoning_effort: str = "none"
+    deepseek_explore_reasoning_effort: str = "none"
     deepseek_patch_reasoning_effort: str = "none"
 
     # Search & sweep controls (v2.1)
@@ -139,10 +142,10 @@ def load_config(env_file: Path | None = None) -> AppConfig:
     gen_max_tok = min(env_max_tok, 16384) if env_max_tok > 0 else 8192
     patch_max_tok = min(gen_max_tok, 2048)
 
-    base_model = os.getenv("DEEPSEEK_MODEL", "deepseek-chat").strip() or "deepseek-chat"
+    base_model = os.getenv("DEEPSEEK_MODEL", "deepseek-flash").strip() or "deepseek-flash"
     explore_model = os.getenv("DEEPSEEK_EXPLORE_MODEL", "").strip() or base_model
-    base_effort = os.getenv("DEEPSEEK_REASONING_EFFORT", "").strip().lower()
-    explore_effort = os.getenv("DEEPSEEK_EXPLORE_REASONING_EFFORT", "low").strip().lower()
+    base_effort = os.getenv("DEEPSEEK_REASONING_EFFORT", "none").strip().lower()
+    explore_effort = os.getenv("DEEPSEEK_EXPLORE_REASONING_EFFORT", "none").strip().lower()
     init_beam_k = max(1, int(os.getenv("INIT_BEAM_K", "2")))
 
     cfg = AppConfig(
@@ -157,11 +160,12 @@ def load_config(env_file: Path | None = None) -> AppConfig:
         deepseek_base_url=os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com"),
         deepseek_model=base_model,
         deepseek_explore_model=explore_model,
+        deepseek_reviewer_model=os.getenv("DEEPSEEK_REVIEWER_MODEL", "").strip() or base_model,
         deepseek_timeout_s=float(os.getenv("DEEPSEEK_TIMEOUT_SECONDS", "120")),
         deepseek_max_tokens=gen_max_tok,
         deepseek_patch_max_tokens=patch_max_tok,
-        deepseek_reasoning_effort=base_effort,
-        deepseek_explore_reasoning_effort=explore_effort,
+        deepseek_reasoning_effort=base_effort or "none",
+        deepseek_explore_reasoning_effort=explore_effort or "none",
         deepseek_patch_reasoning_effort="none",
         init_beam_k=init_beam_k,
     )

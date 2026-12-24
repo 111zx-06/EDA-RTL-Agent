@@ -1,0 +1,453 @@
+{
+  "mode": "live",
+  "tasks": [
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case1",
+      "repeat": 1,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case1",
+      "repeat": 1,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case2",
+      "repeat": 1,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case2",
+      "repeat": 1,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case3",
+      "repeat": 1,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case3",
+      "repeat": 1,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case4",
+      "repeat": 1,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case4",
+      "repeat": 1,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case5",
+      "repeat": 1,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case5",
+      "repeat": 1,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case6",
+      "repeat": 1,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case6",
+      "repeat": 1,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case8",
+      "repeat": 1,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case8",
+      "repeat": 1,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "hidden_sim",
+      "case": "sim_h1",
+      "repeat": 1,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "hidden_sim",
+      "case": "sim_h1",
+      "repeat": 1,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "hidden_sim",
+      "case": "sim_h2",
+      "repeat": 1,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "hidden_sim",
+      "case": "sim_h2",
+      "repeat": 1,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "hidden_sim",
+      "case": "sim_h3",
+      "repeat": 1,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "hidden_sim",
+      "case": "sim_h3",
+      "repeat": 1,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "hidden_sim",
+      "case": "sim_h4",
+      "repeat": 1,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "hidden_sim",
+      "case": "sim_h4",
+      "repeat": 1,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case1",
+      "repeat": 2,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case1",
+      "repeat": 2,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case2",
+      "repeat": 2,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case2",
+      "repeat": 2,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case3",
+      "repeat": 2,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case3",
+      "repeat": 2,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case4",
+      "repeat": 2,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case4",
+      "repeat": 2,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case5",
+      "repeat": 2,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case5",
+      "repeat": 2,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case6",
+      "repeat": 2,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case6",
+      "repeat": 2,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case7",
+      "repeat": 2,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case7",
+      "repeat": 2,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case8",
+      "repeat": 2,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "public",
+      "case": "case8",
+      "repeat": 2,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "hidden_sim",
+      "case": "sim_h1",
+      "repeat": 2,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "hidden_sim",
+      "case": "sim_h1",
+      "repeat": 2,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "hidden_sim",
+      "case": "sim_h2",
+      "repeat": 2,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "hidden_sim",
+      "case": "sim_h2",
+      "repeat": 2,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "hidden_sim",
+      "case": "sim_h3",
+      "repeat": 2,
+      "variant": "V23P"
+    },
+    {
+      "exp": "A",
+      "suite": "hidden_sim",
+      "case": "sim_h3",
+      "repeat": 2,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "hidden_sim",
+      "case": "sim_h4",
+      "repeat": 2,
+      "variant": "V23"
+    },
+    {
+      "exp": "A",
+      "suite": "hidden_sim",
+      "case": "sim_h4",
+      "repeat": 2,
+      "variant": "V23P"
+    },
+    {
+      "exp": "B",
+      "suite": "blind",
+      "case": "bypass_queue",
+      "repeat": 1,
+      "variant": "V23"
+    },
+    {
+      "exp": "B",
+      "suite": "blind",
+      "case": "bypass_queue",
+      "repeat": 1,
+      "variant": "V23P"
+    },
+    {
+      "exp": "B",
+      "suite": "blind",
+      "case": "opcode_mac",
+      "repeat": 1,
+      "variant": "V23P"
+    },
+    {
+      "exp": "B",
+      "suite": "blind",
+      "case": "opcode_mac",
+      "repeat": 1,
+      "variant": "V23"
+    },
+    {
+      "exp": "B",
+      "suite": "blind",
+      "case": "pipeline_arithmetic",
+      "repeat": 1,
+      "variant": "V23"
+    },
+    {
+      "exp": "B",
+      "suite": "blind",
+      "case": "pipeline_arithmetic",
+      "repeat": 1,
+      "variant": "V23P"
+    },
+    {
+      "exp": "B",
+      "suite": "blind",
+      "case": "protocol_arbiter",
+      "repeat": 1,
+      "variant": "V23P"
+    },
+    {
+      "exp": "B",
+      "suite": "blind",
+      "case": "protocol_arbiter",
+      "repeat": 1,
+      "variant": "V23"
+    }
+  ],
+  "jobs": 4,
+  "repeats": 2,
+  "config": {
+    "DEEPSEEK_MODEL": "deepseek-flash",
+    "DEEPSEEK_EXPLORE_MODEL": "deepseek-flash",
+    "DEEPSEEK_REVIEWER_MODEL": "deepseek-flash",
+    "DEEPSEEK_REASONING_EFFORT": "none",
+    "DEEPSEEK_EXPLORE_REASONING_EFFORT": "none",
+    "DEEPSEEK_MAX_TOKENS": "16384",
+    "INIT_BEAM_K": "2"
+  },
+  "use_cache": false,
+  "agent_variant": "D",
+  "model_plans": false,
+  "max_cost_cny": 10.0,
+  "trees": {
+    "V23": "/mnt/c/workspace/EDA/output/v23_frozen_candidate",
+    "V23P": "/mnt/c/workspace/EDA/output/v23p_frozen_candidate"
+  },
+  "sources": {
+    "V23": "0ce7b0154b4f354ac9e8360b7bb76349d385f904167a25af721f63a7e80baeec",
+    "V23P": "2fbbf7f21cf916d7923f5c3982c5e6cbea126df42a356049343b525b5b520fd2"
+  },
+  "locked": {
+    "scripts/v23_fast_check.py": "886240b589c4cfcad3d5262227b2ea20a41e8db759e3243f6b2e0650ff3bc900",
+    "scripts/v23_freeze.py": "53bef82daf014df3e460cc11a35a30206c9b7708c26440a61ded57a0356c2140",
+    "scripts/v23_ledger.py": "5072b185b987a6080b8ebab071e0a4decd987ebb7d421d96c07538ec3de82ac9",
+    "scripts/v23_matrix.py": "44c98f1daca8133103b87be0f7fc7f9f5693612e91d377da7534517326eb3b54",
+    "scripts/v23_report.py": "571af1325633dee672737162fcf0b92da528b7d73154d0429b9feea20bf08bd3",
+    "scripts/v23p_matrix.py": "2be6b560d29272a37753c198b4c2292351ae87b28600a20aa6a9ea3fdabd6403",
+    "scripts/v23p_report.py": "0f4dcf80e0163d418ce5d648c60197dc3ffe5774dd2b75aaaaf6422a855a830a",
+    "tests/conftest.py": "9b27040338a9de8a859b38f32537bfa03a68c13902eec1d6e1a0f0347c46fd2a",
+    "tests/fixtures/hidden_blind_v23/bypass_queue.v": "997df7d0e8924352fd80423f872029f71e69897bd2061daaab3bbc482ef5e78d",
+    "tests/fixtures/hidden_blind_v23/opcode_mac.v": "2237a423a1cdf0a93abb4188edb1db858fca7228c199de66d9e0edd19d5f9549",
+    "tests/fixtures/hidden_blind_v23/pipeline_arithmetic.v": "c47a8c5ad99bdf5c1f9e4bfba1d5e7270f5ef0091ac6536ea1ffd845e75d7176",
+    "tests/fixtures/hidden_blind_v23/protocol_arbiter.v": "21ebab450a1e0a4d915f25109540050d1162e4247cf89cd539030fa6a3fa5727",
+    "tests/test_agent_v2_upgrades.py": "33a9179651ac2f45b02592d296b8c413ccd52102b02d9af8d73f638815141ad1",
+    "tests/test_m0_unified_eval.py": "c0e8b62a3b207063f12ade06c810959aadad811bbcfa7610d87bc3adb702deb5",
+    "tests/test_m1_analysis_synth.py": "f3f3e833279cf0041ca5024bcf5ba15812d6ee70f3db8174006a7ee2a8c532c0",
+    "tests/test_m2_verifier.py": "27f8031d6954702003ad624e437da3bd5c010aeeddd6c005ba7f9dbb9f70cacf",
+    "tests/test_m3_workflow_mock.py": "e3a1080c01eaa66e8f0ab2e0567a3ad807cb1bbf8f0c955ff4639b8ad5d115b0",
+    "tests/test_m4_hidden_generalization.py": "f07d58feb1d328ce878f4913a5499e18611d2c54bb739bc55f91134e9f291167",
+    "tests/test_p0_p1_regressions.py": "272006764ccb622f23813e2315d0c603f5bf1284e0e19e465bc4b9709ff11529",
+    "tests/test_v22_structures.py": "f7e511059fd39c7a84d8ffe2ffe716b5fd97c88e465cb91863d7900b764c355e",
+    "tests/test_v23_blind.py": "eb926a491640b4c07ce930f71ca499b9f3fdbb1fa247a70227f7d6e0f29063cf",
+    "tests/test_v23_budget.py": "9f23e7c718271f17ef849976ca0d833c059a950037d90eb8a2d62b0d49024eb0",
+    "tests/test_v23_comb_guard.py": "a478f16305dd0ed75ea14b54cb1cd60ca5662111ddfd9bb70a305f544d577c86",
+    "tests/test_v23_comb_replay.py": "5195a507afa000a9827d489a9c89a04f200a1e6c10e90a10b9806dbb7742ea80",
+    "tests/test_v23_delivery.py": "86c86e36c87ed435c72314367a619d27388e5b61a4c6fa52afa422788bdca822",
+    "tests/test_v23_local_rewrite.py": "9882e8d5e29ee2e50f5cf0a13a132784a4662b218859998273334b3bc72ed4ff",
+    "tests/test_v23_matrix.py": "9efdf777bea635a78697f90f79ff7537206a86e8096e4504a0cd744914246612",
+    "tests/test_v23_plus_improvements.py": "54b82cd94716ca7807cda416c3e75ee52ded359aa96719a9a932594d5c1c0304",
+    "tests/test_v23_report.py": "e215f2252f302ba395b728e7dc05f4960c6a268703f7aaacde9832352eb0874b",
+    "tests/test_v23_snapshot.py": "dfcfa45c2c3bca250f46b3474e55de5a9293c95430febf80a029b7eb0c5ac530"
+  },
+  "passed": 94
+}

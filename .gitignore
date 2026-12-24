@@ -30,6 +30,17 @@ work/
 # Heavy intermediate directories inside output/ (keep summary JSON, reports, CSV, optimized RTL)
 output/.cache/
 output/v22_baseline/
+output/v23_frozen_*/
+output/v23_mock*/
+output/v23_plan*/
+output/v23_live*/
+output/v23p_frozen_*/
+output/v23p_mock*/
+output/v23p_smoke*/
+output/v23p_live*/
+output/v24/
+output/case2_offline_demo/
+output/v23_fast.json
 output/v22_live_c4_c7_aborted_402/
 output/v22_live_c4_c7_verilator_bug/
 output/**/llm_logs/

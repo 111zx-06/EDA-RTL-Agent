@@ -24,17 +24,26 @@ class TestM3WorkflowMock(unittest.TestCase):
     def test_patch_repair_loop_and_elite_pool_upgrade(self) -> None:
         """Round 1 emits buggy case2 (1'bx -> 1'b0) -> L1 catches -> SEARCH/REPLACE fixes -> PROVEN + delivered."""
         gold = REPO_ROOT / "benchmarks/public/case2/rtl.v"
-        opt_c2 = (REPO_ROOT / "output/manual_opt_case2/case2.v").read_text(encoding="utf-8-sig")
-        buggy_opt = opt_c2.replace(
-            "assign abs_rounded_o = mode_invalid ? {DAT_WIDTH{1'bx}} : inc_result;",
-            "assign abs_rounded_o = inc_result;",
-        )
+        buggy_opt = gold.read_text().replace(
+            "assign abs_rounded_o = abs_value_i + round_up;",
+            """function automatic [DAT_WIDTH-1:0] select_rounded;
+        input [DAT_WIDTH-1:0] value;
+        input increment;
+        begin
+            case (increment)
+                1'b0: select_rounded = value + 1'b0;
+                1'b1: select_rounded = value + 1'b1;
+                default: select_rounded = 0;
+            endcase
+        end
+    endfunction
+    assign abs_rounded_o = select_rounded(abs_value_i, round_up);""")
         patch_resp = (
             "Fix 4-state propagation for invalid rounding modes:\n"
             "<<<<<<< SEARCH\n"
-            "    assign abs_rounded_o = inc_result;\n"
+            "                default: select_rounded = 0;\n"
             "=======\n"
-            "    assign abs_rounded_o = mode_invalid ? {DAT_WIDTH{1'bx}} : inc_result;\n"
+            "                default: select_rounded = {DAT_WIDTH{1'bx}};\n"
             ">>>>>>> REPLACE\n"
         )
         mock = MockLLMClient(

@@ -13,10 +13,12 @@ from src.utils.schemas import (
     VerificationResult,
     VerificationStatus,
 )
+from src.verifier.comb_guard import comb_risks
 from src.verifier.counterexample import extract_counterexample
 from src.verifier.l0_lint import run_l0_lint
 from src.verifier.l1_formal import run_l1_formal
 from src.verifier.l2_sim import run_l2_simulation
+from src.verifier.sync_reset_guard import has_explicit_reset_else_guard, run_sync_reset_xz_guard
 
 
 def aggregate_verification_status(
@@ -35,7 +37,7 @@ def aggregate_verification_status(
     # Ignore l0_lint when deciding between PROVEN / BOUNDED_PASS / SIM_PASS
     # (l0_lint only blocks on FAIL/ERROR/TIMEOUT, it never grants mathematical PROVEN on its own!)
     all_vals = list(subchecks.values())
-    equiv_vals = [sc for name, sc in subchecks.items() if name != "l0_lint"]
+    equiv_vals = [sc for name, sc in subchecks.items() if name not in {"l0_lint", "sync_reset_xz_guard"}]
 
     # 1. Absolute veto: ANY FAIL -> FAIL
     fails = [sc for sc in all_vals if sc.status == VerificationStatus.FAIL.value]
@@ -43,8 +45,15 @@ def aggregate_verification_status(
         names = ", ".join(sc.name for sc in fails)
         return VerificationStatus.FAIL.value, fails[0].proof_scope, f"Counterexample/violation in: {names}"
 
-    # 2. ERROR takes precedence over passing or timeout
-    errors = [sc for sc in all_vals if sc.status == VerificationStatus.ERROR.value]
+    for sc in all_vals:
+        if sc.extra.get("required") and sc.status != "SIM_PASS":
+            return sc.status, sc.proof_scope, sc.detail
+
+    # 2. ERROR takes precedence over passing or timeout (ignore advisory probes)
+    errors = [
+        sc for sc in all_vals
+        if sc.status == VerificationStatus.ERROR.value and not sc.extra.get("advisory")
+    ]
     if errors:
         # Allow L2 SIM_PASS fallback if ONLY an L1 formal engine errored and L2 explicitly passed
         non_l1_errors = [sc for sc in errors if not sc.name.startswith("l1")]
@@ -53,8 +62,11 @@ def aggregate_verification_status(
             names = ", ".join(sc.name for sc in errors)
             return VerificationStatus.ERROR.value, errors[0].proof_scope, f"Tool/env error in: {names}"
 
-    # 3. INCONCLUSIVE (e.g. anti-fake-PASS liveness failure)
-    inconc = [sc for sc in all_vals if sc.status == VerificationStatus.INCONCLUSIVE.value]
+    # 3. INCONCLUSIVE (e.g. anti-fake-PASS liveness failure; ignore advisory probes)
+    inconc = [
+        sc for sc in all_vals
+        if sc.status == VerificationStatus.INCONCLUSIVE.value and not sc.extra.get("advisory")
+    ]
     if inconc:
         names = ", ".join(sc.name for sc in inconc)
         return VerificationStatus.INCONCLUSIVE.value, inconc[0].proof_scope, f"Inconclusive: {names} ({inconc[0].detail})"
@@ -105,6 +117,52 @@ def aggregate_verification_status(
         return VerificationStatus.TIMEOUT.value, "timeout", "Verification timed out without proof or simulation pass"
 
     return VerificationStatus.INCONCLUSIVE.value, "unknown", "Unresolved verification state"
+
+
+def plan_after_l1(status: str, profile: RTLProfile, gold: Path, cand: Path,
+                  force_l2: bool = False) -> tuple[str, tuple[str, ...]]:
+    if status == "FAIL":
+        return "reject", ()
+    gold_text = gold.read_text(encoding="utf-8-sig")
+    risks = () if profile.is_sequential else comb_risks(
+        profile, gold_text, cand.read_text(encoding="utf-8-sig"))
+    if force_l2 or status != "PROVEN":
+        return "full", risks
+    if risks:
+        return "fast", risks
+    if has_explicit_reset_else_guard(gold_text, profile):
+        return "sync_reset_guard", ()
+    return "done", ()
+
+
+def run_planned_l2(gold, cand, profile, work, mode, risks, cfg, *, tb_path=None,
+                   params=None, seed=0xDEADBEEF, random_cycles=350):
+    checks = {}
+    if mode == "sync_reset_guard":
+        guard = run_sync_reset_xz_guard(gold, cand, profile, work / "sync_reset_xz", cfg, params)
+        if guard is not None:
+            checks[guard.name] = guard
+        return checks
+    # External benches need not include the initial delta cycle.
+    if mode == "fast" or (risks and tb_path is not None):
+        result = run_l2_simulation(gold, cand, profile, work / "fast", seed=seed,
+                                   params=params, random_cycles=64, config=cfg)
+        result.extra.update(required=True, mode="fast", risks=list(risks), random_cycles=64)
+        checks["l2_sim"] = result
+        if mode == "fast" or result.status != "SIM_PASS":
+            return checks
+        checks["l2_auto"] = checks.pop("l2_sim")
+    result = run_l2_simulation(gold, cand, profile, work, tb_path=tb_path, params=params,
+                               seed=seed, random_cycles=random_cycles, config=cfg)
+    result.extra.update(required=True, mode="full", risks=list(risks), random_cycles=random_cycles)
+    checks["l2_sim"] = result
+    if result.status == "SIM_PASS" and has_explicit_reset_else_guard(
+        gold.read_text(encoding="utf-8-sig"), profile
+    ):
+        guard = run_sync_reset_xz_guard(gold, cand, profile, work / "sync_reset_xz", cfg, params)
+        if guard is not None:
+            checks[guard.name] = guard
+    return checks
 
 
 def verify_candidate(
@@ -167,20 +225,11 @@ def verify_candidate(
         )
 
     # --- L2 Simulation (mandatory for BOUNDED_PASS / TIMEOUT / ERROR / INCONCLUSIVE, or when force_l2=True) ---
-    need_l2 = force_l2 or (st_after_l1 != VerificationStatus.PROVEN.value)
-    if need_l2:
-        l2_res = run_l2_simulation(
-            gold_path,
-            cand_path,
-            profile,
-            work_dir / "l2",
-            tb_path=tb_path,
-            params=params,
-            seed=seed,
-            random_cycles=random_cycles,
-            config=cfg,
-        )
-        subchecks[l2_res.name] = l2_res
+    mode, risks = plan_after_l1(st_after_l1, profile, gold_path, cand_path, force_l2)
+    if mode in {"fast", "full", "sync_reset_guard"}:
+        subchecks.update(run_planned_l2(gold_path, cand_path, profile, work_dir / "l2",
+                                        mode, risks, cfg, tb_path=tb_path, params=params,
+                                        seed=seed, random_cycles=random_cycles))
 
     st, scope, detail = aggregate_verification_status(subchecks)
     fcls, cex = (

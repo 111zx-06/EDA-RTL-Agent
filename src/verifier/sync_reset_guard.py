@@ -1,0 +1,264 @@
+"""Targeted X/Z differential guard for explicit sync-reset secondary branches."""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import time
+from dataclasses import replace
+from pathlib import Path
+from typing import Any
+
+from src.utils.config import AppConfig, load_config
+from src.utils.schemas import RTLProfile, SubcheckResult, VerificationStatus
+from src.utils.verilog_utils import strip_comments
+from src.verifier.l2_sim import run_l2_simulation
+
+
+def has_explicit_reset_else_guard(gold_text: str, profile: RTLProfile) -> list[str]:
+    """Return sync reset names guarded by an explicit `else if (...<rst>...)` branch."""
+    if (
+        not profile.is_sequential
+        or len(profile.clocks) != 1
+        or not profile.output_ports
+        or any(p.direction == "inout" for p in profile.ports)
+    ):
+        return []
+    clean = strip_comments(gold_text)
+    matched: list[str] = []
+    for r in profile.resets:
+        if r.is_async:
+            continue
+        if re.search(rf"\belse\s+if\s*\([^)]*\b{re.escape(r.name)}\b", clean):
+            matched.append(r.name)
+    return matched
+
+
+def _build_sync_reset_xz_tb(
+    profile: RTLProfile,
+    guarded_resets: list[str],
+    params: dict[str, Any] | None = None,
+) -> str:
+    clk = profile.clocks[0]
+    clk_idle = int(not clk.posedge)
+    clk_act = 1 - clk_idle
+    rst_map = {r.name: r for r in profile.resets}
+    inputs = [p for p in profile.input_ports if p.name != clk.name]
+    data_inputs = [p for p in inputs if p.name not in guarded_resets]
+    wires = [
+        f"  {'reg' if p.direction == 'input' else 'wire'} [{p.width - 1}:0] {p.name};"
+        for p in profile.ports
+    ]
+    conn = ", ".join(f".{p.name}({p.name})" for p in profile.ports)
+    overrides = (
+        "#(" + ", ".join(f".{k}({v})" for k, v in params.items()) + ")"
+        if params
+        else ""
+    )
+
+    lines = [
+        "`timescale 1ns/1ns",
+        "module sync_rst_xz_tb;",
+        *wires,
+        f"  {profile.top} {overrides} dut({conn});",
+        "  task tick;",
+        "    begin",
+        f"      #2 {clk.name} = 1'b{clk_act}; #4 {clk.name} = 1'b{clk_idle}; #4;",
+        "    end",
+        "  endtask",
+        "  initial begin",
+        '    $dumpfile("__VCD__");',
+        "    $dumpvars(0, dut);",
+        f"    {clk.name} = 1'b{clk_idle};",
+    ]
+
+    def _assign_port(name: str, width: int, value_expr: str) -> None:
+        lines.append(f"    {name} = {value_expr};")
+
+    def _set_all_resets(asserted: bool, override_name: str | None = None, override_bit: str = "") -> None:
+        for rname, rspec in rst_map.items():
+            if rname == override_name:
+                _assign_port(rname, 1, f"1'b{override_bit}")
+            else:
+                bit = int(rspec.active_high) if asserted else int(not rspec.active_high)
+                _assign_port(rname, 1, f"1'b{bit}")
+            if asserted and rspec.gated_by and any(p.name == rspec.gated_by for p in data_inputs):
+                _assign_port(rspec.gated_by, 1, f"1'b{int(rspec.gate_active_high)}")
+
+    def _pattern_expr(width: int, seed: int) -> str:
+        if width == 1:
+            return f"1'b{seed & 1}"
+        mask = (1 << width) - 1
+        val = (seed & mask) if seed >= 0 else 0
+        return f"{width}'h{val:x}"
+
+    def _drive_data(mode: int, gate_names: set[str]) -> None:
+        for j, p in enumerate(data_inputs):
+            if p.name in gate_names:
+                rspec = next(r for r in rst_map.values() if r.gated_by == p.name)
+                g_bit = int(rspec.gate_active_high) if mode != 0 else int(not rspec.gate_active_high)
+                _assign_port(p.name, 1, f"1'b{g_bit}")
+            elif p.width == 1:
+                bit = ((mode + j) & 1) if mode >= 0 else 0
+                _assign_port(p.name, 1, f"1'b{bit}")
+            else:
+                base = 0xA if mode == 1 else (0x5 if mode == 2 else (0x3 if mode == 3 else 0x0))
+                val = ((base + j * 3) * 0x1111) & ((1 << p.width) - 1)
+                _assign_port(p.name, p.width, _pattern_expr(p.width, val))
+
+    gate_names = {r.gated_by for r in rst_map.values() if r.gated_by}
+
+    for rname in guarded_resets:
+        rspec = rst_map[rname]
+        # Initial deterministic reset + active traffic (ensures liveness & known baseline)
+        _drive_data(1, gate_names)
+        _set_all_resets(asserted=True)
+        lines.append("    repeat (2) tick;")
+        _set_all_resets(asserted=False)
+        _drive_data(1, gate_names)
+        lines.append("    tick;")
+        _drive_data(2, gate_names)
+        lines.append("    tick;")
+
+        for xval in ("x", "z"):
+            # Scenario A: Post-reset X/Z injection with enable active and non-zero data
+            _drive_data(1, gate_names)
+            if rspec.gated_by and any(p.name == rspec.gated_by for p in data_inputs):
+                _assign_port(rspec.gated_by, 1, f"1'b{int(rspec.gate_active_high)}")
+            _set_all_resets(asserted=True)
+            lines.append("    tick;")
+            _drive_data(1, gate_names)
+            for p in data_inputs:
+                if p.width == 1 and p.name not in gate_names:
+                    # Exercise both 0 and 1 across scalar control inputs (e.g. RW=0 push vs RW=1 pop)
+                    _assign_port(p.name, 1, "1'b0")
+            if rspec.gated_by and any(p.name == rspec.gated_by for p in data_inputs):
+                _assign_port(rspec.gated_by, 1, f"1'b{int(rspec.gate_active_high)}")
+            _set_all_resets(asserted=False, override_name=rname, override_bit=xval)
+            lines.append("    tick;")
+            # Release reset and toggle scalar controls for 3 cycles to observe stored state
+            _set_all_resets(asserted=False)
+            for step_mode in (1, 2, 3):
+                _drive_data(step_mode, gate_names)
+                for p in data_inputs:
+                    if p.width == 1 and p.name not in gate_names:
+                        _assign_port(p.name, 1, f"1'b{step_mode & 1}")
+                if rspec.gated_by and any(p.name == rspec.gated_by for p in data_inputs):
+                    _assign_port(rspec.gated_by, 1, f"1'b{int(rspec.gate_active_high)}")
+                lines.append("    tick;")
+
+            # Scenario B: Reset -> active writes -> X/Z reset -> release & observe
+            _drive_data(2, gate_names)
+            _set_all_resets(asserted=True)
+            lines.append("    tick;")
+            _set_all_resets(asserted=False)
+            _drive_data(1, gate_names)
+            lines.append("    tick;")
+            _drive_data(2, gate_names)
+            lines.append("    tick;")
+            _set_all_resets(asserted=False, override_name=rname, override_bit=xval)
+            lines.append("    tick;")
+            _set_all_resets(asserted=False)
+            for step_mode in (2, 1, 0):
+                _drive_data(step_mode, gate_names)
+                lines.append("    tick;")
+
+    lines.extend(["    $finish;", "  end", "endmodule"])
+    return "\n".join(lines) + "\n"
+
+
+def run_sync_reset_xz_guard(
+    gold_path: Path,
+    cand_path: Path,
+    profile: RTLProfile,
+    work_dir: Path,
+    config: AppConfig | None = None,
+    params: dict[str, Any] | None = None,
+) -> SubcheckResult | None:
+    """Run narrow differential X/Z simulation on sync resets guarded by `else if`."""
+    t0 = time.monotonic()
+    cfg = config or load_config()
+    try:
+        gold_text = gold_path.read_text(encoding="utf-8-sig")
+    except OSError:
+        return None
+    guarded_resets = has_explicit_reset_else_guard(gold_text, profile)
+    if not guarded_resets:
+        return None
+
+    timeout_s = min(10.0, float(cfg.l2_sim_timeout_s))
+    if params:
+        from src.verifier.l1_formal import _extract_param_port_widths
+
+        try:
+            widths = _extract_param_port_widths(
+                gold_path, profile.top, params, cfg.yosys_bin, timeout_s
+            )
+        except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+            return SubcheckResult(
+                name="sync_reset_xz_guard",
+                status=VerificationStatus.INCONCLUSIVE.value,
+                proof_scope="sync_reset_xz",
+                detail=str(exc),
+                elapsed_s=round(time.monotonic() - t0, 3),
+                extra={"guarded_resets": guarded_resets, "advisory": True},
+            )
+        if any(p.name not in widths for p in profile.ports):
+            return SubcheckResult(
+                name="sync_reset_xz_guard",
+                status=VerificationStatus.INCONCLUSIVE.value,
+                proof_scope="sync_reset_xz",
+                detail="missing parameter widths",
+                elapsed_s=round(time.monotonic() - t0, 3),
+                extra={"guarded_resets": guarded_resets, "advisory": True},
+            )
+        profile = replace(
+            profile, ports=[replace(p, width=widths[p.name]) for p in profile.ports]
+        )
+
+    work_dir.mkdir(parents=True, exist_ok=True)
+    tb_path = work_dir / "sync_rst_xz_tb.v"
+    tb_path.write_text(
+        _build_sync_reset_xz_tb(profile, guarded_resets, params=params),
+        encoding="utf-8",
+        newline="\n",
+    )
+    cfg_to = replace(cfg, l2_sim_timeout_s=timeout_s)
+    res = run_l2_simulation(
+        gold_path,
+        cand_path,
+        profile,
+        work_dir,
+        tb_path=tb_path,
+        config=cfg_to,
+        min_edges=2,
+        min_active_cycles=2,
+        deadline=t0 + timeout_s,
+    )
+    elapsed = round(time.monotonic() - t0, 3)
+    if res.status == VerificationStatus.FAIL.value:
+        return SubcheckResult(
+            name="sync_reset_xz_guard",
+            status=VerificationStatus.FAIL.value,
+            proof_scope="sync_reset_xz",
+            detail=res.detail,
+            elapsed_s=elapsed,
+            extra={**res.extra, "guarded_resets": guarded_resets},
+        )
+    if res.status == VerificationStatus.SIM_PASS.value:
+        return SubcheckResult(
+            name="sync_reset_xz_guard",
+            status=VerificationStatus.SIM_PASS.value,
+            proof_scope="sync_reset_xz",
+            detail=res.detail,
+            elapsed_s=elapsed,
+            extra={**res.extra, "guarded_resets": guarded_resets},
+        )
+    return SubcheckResult(
+        name="sync_reset_xz_guard",
+        status=res.status,
+        proof_scope="sync_reset_xz",
+        detail=res.detail,
+        elapsed_s=elapsed,
+        extra={**res.extra, "guarded_resets": guarded_resets, "advisory": True},
+    )

@@ -551,7 +551,22 @@ def analyze_rtl(
     has_casex_casez = any("casex" in s or "casez" in s for s in four_state_sites)
     has_4state = bool(four_state_sites) or rtlil_has_xz
 
-    control_outputs = [p.name for p in ports if p.direction in {"output", "inout"} and p.width == 1]
+    # A scalar registered beside a wider datapath can be a delayed flag.
+    # Also follow scalar mux/enable/comparison dependencies, without name heuristics.
+    outputs = [p for p in ports if p.direction in {"output", "inout"}]
+    controls = {b for cell in mod_json.get("cells", {}).values()
+                for pin in ("S", "EN", "ARST", "SRST")
+                for b in cell.get("connections", {}).get(pin, ()) if isinstance(b, int)}
+    control_outputs = []
+    for p in outputs:
+        if p.width != 1:
+            continue
+        bit = mod_json["ports"][p.name]["bits"][0]
+        driver = driver_map.get(bit, ("", {}))[1]
+        kind = driver.get("type", "")
+        if (bit in controls or kind.startswith(("$logic", "$reduce", "$eq", "$ne", "$lt", "$gt"))
+                or (driver and any(q.width > 1 for q in outputs))):
+            control_outputs.append(p.name)
 
     profile = RTLProfile(
         top=resolved_top,
