@@ -18,6 +18,7 @@ WRAPPER_MOD_RE = re.compile(
 GEN_PARAM_WRAP_RE = re.compile(r"generate\s+if\s*\([^)]*\$bits\s*\(")
 FOUR_STATE_LIT_RE = re.compile(r"\b(?:\d+)?'[sS]?[bBoOdDhH][0-9a-fA-F_]*[xXzZ?][0-9a-fA-F_xXzZ?]*\b")
 CASEXZ_RE = re.compile(r"\b(?:casex|casez)\b")
+NON_SYNTH_4STATE_OP_RE = re.compile(r"(?<![=!<>])(?:===|!==)(?!=)|\$isunknown\b")
 
 REDLINE_FLAGS_PREFIX = (
     "MISSING_TOP:",
@@ -47,6 +48,11 @@ def normalize_rtl(text: str) -> str:
 
 def rtl_sha256(text: str) -> str:
     return hashlib.sha256(normalize_rtl(text).encode("utf-8")).hexdigest()
+
+
+def raw_bytes_sha256(data: bytes) -> str:
+    """Exact raw-byte SHA-256 for source byte-span binding (never interchangeable with rtl_sha256)."""
+    return hashlib.sha256(data).hexdigest()
 
 
 def split_top_level_commas(segment: str) -> list[str]:
@@ -409,4 +415,30 @@ def scan_4state_sites(rtl_text: str) -> list[str]:
         cx = CASEXZ_RE.search(line)
         if cx:
             hits.append(f"line {idx}: '{cx.group(0)}' statement")
+    return hits
+
+
+def find_nonsynth_4state_ops(rtl_text: str) -> list[str]:
+    """Scan non-comment RTL lines for non-synthesizable 4-state equality or $isunknown ops."""
+    hits: list[str] = []
+    in_block = False
+    for idx, raw in enumerate(rtl_text.splitlines(), 1):
+        line = raw
+        if in_block:
+            if "*/" in line:
+                line = line.split("*/", 1)[1]
+                in_block = False
+            else:
+                continue
+        if "/*" in line:
+            before, after = line.split("/*", 1)
+            if "*/" in after:
+                line = before + after.split("*/", 1)[1]
+            else:
+                line = before
+                in_block = True
+        line = re.sub(r"//.*", "", line)
+        m = NON_SYNTH_4STATE_OP_RE.search(line)
+        if m:
+            hits.append(f"line {idx}: non-synthesizable '{m.group(0)}'")
     return hits

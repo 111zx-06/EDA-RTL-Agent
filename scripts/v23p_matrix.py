@@ -64,7 +64,7 @@ def directory(out: Path, t: dict) -> Path:
 
 def worker(args: argparse.Namespace) -> int:
     task = json.loads(args.worker)
-    root = TREES[task["variant"]].resolve()
+    root = args.candidate_tree if task["variant"] == "V23P" else TREES["V23"].resolve()
 
     preloaded = [m for m in list(sys.modules) if m == "src" or m.startswith("src.")]
     if preloaded:
@@ -197,7 +197,8 @@ def run(args: argparse.Namespace) -> int:
     if len(blind) != 4 or len(inventory()) != 12:
         raise ValueError("Incomplete benchmark inventory")
 
-    snapshots = {k: verify(p) for k, p in TREES.items()}
+    trees = {**TREES, "V23P": args.candidate_tree}
+    snapshots = {k: verify(p) for k, p in trees.items()}
     if snapshots["V23P"]["files"] != signatures(ROOT):
         raise ValueError("Current workspace differs from frozen V23P snapshot")
     for path, digest in snapshots["V23"]["files"].items():
@@ -222,7 +223,8 @@ def run(args: argparse.Namespace) -> int:
         agent_variant="D",
         model_plans=False,
         max_cost_cny=args.max_cost_cny,
-        trees={k: str(v) for k, v in TREES.items()},
+        trees={k: str(v) for k, v in trees.items()},
+        candidate_label=snapshots["V23P"]["label"],
         sources={k: m["legacy_src_digest"] for k, m in snapshots.items()},
         locked=locked_inputs(),
     )
@@ -314,6 +316,8 @@ def run(args: argparse.Namespace) -> int:
                     "-B",
                     "-m",
                     "scripts.v23p_matrix",
+                    "--candidate-tree",
+                    str(args.candidate_tree),
                     "--mode",
                     args.mode,
                     "--worker",
@@ -395,9 +399,12 @@ def main() -> int:
     parser.add_argument("--max-cost-cny", type=float, default=10.0)
     parser.add_argument("--offline", type=Path, default=ROOT / "output/v23p_offline.xml")
     parser.add_argument("--mock", type=Path, default=ROOT / "output/v23p_mock")
+    parser.add_argument("--candidate-tree", type=Path, default=TREES["V23P"],
+                        help="Frozen challenger snapshot. V23 always uses its original tree.")
     parser.add_argument("--worker", help=argparse.SUPPRESS)
     args = parser.parse_args()
     args.out = args.out.resolve()
+    args.candidate_tree = args.candidate_tree.resolve()
     os.environ.update(ENV)
     os.environ.pop("VERILATOR_BIN", None)
     if not 0 < args.max_cost_cny <= 10 or args.repeats < 2 or args.jobs < 1:

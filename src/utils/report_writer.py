@@ -61,6 +61,7 @@ def write_case_report(
         },
         "elapsed_seconds": state.get("elapsed_seconds", 0.0),
         "llm_calls_used": state.get("llm_calls_used", 0),
+        "xz_negative_constraints": state.get("xz_negative_constraints", []),
         "sliding_history": state.get("sliding_history", []),
         "delivered_rtl": str(out_rtl),
     }

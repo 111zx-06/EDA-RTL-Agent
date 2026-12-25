@@ -536,6 +536,12 @@ miter.sv {miter_file.resolve().as_posix()}
     )
 
 
+EQY_PARTITION_COLLISION_MARKERS = (
+    "conflicting matches for gold bit",
+    "Failed to partition design",
+)
+
+
 def run_eqy_check(
     gold_path: Path,
     cand_path: Path,
@@ -544,12 +550,15 @@ def run_eqy_check(
     params: dict[str, Any] | None = None,
     timeout: int = 30,
     config: AppConfig | None = None,
+    flatten: bool = False,
 ) -> SubcheckResult:
     """Optional EQY partitioned equivalence check (accelerator / FinalVerifier cross-check)."""
     t0 = time.monotonic()
     cfg = config or load_config()
     work_dir.mkdir(parents=True, exist_ok=True)
     chp = "\n".join(_chparam_lines(profile.top, params))
+    prep_block = f"prep -top {profile.top} -flatten\nrename -hide" if flatten else f"prep -top {profile.top}"
+    proof_scope = "eqy_flattened" if flatten else "eqy_partitioned"
     eqy_text = f"""[options]
 splitnets off
 
@@ -559,12 +568,12 @@ group *
 [gold]
 read -sv {gold_path.resolve().as_posix()}
 {chp}
-prep -top {profile.top}
+{prep_block}
 
 [gate]
 read -sv {cand_path.resolve().as_posix()}
 {chp}
-prep -top {profile.top}
+{prep_block}
 
 [strategy sat]
 use sat
@@ -585,7 +594,7 @@ depth 1
         return SubcheckResult(
             name="l1_eqy",
             status=VerificationStatus.TIMEOUT.value,
-            proof_scope="eqy_partitioned",
+            proof_scope=proof_scope,
             detail=f"eqy timed out after {timeout}s",
             elapsed_s=round(time.monotonic() - t0, 3),
         )
@@ -593,7 +602,7 @@ depth 1
         return SubcheckResult(
             name="l1_eqy",
             status=VerificationStatus.ERROR.value,
-            proof_scope="eqy_partitioned",
+            proof_scope=proof_scope,
             detail=str(exc),
             elapsed_s=round(time.monotonic() - t0, 3),
         )
@@ -604,7 +613,7 @@ depth 1
         return SubcheckResult(
             name="l1_eqy",
             status=VerificationStatus.PROVEN.value,
-            proof_scope="eqy_partitioned",
+            proof_scope=proof_scope,
             detail="PASS",
             elapsed_s=elapsed,
         )
@@ -612,17 +621,234 @@ depth 1
         return SubcheckResult(
             name="l1_eqy",
             status=VerificationStatus.FAIL.value,
-            proof_scope="eqy_partitioned",
+            proof_scope=proof_scope,
             detail=f"EQY FAIL: {combined.strip()[-400:]}",
             elapsed_s=elapsed,
+        )
+    if (
+        not flatten
+        and proc.returncode != 0
+        and any(marker in combined for marker in EQY_PARTITION_COLLISION_MARKERS)
+    ):
+        return run_eqy_check(
+            gold_path,
+            cand_path,
+            profile,
+            work_dir / "flattened",
+            params=params,
+            timeout=timeout,
+            config=cfg,
+            flatten=True,
         )
     return SubcheckResult(
         name="l1_eqy",
         status=VerificationStatus.ERROR.value,
-        proof_scope="eqy_partitioned",
+        proof_scope=proof_scope,
         detail=f"eqy error rc={proc.returncode}: {combined.strip()[-400:]}",
         elapsed_s=elapsed,
     )
+
+
+def run_comb_xprop_check(
+    gold_path: Path,
+    cand_path: Path,
+    profile: RTLProfile,
+    work_dir: Path,
+    params: dict[str, Any] | None = None,
+    timeout: int = 6,
+    yosys_bin: str = "yosys",
+) -> SubcheckResult:
+    """3-state combinational equivalence check via Yosys xprop (-split-ports + -set-def-inputs)."""
+    chp = "\n".join(_chparam_lines(profile.top, params))
+    param_suffix = f"_param({params})" if params else ""
+
+    def _build_script(constrain_wide: bool, width_map: dict[str, int]) -> tuple[str, list[str]]:
+        set_clauses = ["-set-def-inputs"]
+        allowed: list[str] = []
+        for p in profile.input_ports:
+            pw = width_map.get(p.name, p.width)
+            if constrain_wide and pw > 4:
+                set_clauses.append(f"-set in_{p.name}_x 0")
+            else:
+                allowed.append(p.name)
+        script = f"""read_verilog -sv {gold_path.resolve().as_posix()}
+{chp}
+hierarchy -check -top {profile.top}
+proc
+flatten
+opt_expr -keepdc
+opt_clean
+xprop -formal -required -split-ports -assume-encoding
+rename {profile.top} gold
+design -stash gold_design
+
+read_verilog -sv {cand_path.resolve().as_posix()}
+{chp}
+hierarchy -check -top {profile.top}
+proc
+flatten
+opt_expr -keepdc
+opt_clean
+xprop -formal -required -split-ports -assume-encoding
+rename {profile.top} gate
+design -stash gate_design
+
+design -copy-from gold_design gold
+design -copy-from gate_design gate
+miter -equiv -make_outputs -flatten gold gate miter
+hierarchy -top miter
+opt_clean
+techmap
+opt -fast
+abc -script "+&get -n; &fraig -y; &put"
+opt_expr
+opt_merge
+opt_clean
+sat -verify {' '.join(set_clauses)} -prove trigger 0 -show-ports miter
+"""
+        return script, allowed
+
+    wmap: dict[str, int] = {p.name: p.width for p in profile.ports}
+    script, allowed = _build_script(constrain_wide=False, width_map=wmap)
+    res = _run_yosys_sat_script(
+        script,
+        work_dir,
+        "l1_comb_xprop",
+        f"comb_xprop_3state{param_suffix}",
+        VerificationStatus.PROVEN.value,
+        timeout,
+        yosys_bin,
+    )
+    res.extra["xprop"] = True
+    res.extra["x_allowed_ports"] = allowed
+
+    if res.status == VerificationStatus.TIMEOUT.value:
+        if params:
+            try:
+                ext = _extract_param_port_widths(gold_path, profile.top, params, yosys_bin)
+                if ext:
+                    wmap = ext
+            except (OSError, ValueError, subprocess.TimeoutExpired):
+                pass
+        has_wide = any(wmap.get(p.name, p.width) > 4 for p in profile.input_ports)
+        has_narrow = any(wmap.get(p.name, p.width) <= 4 for p in profile.input_ports)
+        if has_wide and has_narrow:
+            fb_script, fb_allowed = _build_script(constrain_wide=True, width_map=wmap)
+            fb_res = _run_yosys_sat_script(
+                fb_script,
+                work_dir / "ctrl_only",
+                "l1_comb_xprop",
+                f"comb_xprop_ctrl_3state{param_suffix}",
+                VerificationStatus.PROVEN.value,
+                max(3, timeout // 2),
+                yosys_bin,
+            )
+            fb_res.extra["xprop"] = True
+            fb_res.extra["x_allowed_ports"] = fb_allowed
+            if fb_res.status in {VerificationStatus.TIMEOUT.value, VerificationStatus.ERROR.value}:
+                fb_res.extra["advisory"] = True
+            return fb_res
+
+    if res.status in {VerificationStatus.TIMEOUT.value, VerificationStatus.ERROR.value}:
+        res.extra["advisory"] = True
+    return res
+
+
+def run_seq_xprop_check(
+    gold_path: Path,
+    cand_path: Path,
+    profile: RTLProfile,
+    work_dir: Path,
+    params: dict[str, Any] | None = None,
+    steps: int = 4,
+    timeout: int = 8,
+    yosys_bin: str = "yosys",
+) -> SubcheckResult | None:
+    """Bounded 3-state sequential check via clk2fflogic + Yosys xprop on narrow non-clock inputs."""
+    if (
+        not profile.is_sequential
+        or len(profile.clocks) != 1
+        or profile.ff_bit_count > 64
+        or profile.has_div_mod
+        or any(p.direction == "inout" for p in profile.ports)
+    ):
+        return None
+
+    wmap: dict[str, int] = {p.name: p.width for p in profile.ports}
+    if params:
+        try:
+            ext = _extract_param_port_widths(gold_path, profile.top, params, yosys_bin)
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            return None
+        if not ext or any(p.name not in ext for p in profile.input_ports):
+            return None
+        wmap = ext
+
+    clk_names = {c.name for c in profile.clocks}
+    narrow_ports = [
+        p.name
+        for p in profile.input_ports
+        if p.name not in clk_names and wmap.get(p.name, p.width) <= 4
+    ]
+    if not narrow_ports:
+        return None
+
+    narrow_set = set(narrow_ports)
+    set_clauses = ["-set-def-inputs", "-set-init-undef"]
+    for p in profile.input_ports:
+        if p.name not in narrow_set:
+            set_clauses.append(f"-set in_{p.name}_x 0")
+
+    chp = "\n".join(_chparam_lines(profile.top, params))
+    script = f"""read_verilog -sv {gold_path.resolve().as_posix()}
+{chp}
+hierarchy -check -top {profile.top}
+proc
+flatten
+memory_map
+opt_dff -keepdc
+opt_expr -keepdc
+opt_clean
+clk2fflogic
+xprop -formal -required -split-ports -assume-encoding
+rename {profile.top} gold
+design -stash gold_design
+
+read_verilog -sv {cand_path.resolve().as_posix()}
+{chp}
+hierarchy -check -top {profile.top}
+proc
+flatten
+memory_map
+opt_dff -keepdc
+opt_expr -keepdc
+opt_clean
+clk2fflogic
+xprop -formal -required -split-ports -assume-encoding
+rename {profile.top} gate
+design -stash gate_design
+
+design -copy-from gold_design gold
+design -copy-from gate_design gate
+miter -equiv -make_outputs -flatten gold gate miter
+hierarchy -top miter
+opt_clean
+sat -verify -seq {steps} {' '.join(set_clauses)} -prove trigger 0 -show-ports miter
+"""
+    res = _run_yosys_sat_script(
+        script,
+        work_dir,
+        "l1_seq_xprop",
+        f"seq_xprop_k{steps}",
+        VerificationStatus.BOUNDED_PASS.value,
+        timeout,
+        yosys_bin,
+    )
+    res.extra["xprop"] = True
+    res.extra["x_allowed_ports"] = narrow_ports
+    if res.status in {VerificationStatus.TIMEOUT.value, VerificationStatus.ERROR.value}:
+        res.extra["advisory"] = True
+    return res
 
 
 def run_l1_formal(
@@ -642,6 +868,32 @@ def run_l1_formal(
 
     results: dict[str, SubcheckResult] = {}
 
+    def _maybe_add_comb_xprop() -> None:
+        rx = run_comb_xprop_check(
+            gold_path,
+            cand_path,
+            profile,
+            work_dir / "comb_xprop",
+            params=params,
+            timeout=max(3, min(8, frm_to // 3)),
+            yosys_bin=cfg.yosys_bin,
+        )
+        results[rx.name] = rx
+
+    def _maybe_add_seq_xprop() -> None:
+        rx = run_seq_xprop_check(
+            gold_path,
+            cand_path,
+            profile,
+            work_dir / "seq_xprop",
+            params=params,
+            steps=4,
+            timeout=max(4, min(8, frm_to // 3)),
+            yosys_bin=cfg.yosys_bin,
+        )
+        if rx is not None:
+            results[rx.name] = rx
+
     # ---------------- COMBINATIONAL ----------------
     if not profile.is_sequential:
         if profile.has_4state_literals:
@@ -649,6 +901,8 @@ def run_l1_formal(
                 gold_path, cand_path, profile, work_dir / "comb_4state", params, frm_to, cfg.yosys_bin
             )
             results[r4.name] = r4
+            if r4.status == VerificationStatus.PROVEN.value:
+                _maybe_add_comb_xprop()
             return results
 
         rf = _run_comb_fraig_sat(
@@ -708,6 +962,8 @@ def run_l1_formal(
                     r_fb.proof_scope = f"bounded_4state_k10(target_k{seq_steps}_timeout)"
                 r_seq4 = r_fb
         results[r_seq4.name] = r_seq4
+        if needs_4state_seq and r_seq4.status in {VerificationStatus.PROVEN.value, VerificationStatus.BOUNDED_PASS.value}:
+            _maybe_add_seq_xprop()
         return results
 
     # Standard single-clock 2-state sequential design:

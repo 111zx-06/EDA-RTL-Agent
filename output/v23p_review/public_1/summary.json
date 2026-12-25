@@ -1,0 +1,623 @@
+{
+  "label": "V23P_r1",
+  "tb_mode": "both",
+  "baseline_only": false,
+  "formal_enabled": true,
+  "eqy_enabled": true,
+  "overall_verdict": "PASS",
+  "techlib": "/mnt/c/workspace/EDA/pdk/NangateOpenCellLibrary_typical.lib",
+  "cases": [
+    {
+      "id": "case1",
+      "top": "barrel_shifter",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case1/rtl.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 45.752,
+        "depth_ltp": 5,
+        "delay_ps": 213.25,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case1/optimized.v",
+      "static_audit": {
+        "top_preserved": true,
+        "port_signature_match": true,
+        "signed_signature_match": true,
+        "param_header_match": true,
+        "param_defaults_match": true,
+        "is_netlist_like": false,
+        "non_default_param_hazard": false,
+        "disqualified": false,
+        "metrics": {
+          "lines": 18,
+          "yosys_wire_hits": 0,
+          "yosys_cell_hits": 0,
+          "bitblast_assign_hits": 0
+        },
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "unified:PASS, official:PASS",
+        "subchecks": {
+          "unified": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: out",
+            "liveness": {
+              "end_time": 20480,
+              "stimulus_steps": 2048,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          },
+          "official": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: out"
+          }
+        }
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS, eqy:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          },
+          "eqy": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      },
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 43.624,
+        "depth_ltp": 5,
+        "delay_ps": 214.26,
+        "detail": "ok"
+      },
+      "case_verdict": "PASS"
+    },
+    {
+      "id": "case2",
+      "top": "fp_rounding",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case2/rtl.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 115.178,
+        "depth_ltp": 12,
+        "delay_ps": 781.59,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case2/optimized.v",
+      "static_audit": {
+        "top_preserved": true,
+        "port_signature_match": true,
+        "signed_signature_match": true,
+        "param_header_match": true,
+        "param_defaults_match": true,
+        "is_netlist_like": false,
+        "non_default_param_hazard": false,
+        "disqualified": false,
+        "metrics": {
+          "lines": 62,
+          "yosys_wire_hits": 0,
+          "yosys_cell_hits": 0,
+          "bitblast_assign_hits": 0
+        },
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "unified:PASS, official:PASS",
+        "subchecks": {
+          "unified": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: abs_rounded_o, sign_o, exact_zero_o",
+            "liveness": {
+              "end_time": 24800,
+              "stimulus_steps": 2480,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          },
+          "official": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: abs_rounded_o, sign_o, exact_zero_o"
+          }
+        }
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS, yosys_extra:PASS, eqy:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          },
+          "yosys_extra": {
+            "status": "PASS",
+            "detail": "PASS"
+          },
+          "eqy": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      },
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 104.272,
+        "depth_ltp": 7,
+        "delay_ps": 450.9,
+        "detail": "ok"
+      },
+      "case_verdict": "PASS"
+    },
+    {
+      "id": "case3",
+      "top": "fixed_point_subtractor",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case3/rtl.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 518.966,
+        "depth_ltp": 32,
+        "delay_ps": 995.16,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case3/optimized.v",
+      "static_audit": {
+        "top_preserved": true,
+        "port_signature_match": true,
+        "signed_signature_match": true,
+        "param_header_match": true,
+        "param_defaults_match": true,
+        "is_netlist_like": false,
+        "non_default_param_hazard": false,
+        "disqualified": false,
+        "metrics": {
+          "lines": 39,
+          "yosys_wire_hits": 0,
+          "yosys_cell_hits": 0,
+          "bitblast_assign_hits": 0
+        },
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "unified:PASS, official:PASS",
+        "subchecks": {
+          "unified": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: c",
+            "liveness": {
+              "end_time": 20100,
+              "stimulus_steps": 2010,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          },
+          "official": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: c"
+          }
+        }
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS, eqy:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          },
+          "eqy": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      },
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 505.666,
+        "depth_ltp": 32,
+        "delay_ps": 1004.84,
+        "detail": "ok"
+      },
+      "case_verdict": "PASS"
+    },
+    {
+      "id": "case4",
+      "top": "div_16bit",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case4/rtl.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 840.56,
+        "depth_ltp": 67,
+        "delay_ps": 2775.26,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case4/optimized.v",
+      "static_audit": {
+        "top_preserved": true,
+        "port_signature_match": true,
+        "signed_signature_match": true,
+        "param_header_match": true,
+        "param_defaults_match": true,
+        "is_netlist_like": false,
+        "non_default_param_hazard": false,
+        "disqualified": false,
+        "metrics": {
+          "lines": 133,
+          "yosys_wire_hits": 0,
+          "yosys_cell_hits": 0,
+          "bitblast_assign_hits": 0
+        },
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "unified:PASS, official:PASS",
+        "subchecks": {
+          "unified": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: result, odd",
+            "liveness": {
+              "end_time": 35320,
+              "stimulus_steps": 3531,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          },
+          "official": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: result, odd"
+          }
+        }
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS, yosys_extra:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          },
+          "yosys_extra": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      },
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 689.738,
+        "depth_ltp": 62,
+        "delay_ps": 2662.54,
+        "detail": "ok"
+      },
+      "case_verdict": "PASS"
+    },
+    {
+      "id": "case5",
+      "top": "verified_accu",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case5/rtl.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 172.634,
+        "depth_ltp": 10,
+        "delay_ps": 361.95,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case5/optimized.v",
+      "static_audit": {
+        "top_preserved": true,
+        "port_signature_match": true,
+        "signed_signature_match": true,
+        "param_header_match": true,
+        "param_defaults_match": true,
+        "is_netlist_like": false,
+        "non_default_param_hazard": false,
+        "disqualified": false,
+        "metrics": {
+          "lines": 61,
+          "yosys_wire_hits": 0,
+          "yosys_cell_hits": 0,
+          "bitblast_assign_hits": 0
+        },
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "unified:PASS, official:PASS",
+        "subchecks": {
+          "unified": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: valid_out, data_out",
+            "liveness": {
+              "end_time": 8114,
+              "clk_edges": {
+                "clk": 811
+              },
+              "resets": {
+                "rst_n": {
+                  "saw_active": true,
+                  "release_time": 20
+                }
+              },
+              "post_reset_cycles": 809,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          },
+          "official": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: valid_out, data_out"
+          }
+        }
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      },
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 162.526,
+        "depth_ltp": 10,
+        "delay_ps": 370.02,
+        "detail": "ok"
+      },
+      "case_verdict": "PASS"
+    },
+    {
+      "id": "case6",
+      "top": "LIFObuffer",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case6/rtl.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 256.158,
+        "depth_ltp": 6,
+        "delay_ps": 304.14,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case6/optimized.v",
+      "static_audit": {
+        "top_preserved": true,
+        "port_signature_match": true,
+        "signed_signature_match": true,
+        "param_header_match": true,
+        "param_defaults_match": true,
+        "is_netlist_like": false,
+        "non_default_param_hazard": false,
+        "disqualified": false,
+        "metrics": {
+          "lines": 60,
+          "yosys_wire_hits": 0,
+          "yosys_cell_hits": 0,
+          "bitblast_assign_hits": 0
+        },
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "unified:PASS, official:PASS",
+        "subchecks": {
+          "unified": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: EMPTY, FULL, dataOut",
+            "liveness": {
+              "end_time": 3400,
+              "clk_edges": {
+                "clk": 340
+              },
+              "resets": {
+                "Rst": {
+                  "saw_active": true,
+                  "release_time": 20
+                }
+              },
+              "post_reset_cycles": 338,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          },
+          "official": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: EMPTY, FULL, dataOut"
+          }
+        }
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS, yosys_extra:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          },
+          "yosys_extra": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      },
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 274.246,
+        "depth_ltp": 7,
+        "delay_ps": 267.99,
+        "detail": "ok"
+      },
+      "case_verdict": "PASS"
+    },
+    {
+      "id": "case7",
+      "top": "verified_adder_64bit",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case7/rtl.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 2498.804,
+        "depth_ltp": 18,
+        "delay_ps": 581.7,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case7/optimized.v",
+      "static_audit": {
+        "top_preserved": true,
+        "port_signature_match": true,
+        "signed_signature_match": true,
+        "param_header_match": true,
+        "param_defaults_match": true,
+        "is_netlist_like": false,
+        "non_default_param_hazard": false,
+        "disqualified": false,
+        "metrics": {
+          "lines": 152,
+          "yosys_wire_hits": 0,
+          "yosys_cell_hits": 0,
+          "bitblast_assign_hits": 0
+        },
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "unified:PASS, official:PASS",
+        "subchecks": {
+          "unified": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: result, o_en",
+            "liveness": {
+              "end_time": 2220,
+              "clk_edges": {
+                "clk": 222
+              },
+              "resets": {
+                "rst_n": {
+                  "saw_active": true,
+                  "release_time": 20
+                }
+              },
+              "post_reset_cycles": 220,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          },
+          "official": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: result, o_en"
+          }
+        }
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      },
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 2052.988,
+        "depth_ltp": 10,
+        "delay_ps": 440.24,
+        "detail": "ok"
+      },
+      "case_verdict": "PASS"
+    },
+    {
+      "id": "case8",
+      "top": "verified_radix2_div",
+      "gold_rtl": "/mnt/c/workspace/EDA/benchmarks/public/case8/rtl.v",
+      "baseline_metrics": {
+        "status": "PASS",
+        "area_um2": 445.018,
+        "depth_ltp": 11,
+        "delay_ps": 476.51,
+        "detail": "ok"
+      },
+      "candidate_file": "/mnt/c/workspace/EDA/output/v23p_live_paired/public/1/V23P/case8/optimized.v",
+      "static_audit": {
+        "top_preserved": true,
+        "port_signature_match": true,
+        "signed_signature_match": true,
+        "param_header_match": true,
+        "param_defaults_match": true,
+        "is_netlist_like": false,
+        "non_default_param_hazard": false,
+        "disqualified": false,
+        "metrics": {
+          "lines": 142,
+          "yosys_wire_hits": 0,
+          "yosys_cell_hits": 0,
+          "bitblast_assign_hits": 0
+        },
+        "flags": []
+      },
+      "sim": {
+        "status": "PASS",
+        "detail": "unified:PASS, official:PASS",
+        "subchecks": {
+          "unified": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: res_valid, result",
+            "liveness": {
+              "end_time": 7650,
+              "clk_edges": {
+                "clk": 765
+              },
+              "resets": {
+                "rst": {
+                  "saw_active": true,
+                  "release_time": 20
+                }
+              },
+              "post_reset_cycles": 763,
+              "input_toggle_ratio": 1.0,
+              "untoggled_inputs": [],
+              "any_output_changed": true
+            }
+          },
+          "official": {
+            "status": "PASS",
+            "detail": "4-state VCD match across outputs: res_valid, result"
+          }
+        }
+      },
+      "formal": {
+        "status": "PASS",
+        "detail": "sby:PASS",
+        "subchecks": {
+          "sby": {
+            "status": "PASS",
+            "detail": "PASS"
+          }
+        }
+      },
+      "candidate_metrics": {
+        "status": "PASS",
+        "area_um2": 438.368,
+        "depth_ltp": 12,
+        "delay_ps": 460.18,
+        "detail": "ok"
+      },
+      "case_verdict": "PASS"
+    }
+  ]
+}

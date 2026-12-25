@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import random
 import time
 from pathlib import Path
 from typing import Any, Callable
@@ -43,7 +45,7 @@ from src.utils.schemas import (
     VerificationStatus,
 )
 from src.utils.verilog_utils import rtl_sha256
-from src.verifier.counterexample import control_update, extract_counterexample
+from src.verifier.counterexample import control_update, derive_xz_negative_constraint, extract_counterexample
 from src.verifier.l0_lint import run_l0_lint
 from src.verifier.l1_formal import run_l1_formal, upgrade_bounded_proof
 from src.verifier.comb_guard import try_comb_sensitivity_fix
@@ -181,10 +183,18 @@ def build_rtl_agent_graph(
                     "Use original typed view expressions exactly: " +
                     ", ".join(op["expr"] for s in ir["stages"] for op in s["operands"])
                 )
-            else:
+            elif ir["kind"] == "restore":
                 guardrails.forbidden_actions.append(
                     f"Preserve unsigned {'>' if ir['strict'] else '>='}, {ir['width']}-bit "
                     "per-step truncation, low bypass, high input bit and zero divisor behavior."
+                )
+            elif ir["kind"] == "cmp_sub_pair":
+                guardrails.forbidden_actions.append(
+                    "Preserve unsigned compare/subtract widths and carry polarity."
+                )
+            elif ir["kind"] == "reset_trim":
+                guardrails.forbidden_actions.append(
+                    "Preserve reset on all output, state, feedback, and hold-control registers."
                 )
         return {
             "events": [],
@@ -200,6 +210,7 @@ def build_rtl_agent_graph(
             "beam_strategies": [],
             "no_improve_streak": 0,
             "low_gain_streak": 0,
+            "xz_negative_constraints": [],
             "strategy_history": [],
             "pareto_repaired_pairs": [],
             "dup_retry_used": False,
@@ -329,7 +340,17 @@ def build_rtl_agent_graph(
             options = available_plans(profile.arithmetic, set(state.get("proven_plans", [])),
                                       set(state.get("strategy_history", [])))
         kind = "search"
+        sample_trace: dict[str, Any] = {}
         structural = pool.candidates.get(state.get("structural_best_id", ""))
+        struct_rounds = sum(
+            1 for s in state.get("strategy_history", [])
+            if s in {
+                "shared_mux", "shared_xor", "presum_reset", "presum_trim",
+                "presum_blocks", "presum_blocks_trim", "cmp_sub_fuse",
+                "reset_trim", "reset_trim_noclr",
+            }
+        )
+        beam_idx = (next_round - 1) - struct_rounds
         if options:
             kind = "structure"
             parent_id, strategy = pool.gold_id, options[0]
@@ -339,15 +360,19 @@ def build_rtl_agent_graph(
               and qualifies_for_polish(structural, pool.candidates[pool.gold_id])):
             kind = "polish"
             parent_id, strategy = structural.cand_id, "critical_path_polish"
-        elif next_round <= beam_k and (next_round - 1) < len(beam_strats):
+        elif 0 <= beam_idx < beam_k and beam_idx < len(beam_strats):
             parent_id = pool.gold_id
             kind = "beam"
-            strategy = beam_strats[next_round - 1]
+            strategy = beam_strats[beam_idx]
         else:
             anchors = pool.get_anchors()
             parent_bns = {cid: c.bottleneck for cid, c in pool.candidates.items()}
             pareto_targets = pool.get_pareto_repair_targets()
             repaired_set = {(p[0], p[1]) for p in repaired_pairs if len(p) == 2}
+            seed_bytes = hashlib.sha256(
+                f"{cfg.parent_sampling_seed}:{state.get('case_id', '')}:{next_round}".encode("utf-8")
+            ).digest()
+            round_rng = random.Random(int.from_bytes(seed_bytes[:8], "big"))
             parent_id, strategy = select_parent_and_strategy(
                 round_idx=next_round,
                 no_improve_streak=state.get("no_improve_streak", 0),
@@ -358,6 +383,11 @@ def build_rtl_agent_graph(
                 low_gain_streak=state.get("low_gain_streak", 0),
                 pareto_repair_targets=pareto_targets,
                 repaired_anchors=repaired_set,
+                sampling_candidates=list(pool.candidates.values()),
+                enable_parent_sampling=cfg.enable_parent_sampling,
+                parent_sampling_temperature=cfg.parent_sampling_temperature,
+                parent_sampling_rng=round_rng,
+                sampling_trace=sample_trace,
             )
             if strategy in {"pareto_repair_delay", "pareto_repair_area"}:
                 repaired_pairs.append([parent_id, strategy])
@@ -365,6 +395,7 @@ def build_rtl_agent_graph(
         local = (state.get("local_pending", False) and kind in {"beam", "search"})
         if local:
             parent_id = pool.gold_id
+            sample_trace.clear()
             if strategy.startswith("pareto_repair_"):
                 repaired_pairs.pop()
             strategy = ("local_delay" if kind == "beam" and strategy in
@@ -410,10 +441,10 @@ def build_rtl_agent_graph(
             "verify_status": "",
             "proof_scope": "",
             "active_parent_id": parent_id,
+            "parent_sampling_trace": sample_trace if sample_trace else None,
             "active_strategy": strategy,
             "strategy_history": [*state.get("strategy_history", []), strategy],
             "pareto_repaired_pairs": repaired_pairs,
-            "dup_retry_used": False,
             "pending_anti_dup_retry": False,
             "extra_gen_directive": repair_threshold(strategy, parent_cand, pool) if cfg.agent_variant == "D" else "",
             "repair_count": 0,
@@ -507,11 +538,16 @@ def build_rtl_agent_graph(
             playbook_cards=cards,
             extra_directive=extra_dir,
             edit_mode="block_patch" if use_block_patch else "full",
+            negative_constraints=state.get("xz_negative_constraints", []),
         )
 
         if local:
-            messages = build_local_messages(parent_rtl, state.get("control_ports", []),
-                                            state["active_strategy"])
+            messages = build_local_messages(
+                parent_rtl,
+                state.get("control_ports", []),
+                state["active_strategy"],
+                negative_constraints=state.get("xz_negative_constraints", []),
+            )
 
         # Double-check exact prompt token estimate right before API call
         est_in = estimate_prompt_tokens(messages)
@@ -536,7 +572,8 @@ def build_rtl_agent_graph(
 
         explore_model = cfg.deepseek_explore_model or cfg.deepseek_model
         explore_effort = cfg.deepseek_explore_reasoning_effort
-        gen_temp = 0.45 if dup_retry_used else 0.2
+        retrying_ppa = extra_dir == ANTI_DUP_DIRECTIVE
+        gen_temp = 0.45 if retrying_ppa else 0.2
 
         resp = _get_llm().chat(
             messages,
@@ -547,7 +584,7 @@ def build_rtl_agent_graph(
         )
         llm_log_dir = work_dir / "llm_logs"
         llm_log_dir.mkdir(parents=True, exist_ok=True)
-        log_suffix = "_antidup" if dup_retry_used else ""
+        log_suffix = "_antidup" if retrying_ppa else ""
         plan_text = extract_plan_block(resp.content)
         (llm_log_dir / f"r{state['round_idx']}_gen{log_suffix}.txt").write_text(
             f"model={resp.model} effort={resp.reasoning_effort} ok={resp.ok} finish_reason={resp.finish_reason} "
@@ -677,7 +714,7 @@ def build_rtl_agent_graph(
 
         chash = rtl_sha256(code)
         if pool.is_duplicate_hash(chash) and not dup_retry_used and can_retry and r_calls < call_limit:
-            # Up to 1 free anti-duplicate rewrite within the same round without penalizing no_improve_streak
+            # Share one extra model call between hash and mapped-metric duplicates per case.
             dup_retry_used = True
             ok_adup, _ = check_pre_call_budget(
                 p_used,
@@ -702,6 +739,7 @@ def build_rtl_agent_graph(
                     round_idx=state["round_idx"],
                     playbook_cards=cards,
                     extra_directive=ANTI_DUP_DIRECTIVE,
+                    negative_constraints=state.get("xz_negative_constraints", []),
                 )
                 r_adup = _get_llm().chat(
                     adup_msgs,
@@ -860,8 +898,14 @@ def build_rtl_agent_graph(
             if not ok:
                 action = "abandon"
 
+        neg_rule = derive_xz_negative_constraint(fcls, cex, subs, profile)
+        neg_list = list(state.get("xz_negative_constraints", []))
+        if neg_rule and neg_rule not in neg_list:
+            neg_list = (neg_list + [neg_rule])[:4]
+
         updates: dict[str, Any] = {
             **control_update(state, profile, state.get("cand_hash", ""), cex),
+            "xz_negative_constraints": neg_list,
             "failure_class": fcls,
             "counterexample": cex.to_dict() if cex else None,
             "repair_action": action,
@@ -869,7 +913,8 @@ def build_rtl_agent_graph(
             "events": [*state["events"], dict(round=state["round_idx"], kind="counterexample",
                        cand_hash=state["cand_hash"], repair=state.get("repair_count", 0),
                        checks={k: [v.status, v.elapsed_s] for k, v in subs.items()},
-                       failure=fcls, action=action, cex=cex.to_dict() if cex else None)],
+                       failure=fcls, action=action, negative_constraint=neg_rule,
+                       cex=cex.to_dict() if cex else None)],
             "elapsed_seconds": _elapsed(state),
         }
         if action == "abandon":
@@ -931,6 +976,7 @@ def build_rtl_agent_graph(
             failure_class=state.get("failure_class", FailureClass.COMB_NEQ.value),
             counterexample_text="\n".join(cex_lines[:15]),
             repair_attempt=new_rep_cnt,
+            negative_constraints=state.get("xz_negative_constraints", []),
         )
         patch_cap = min(
             cfg.deepseek_max_tokens,
@@ -1338,6 +1384,8 @@ def build_rtl_agent_graph(
                      cand_id=state.get("cand_id"), decision=last if last.get("round") == state["round_idx"] else {},
                      score_j=state.get("cand_score_j"), rescue=rescued, elapsed=elapsed,
                      checks={k: [v["status"], v["elapsed_s"]] for k, v in state.get("subcheck_results", {}).items()})
+        if state.get("parent_sampling_trace"):
+            event["parent_sampling"] = state["parent_sampling_trace"]
         return {
             "events": [*state["events"], event],
             **settlement,

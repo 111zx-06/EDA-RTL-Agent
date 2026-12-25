@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any
+import random
+from typing import Any, Sequence
+
+from src.optimizer.parent_sampler import sample_parent_softmax
 
 STRATEGY_DESCRIPTIONS: dict[str, str] = {
     "critical_path_polish": (
@@ -170,6 +173,12 @@ def select_parent_and_strategy(
     low_gain_streak: int = 0,
     pareto_repair_targets: dict[str, Any] | None = None,
     repaired_anchors: set[tuple[str, str]] | None = None,
+    *,
+    sampling_candidates: Sequence[Any] | None = None,
+    enable_parent_sampling: bool = False,
+    parent_sampling_temperature: float = 1.0,
+    parent_sampling_rng: random.Random | None = None,
+    sampling_trace: dict[str, Any] | None = None,
 ) -> tuple[str, str]:
     """Deterministically choose (parent_candidate_id, strategy_name) balancing exploitation & exploration.
 
@@ -205,8 +214,25 @@ def select_parent_and_strategy(
     elif no_improve_streak == 0 and low_gain_streak == 0:
         parent_id = best_score_id
     elif no_improve_streak == 1 or low_gain_streak >= 1:
+        # Optional plateau diversity sampling (OFF by default); strictly inside best trust tier.
+        sampled_id: str | None = None
+        if enable_parent_sampling and sampling_candidates is not None:
+            try:
+                sampled_id, s_trace = sample_parent_softmax(
+                    sampling_candidates,
+                    temperature=parent_sampling_temperature,
+                    rng=parent_sampling_rng,
+                )
+            except Exception as exc:
+                sampled_id = None
+                s_trace = {"used": False, "reason": f"sampler_error:{exc}"}
+            if sampling_trace is not None:
+                sampling_trace.clear()
+                sampling_trace.update(s_trace)
+        if sampled_id is not None:
+            parent_id = sampled_id
         # Pivot to an alternate Pareto anchor (or Gold) to break out of small-gain plateau
-        if best_delay_id != best_score_id:
+        elif best_delay_id != best_score_id:
             parent_id = best_delay_id
         elif best_area_id != best_score_id:
             parent_id = best_area_id

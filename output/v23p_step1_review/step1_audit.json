@@ -1,0 +1,1063 @@
+{
+  "complete": true,
+  "total_tasks": 56,
+  "wall_seconds": 1007.192,
+  "throttle_events": [
+    {
+      "at": 183.68,
+      "old_jobs": 4,
+      "new_jobs": 3,
+      "reason": "timeouts=2",
+      "task": {
+        "exp": "A",
+        "suite": "hidden_sim",
+        "case": "sim_h1",
+        "repeat": 1,
+        "variant": "V23"
+      }
+    }
+  ],
+  "seq_controls_summary": {
+    "V23:FAIL": 10,
+    "V23:SIM_PASS": 22,
+    "V23P:SIM_PASS": 32
+  },
+  "seq_controls_total": 64,
+  "seq_controls_failures": [
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "V23",
+      "gold": false,
+      "params": null,
+      "status": "FAIL",
+      "scope": "control_xz(i_en)",
+      "detail": "Global earliest mismatch at t=252 on ['o_en']: o_en gold=z vs cand=x",
+      "window": [
+        "t=202: IN[clk=1, rst_n=1, i_en=0, adda=0000000000000000000000000000000000000000000000001000100010001000, addb=0000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:1/1]",
+        "t=212: IN[clk=1, rst_n=0, i_en=1, adda=0000000000000000000000000000000000000000000000001101110111011101, addb=0000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=222: IN[clk=1, rst_n=1, i_en=z, adda=0000000000000000000000000000000000000000000000001101110111011101, addb=0000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=232: IN[clk=1, rst_n=1, i_en=1, adda=0000000000000000000000000000000000000000000000001101110111011101, addb=0000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=242: IN[clk=1, rst_n=1, i_en=0, adda=0000000000000000000000000000000000000000000000001000100010001000, addb=0000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:0/0]",
+        "t=252: IN[clk=1, rst_n=1, i_en=1, adda=0000000000000000000000000000000000000000000000000110011001100110, addb=0000000000000000000000000000000000000000000000001001100110011001] | OUT(gold/cand)[o_en:z/x*] <-- FIRST_DIFF",
+        "t=262: IN[clk=1, rst_n=1, i_en=0, adda=0000000000000000000000000000000000000000000000001101110111011101, addb=0000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:1/1]"
+      ]
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "V23",
+      "gold": false,
+      "params": {
+        "DATA_WIDTH": 80,
+        "STG_WIDTH": 20
+      },
+      "status": "FAIL",
+      "scope": "control_xz(i_en)",
+      "detail": "Global earliest mismatch at t=252 on ['o_en']: o_en gold=z vs cand=x",
+      "window": [
+        "t=202: IN[clk=1, rst_n=1, i_en=0, adda=00000000000000000000000000000000000000000000000000000000000000001000100010001000, addb=00000000000000000000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:1/1]",
+        "t=212: IN[clk=1, rst_n=0, i_en=1, adda=00000000000000000000000000000000000000000000000000000000000000001101110111011101, addb=00000000000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=222: IN[clk=1, rst_n=1, i_en=z, adda=00000000000000000000000000000000000000000000000000000000000000001101110111011101, addb=00000000000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=232: IN[clk=1, rst_n=1, i_en=1, adda=00000000000000000000000000000000000000000000000000000000000000001101110111011101, addb=00000000000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=242: IN[clk=1, rst_n=1, i_en=0, adda=00000000000000000000000000000000000000000000000000000000000000001000100010001000, addb=00000000000000000000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:0/0]",
+        "t=252: IN[clk=1, rst_n=1, i_en=1, adda=00000000000000000000000000000000000000000000000000000000000000000110011001100110, addb=00000000000000000000000000000000000000000000000000000000000000001001100110011001] | OUT(gold/cand)[o_en:z/x*] <-- FIRST_DIFF",
+        "t=262: IN[clk=1, rst_n=1, i_en=0, adda=00000000000000000000000000000000000000000000000000000000000000001101110111011101, addb=00000000000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:1/1]"
+      ]
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 1,
+      "variant": "V23",
+      "gold": false,
+      "params": {
+        "DATA_WIDTH": 72,
+        "STG_WIDTH": 16
+      },
+      "status": "FAIL",
+      "scope": "control_xz(i_en)",
+      "detail": "Global earliest mismatch at t=252 on ['o_en']: o_en gold=z vs cand=x",
+      "window": [
+        "t=202: IN[clk=1, rst_n=1, i_en=0, adda=000000000000000000000000000000000000000000000000000000001000100010001000, addb=000000000000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:1/1]",
+        "t=212: IN[clk=1, rst_n=0, i_en=1, adda=000000000000000000000000000000000000000000000000000000001101110111011101, addb=000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=222: IN[clk=1, rst_n=1, i_en=z, adda=000000000000000000000000000000000000000000000000000000001101110111011101, addb=000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=232: IN[clk=1, rst_n=1, i_en=1, adda=000000000000000000000000000000000000000000000000000000001101110111011101, addb=000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=242: IN[clk=1, rst_n=1, i_en=0, adda=000000000000000000000000000000000000000000000000000000001000100010001000, addb=000000000000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:0/0]",
+        "t=252: IN[clk=1, rst_n=1, i_en=1, adda=000000000000000000000000000000000000000000000000000000000110011001100110, addb=000000000000000000000000000000000000000000000000000000001001100110011001] | OUT(gold/cand)[o_en:z/x*] <-- FIRST_DIFF",
+        "t=262: IN[clk=1, rst_n=1, i_en=0, adda=000000000000000000000000000000000000000000000000000000001101110111011101, addb=000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:1/1]"
+      ]
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 2,
+      "variant": "V23",
+      "gold": false,
+      "params": null,
+      "status": "FAIL",
+      "scope": "control_xz(i_en)",
+      "detail": "Global earliest mismatch at t=252 on ['o_en']: o_en gold=z vs cand=x",
+      "window": [
+        "t=202: IN[clk=1, rst_n=1, i_en=0, adda=0000000000000000000000000000000000000000000000001000100010001000, addb=0000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:1/1]",
+        "t=212: IN[clk=1, rst_n=0, i_en=1, adda=0000000000000000000000000000000000000000000000001101110111011101, addb=0000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=222: IN[clk=1, rst_n=1, i_en=z, adda=0000000000000000000000000000000000000000000000001101110111011101, addb=0000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=232: IN[clk=1, rst_n=1, i_en=1, adda=0000000000000000000000000000000000000000000000001101110111011101, addb=0000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=242: IN[clk=1, rst_n=1, i_en=0, adda=0000000000000000000000000000000000000000000000001000100010001000, addb=0000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:0/0]",
+        "t=252: IN[clk=1, rst_n=1, i_en=1, adda=0000000000000000000000000000000000000000000000000110011001100110, addb=0000000000000000000000000000000000000000000000001001100110011001] | OUT(gold/cand)[o_en:z/x*] <-- FIRST_DIFF",
+        "t=262: IN[clk=1, rst_n=1, i_en=0, adda=0000000000000000000000000000000000000000000000001101110111011101, addb=0000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:1/1]"
+      ]
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 2,
+      "variant": "V23",
+      "gold": false,
+      "params": {
+        "DATA_WIDTH": 80,
+        "STG_WIDTH": 20
+      },
+      "status": "FAIL",
+      "scope": "control_xz(i_en)",
+      "detail": "Global earliest mismatch at t=252 on ['o_en']: o_en gold=z vs cand=x",
+      "window": [
+        "t=202: IN[clk=1, rst_n=1, i_en=0, adda=00000000000000000000000000000000000000000000000000000000000000001000100010001000, addb=00000000000000000000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:1/1]",
+        "t=212: IN[clk=1, rst_n=0, i_en=1, adda=00000000000000000000000000000000000000000000000000000000000000001101110111011101, addb=00000000000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=222: IN[clk=1, rst_n=1, i_en=z, adda=00000000000000000000000000000000000000000000000000000000000000001101110111011101, addb=00000000000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=232: IN[clk=1, rst_n=1, i_en=1, adda=00000000000000000000000000000000000000000000000000000000000000001101110111011101, addb=00000000000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=242: IN[clk=1, rst_n=1, i_en=0, adda=00000000000000000000000000000000000000000000000000000000000000001000100010001000, addb=00000000000000000000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:0/0]",
+        "t=252: IN[clk=1, rst_n=1, i_en=1, adda=00000000000000000000000000000000000000000000000000000000000000000110011001100110, addb=00000000000000000000000000000000000000000000000000000000000000001001100110011001] | OUT(gold/cand)[o_en:z/x*] <-- FIRST_DIFF",
+        "t=262: IN[clk=1, rst_n=1, i_en=0, adda=00000000000000000000000000000000000000000000000000000000000000001101110111011101, addb=00000000000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:1/1]"
+      ]
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "repeat": 2,
+      "variant": "V23",
+      "gold": false,
+      "params": {
+        "DATA_WIDTH": 72,
+        "STG_WIDTH": 16
+      },
+      "status": "FAIL",
+      "scope": "control_xz(i_en)",
+      "detail": "Global earliest mismatch at t=252 on ['o_en']: o_en gold=z vs cand=x",
+      "window": [
+        "t=202: IN[clk=1, rst_n=1, i_en=0, adda=000000000000000000000000000000000000000000000000000000001000100010001000, addb=000000000000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:1/1]",
+        "t=212: IN[clk=1, rst_n=0, i_en=1, adda=000000000000000000000000000000000000000000000000000000001101110111011101, addb=000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=222: IN[clk=1, rst_n=1, i_en=z, adda=000000000000000000000000000000000000000000000000000000001101110111011101, addb=000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=232: IN[clk=1, rst_n=1, i_en=1, adda=000000000000000000000000000000000000000000000000000000001101110111011101, addb=000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+        "t=242: IN[clk=1, rst_n=1, i_en=0, adda=000000000000000000000000000000000000000000000000000000001000100010001000, addb=000000000000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:0/0]",
+        "t=252: IN[clk=1, rst_n=1, i_en=1, adda=000000000000000000000000000000000000000000000000000000000110011001100110, addb=000000000000000000000000000000000000000000000000000000001001100110011001] | OUT(gold/cand)[o_en:z/x*] <-- FIRST_DIFF",
+        "t=262: IN[clk=1, rst_n=1, i_en=0, adda=000000000000000000000000000000000000000000000000000000001101110111011101, addb=000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:1/1]"
+      ]
+    },
+    {
+      "suite": "blind",
+      "case": "pipeline_arithmetic",
+      "repeat": 1,
+      "variant": "V23",
+      "gold": false,
+      "params": null,
+      "status": "FAIL",
+      "scope": "control_xz(in_vld,stall_i,round_mode_i,sub_mode_i,sat_en_i)",
+      "detail": "Global earliest mismatch at t=2122000 on ['observed', 'out_data']: observed gold=0 vs cand=x",
+      "window": [
+        "t=2102000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=x, sub_mode_i=1, sat_en_i=0, op_a=010101010100, op_b=100010000111] | OUT(gold/cand)[observed:0/0, out_data:000000000000/000000000000]",
+        "t=2112000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=010101010100, op_b=100010000111] | OUT(gold/cand)[observed:0/0, out_data:000000000000/000000000000]",
+        "t=2122000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=010101010100, op_b=100010000111] | OUT(gold/cand)[observed:0/x*, out_data:110011001101/11x0x1x0x1xx*] <-- FIRST_DIFF",
+        "t=2132000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=010101010100, op_b=100010000111] | OUT(gold/cand)[observed:0/0, out_data:111001100111/111001100111]"
+      ]
+    },
+    {
+      "suite": "blind",
+      "case": "pipeline_arithmetic",
+      "repeat": 1,
+      "variant": "V23",
+      "gold": false,
+      "params": {
+        "W": 6
+      },
+      "status": "FAIL",
+      "scope": "control_xz(in_vld,stall_i,round_mode_i,sub_mode_i,sat_en_i)",
+      "detail": "Global earliest mismatch at t=2122000 on ['observed', 'out_data']: observed gold=0 vs cand=x",
+      "window": [
+        "t=2102000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=x, sub_mode_i=1, sat_en_i=0, op_a=010100, op_b=000111] | OUT(gold/cand)[observed:0/0, out_data:000000/000000]",
+        "t=2112000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=010100, op_b=000111] | OUT(gold/cand)[observed:0/0, out_data:000000/000000]",
+        "t=2122000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=010100, op_b=000111] | OUT(gold/cand)[observed:0/x*, out_data:001101/00x1xx*] <-- FIRST_DIFF",
+        "t=2132000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=010100, op_b=000111] | OUT(gold/cand)[observed:0/0, out_data:000111/000111]"
+      ]
+    },
+    {
+      "suite": "blind",
+      "case": "pipeline_arithmetic",
+      "repeat": 1,
+      "variant": "V23",
+      "gold": false,
+      "params": {
+        "W": 15
+      },
+      "status": "FAIL",
+      "scope": "control_xz(in_vld,stall_i,round_mode_i,sub_mode_i,sat_en_i)",
+      "detail": "Global earliest mismatch at t=2122000 on ['observed', 'out_data']: observed gold=1 vs cand=x",
+      "window": [
+        "t=2102000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=x, sub_mode_i=1, sat_en_i=0, op_a=101010101010100, op_b=000100010000111] | OUT(gold/cand)[observed:0/0, out_data:000000000000000/000000000000000]",
+        "t=2112000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=101010101010100, op_b=000100010000111] | OUT(gold/cand)[observed:0/0, out_data:000000000000000/000000000000000]",
+        "t=2122000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=101010101010100, op_b=000100010000111] | OUT(gold/cand)[observed:1/x*, out_data:100110011001101/xx0x1x0x1x0x1xx*] <-- FIRST_DIFF",
+        "t=2132000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=101010101010100, op_b=000100010000111] | OUT(gold/cand)[observed:0/0, out_data:010011001100111/010011001100111]"
+      ]
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h3",
+      "repeat": 2,
+      "variant": "V23",
+      "gold": false,
+      "params": null,
+      "status": "FAIL",
+      "scope": "control_xz(ce,wr_en,rd_en)",
+      "detail": "Global earliest mismatch at t=762000 on ['empty_o']: empty_o gold=0 vs cand=x",
+      "window": [
+        "t=742000: IN[clk_rb=1, ce=1, clr=1, wr_en=1, rd_en=1, din=0011] | OUT(gold/cand)[empty_o:1/1]",
+        "t=752000: IN[clk_rb=1, ce=1, clr=0, wr_en=x, rd_en=0, din=0011] | OUT(gold/cand)[empty_o:1/1]",
+        "t=762000: IN[clk_rb=1, ce=1, clr=0, wr_en=1, rd_en=1, din=0011] | OUT(gold/cand)[empty_o:0/x*] <-- FIRST_DIFF",
+        "t=772000: IN[clk_rb=1, ce=1, clr=0, wr_en=0, rd_en=0, din=1110] | OUT(gold/cand)[empty_o:0/x*]"
+      ]
+    }
+  ],
+  "comb_xprop_total": 12,
+  "comb_xprop_checks": [
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 1,
+      "variant": "V23P",
+      "gold": true,
+      "params": null,
+      "status": "PROVEN",
+      "scope": "comb_xprop_3state",
+      "detail": "PASS",
+      "elapsed_s": 0.314
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 1,
+      "variant": "V23P",
+      "gold": true,
+      "params": {
+        "DAT_WIDTH": 12
+      },
+      "status": "PROVEN",
+      "scope": "comb_xprop_3state_param({'DAT_WIDTH': 12})",
+      "detail": "PASS",
+      "elapsed_s": 0.17
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 1,
+      "variant": "V23P",
+      "gold": true,
+      "params": {
+        "DAT_WIDTH": 30
+      },
+      "status": "PROVEN",
+      "scope": "comb_xprop_3state_param({'DAT_WIDTH': 30})",
+      "detail": "PASS",
+      "elapsed_s": 0.196
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 1,
+      "variant": "V23",
+      "gold": false,
+      "params": null,
+      "status": "FAIL",
+      "scope": "comb_xprop_3state",
+      "detail": "Formal counterexample found in l1_comb_xprop",
+      "elapsed_s": 0.23
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 1,
+      "variant": "V23",
+      "gold": false,
+      "params": {
+        "DAT_WIDTH": 12
+      },
+      "status": "FAIL",
+      "scope": "comb_xprop_3state_param({'DAT_WIDTH': 12})",
+      "detail": "Formal counterexample found in l1_comb_xprop",
+      "elapsed_s": 0.198
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 1,
+      "variant": "V23",
+      "gold": false,
+      "params": {
+        "DAT_WIDTH": 30
+      },
+      "status": "FAIL",
+      "scope": "comb_xprop_3state_param({'DAT_WIDTH': 30})",
+      "detail": "Formal counterexample found in l1_comb_xprop",
+      "elapsed_s": 0.251
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 2,
+      "variant": "V23",
+      "gold": false,
+      "params": null,
+      "status": "FAIL",
+      "scope": "comb_xprop_3state",
+      "detail": "Formal counterexample found in l1_comb_xprop",
+      "elapsed_s": 0.222
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 2,
+      "variant": "V23",
+      "gold": false,
+      "params": {
+        "DAT_WIDTH": 12
+      },
+      "status": "FAIL",
+      "scope": "comb_xprop_3state_param({'DAT_WIDTH': 12})",
+      "detail": "Formal counterexample found in l1_comb_xprop",
+      "elapsed_s": 0.193
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 2,
+      "variant": "V23",
+      "gold": false,
+      "params": {
+        "DAT_WIDTH": 30
+      },
+      "status": "FAIL",
+      "scope": "comb_xprop_3state_param({'DAT_WIDTH': 30})",
+      "detail": "Formal counterexample found in l1_comb_xprop",
+      "elapsed_s": 0.243
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 2,
+      "variant": "V23P",
+      "gold": true,
+      "params": null,
+      "status": "PROVEN",
+      "scope": "comb_xprop_3state",
+      "detail": "PASS",
+      "elapsed_s": 0.184
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 2,
+      "variant": "V23P",
+      "gold": true,
+      "params": {
+        "DAT_WIDTH": 12
+      },
+      "status": "PROVEN",
+      "scope": "comb_xprop_3state_param({'DAT_WIDTH': 12})",
+      "detail": "PASS",
+      "elapsed_s": 0.164
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 2,
+      "variant": "V23P",
+      "gold": true,
+      "params": {
+        "DAT_WIDTH": 30
+      },
+      "status": "PROVEN",
+      "scope": "comb_xprop_3state_param({'DAT_WIDTH': 30})",
+      "detail": "PASS",
+      "elapsed_s": 0.197
+    }
+  ],
+  "comb_xprop_failures": [
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 1,
+      "variant": "V23",
+      "gold": false,
+      "params": null,
+      "status": "FAIL",
+      "scope": "comb_xprop_3state",
+      "detail": "Formal counterexample found in l1_comb_xprop",
+      "elapsed_s": 0.23
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 1,
+      "variant": "V23",
+      "gold": false,
+      "params": {
+        "DAT_WIDTH": 12
+      },
+      "status": "FAIL",
+      "scope": "comb_xprop_3state_param({'DAT_WIDTH': 12})",
+      "detail": "Formal counterexample found in l1_comb_xprop",
+      "elapsed_s": 0.198
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 1,
+      "variant": "V23",
+      "gold": false,
+      "params": {
+        "DAT_WIDTH": 30
+      },
+      "status": "FAIL",
+      "scope": "comb_xprop_3state_param({'DAT_WIDTH': 30})",
+      "detail": "Formal counterexample found in l1_comb_xprop",
+      "elapsed_s": 0.251
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 2,
+      "variant": "V23",
+      "gold": false,
+      "params": null,
+      "status": "FAIL",
+      "scope": "comb_xprop_3state",
+      "detail": "Formal counterexample found in l1_comb_xprop",
+      "elapsed_s": 0.222
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 2,
+      "variant": "V23",
+      "gold": false,
+      "params": {
+        "DAT_WIDTH": 12
+      },
+      "status": "FAIL",
+      "scope": "comb_xprop_3state_param({'DAT_WIDTH': 12})",
+      "detail": "Formal counterexample found in l1_comb_xprop",
+      "elapsed_s": 0.193
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "repeat": 2,
+      "variant": "V23",
+      "gold": false,
+      "params": {
+        "DAT_WIDTH": 30
+      },
+      "status": "FAIL",
+      "scope": "comb_xprop_3state_param({'DAT_WIDTH': 30})",
+      "detail": "Formal counterexample found in l1_comb_xprop",
+      "elapsed_s": 0.243
+    }
+  ],
+  "tables": {
+    "raw": {
+      "public": {
+        "pairs": 16,
+        "v23_improved": 13,
+        "v23p_improved": 12,
+        "v23_mean_j": 0.73467,
+        "v23p_mean_j": 0.755945,
+        "delta_mean_j": 0.021275,
+        "v23p_win": 4,
+        "tie": 5,
+        "v23p_loss": 7,
+        "v23_tokens": 256514,
+        "v23p_tokens": 251697,
+        "v23_elapsed_s": 542.78,
+        "v23p_elapsed_s": 606.29
+      },
+      "hidden_sim": {
+        "pairs": 8,
+        "v23_improved": 7,
+        "v23p_improved": 7,
+        "v23_mean_j": 0.752118,
+        "v23p_mean_j": 0.754361,
+        "delta_mean_j": 0.002243,
+        "v23p_win": 1,
+        "tie": 3,
+        "v23p_loss": 4,
+        "v23_tokens": 187446,
+        "v23p_tokens": 141333,
+        "v23_elapsed_s": 476.39,
+        "v23p_elapsed_s": 447.83
+      },
+      "blind": {
+        "pairs": 4,
+        "v23_improved": 3,
+        "v23p_improved": 3,
+        "v23_mean_j": 0.761144,
+        "v23p_mean_j": 0.759601,
+        "delta_mean_j": -0.001543,
+        "v23p_win": 2,
+        "tie": 0,
+        "v23p_loss": 2,
+        "v23_tokens": 216179,
+        "v23p_tokens": 245327,
+        "v23_elapsed_s": 308.3,
+        "v23p_elapsed_s": 361.75
+      },
+      "total": {
+        "pairs": 28,
+        "v23_improved": 23,
+        "v23p_improved": 22,
+        "v23_mean_j": 0.743437,
+        "v23p_mean_j": 0.756014,
+        "delta_mean_j": 0.012577,
+        "v23p_win": 7,
+        "tie": 8,
+        "v23p_loss": 13,
+        "v23_tokens": 660139,
+        "v23p_tokens": 638357,
+        "v23_elapsed_s": 1327.47,
+        "v23p_elapsed_s": 1415.88
+      }
+    },
+    "rollback_seq_ctrl": {
+      "public": {
+        "pairs": 16,
+        "v23_improved": 11,
+        "v23p_improved": 12,
+        "v23_mean_j": 0.75494,
+        "v23p_mean_j": 0.755945,
+        "delta_mean_j": 0.001005,
+        "v23p_win": 6,
+        "tie": 5,
+        "v23p_loss": 5,
+        "v23_tokens": 256514,
+        "v23p_tokens": 251697,
+        "v23_elapsed_s": 542.78,
+        "v23p_elapsed_s": 606.29
+      },
+      "hidden_sim": {
+        "pairs": 8,
+        "v23_improved": 6,
+        "v23p_improved": 7,
+        "v23_mean_j": 0.757109,
+        "v23p_mean_j": 0.754361,
+        "delta_mean_j": -0.002748,
+        "v23p_win": 2,
+        "tie": 3,
+        "v23p_loss": 3,
+        "v23_tokens": 187446,
+        "v23p_tokens": 141333,
+        "v23_elapsed_s": 476.39,
+        "v23p_elapsed_s": 447.83
+      },
+      "blind": {
+        "pairs": 4,
+        "v23_improved": 2,
+        "v23p_improved": 3,
+        "v23_mean_j": 0.782228,
+        "v23p_mean_j": 0.759601,
+        "delta_mean_j": -0.022627,
+        "v23p_win": 2,
+        "tie": 1,
+        "v23p_loss": 1,
+        "v23_tokens": 216179,
+        "v23p_tokens": 245327,
+        "v23_elapsed_s": 308.3,
+        "v23p_elapsed_s": 361.75
+      },
+      "total": {
+        "pairs": 28,
+        "v23_improved": 19,
+        "v23p_improved": 22,
+        "v23_mean_j": 0.759458,
+        "v23p_mean_j": 0.756014,
+        "delta_mean_j": -0.003443,
+        "v23p_win": 10,
+        "tie": 9,
+        "v23p_loss": 9,
+        "v23_tokens": 660139,
+        "v23p_tokens": 638357,
+        "v23_elapsed_s": 1327.47,
+        "v23p_elapsed_s": 1415.88
+      }
+    },
+    "rollback_seq_and_comb_xprop": {
+      "public": {
+        "pairs": 16,
+        "v23_improved": 9,
+        "v23p_improved": 12,
+        "v23_mean_j": 0.776724,
+        "v23p_mean_j": 0.755945,
+        "delta_mean_j": -0.020779,
+        "v23p_win": 6,
+        "tie": 7,
+        "v23p_loss": 3,
+        "v23_tokens": 256514,
+        "v23p_tokens": 251697,
+        "v23_elapsed_s": 542.78,
+        "v23p_elapsed_s": 606.29
+      },
+      "hidden_sim": {
+        "pairs": 8,
+        "v23_improved": 6,
+        "v23p_improved": 7,
+        "v23_mean_j": 0.757109,
+        "v23p_mean_j": 0.754361,
+        "delta_mean_j": -0.002748,
+        "v23p_win": 2,
+        "tie": 3,
+        "v23p_loss": 3,
+        "v23_tokens": 187446,
+        "v23p_tokens": 141333,
+        "v23_elapsed_s": 476.39,
+        "v23p_elapsed_s": 447.83
+      },
+      "blind": {
+        "pairs": 4,
+        "v23_improved": 2,
+        "v23p_improved": 3,
+        "v23_mean_j": 0.782228,
+        "v23p_mean_j": 0.759601,
+        "delta_mean_j": -0.022627,
+        "v23p_win": 2,
+        "tie": 1,
+        "v23p_loss": 1,
+        "v23_tokens": 216179,
+        "v23p_tokens": 245327,
+        "v23_elapsed_s": 308.3,
+        "v23p_elapsed_s": 361.75
+      },
+      "total": {
+        "pairs": 28,
+        "v23_improved": 17,
+        "v23p_improved": 22,
+        "v23_mean_j": 0.771906,
+        "v23p_mean_j": 0.756014,
+        "delta_mean_j": -0.015892,
+        "v23p_win": 10,
+        "tie": 11,
+        "v23p_loss": 7,
+        "v23_tokens": 660139,
+        "v23p_tokens": 638357,
+        "v23_elapsed_s": 1327.47,
+        "v23p_elapsed_s": 1415.88
+      }
+    }
+  },
+  "public_acceptance": {
+    "r1": {
+      "raw": {
+        "pairs": 8,
+        "v23_improved": 7,
+        "v23p_improved": 7,
+        "v23_mean_j": 0.734735,
+        "v23p_mean_j": 0.748656,
+        "delta_mean_j": 0.013921,
+        "v23p_win": 3,
+        "tie": 2,
+        "v23p_loss": 3,
+        "v23_tokens": 119910,
+        "v23p_tokens": 127969,
+        "v23_elapsed_s": 262.37,
+        "v23p_elapsed_s": 320.25
+      },
+      "rollback_all": {
+        "pairs": 8,
+        "v23_improved": 5,
+        "v23p_improved": 7,
+        "v23_mean_j": 0.776789,
+        "v23p_mean_j": 0.748656,
+        "delta_mean_j": -0.028133,
+        "v23p_win": 4,
+        "tie": 3,
+        "v23p_loss": 1,
+        "v23_tokens": 119910,
+        "v23p_tokens": 127969,
+        "v23_elapsed_s": 262.37,
+        "v23p_elapsed_s": 320.25
+      },
+      "pass_improved_ge_7": true,
+      "pass_mean_j_le_0720": false,
+      "pass_tokens_le_145k": true
+    },
+    "r2": {
+      "raw": {
+        "pairs": 8,
+        "v23_improved": 6,
+        "v23p_improved": 5,
+        "v23_mean_j": 0.734604,
+        "v23p_mean_j": 0.763233,
+        "delta_mean_j": 0.028629,
+        "v23p_win": 1,
+        "tie": 3,
+        "v23p_loss": 4,
+        "v23_tokens": 136604,
+        "v23p_tokens": 123728,
+        "v23_elapsed_s": 280.42,
+        "v23p_elapsed_s": 286.03
+      },
+      "rollback_all": {
+        "pairs": 8,
+        "v23_improved": 4,
+        "v23p_improved": 5,
+        "v23_mean_j": 0.776659,
+        "v23p_mean_j": 0.763233,
+        "delta_mean_j": -0.013426,
+        "v23p_win": 2,
+        "tie": 4,
+        "v23p_loss": 2,
+        "v23_tokens": 136604,
+        "v23p_tokens": 123728,
+        "v23_elapsed_s": 280.42,
+        "v23p_elapsed_s": 286.03
+      },
+      "pass_improved_ge_7": false,
+      "pass_mean_j_le_0720": false,
+      "pass_tokens_le_145k": true
+    }
+  },
+  "telemetry_step1": {
+    "V23": {
+      "x_state_mismatch_events_raw": 28,
+      "x_state_mismatch_unique_cands": 24,
+      "by_suite_raw": {
+        "public": 13,
+        "hidden_sim": 9,
+        "blind": 6
+      },
+      "by_suite_unique": {
+        "public": 11,
+        "hidden_sim": 8,
+        "blind": 5
+      },
+      "xprop_counts": {},
+      "xprop_fails": [],
+      "sync_reset_xz_guard_counts": {},
+      "xz_negative_constraints_cases": [],
+      "xz_negative_constraints_total_rules": 0
+    },
+    "V23P": {
+      "x_state_mismatch_events_raw": 46,
+      "x_state_mismatch_unique_cands": 44,
+      "by_suite_raw": {
+        "public": 23,
+        "hidden_sim": 9,
+        "blind": 14
+      },
+      "by_suite_unique": {
+        "public": 22,
+        "hidden_sim": 9,
+        "blind": 13
+      },
+      "xprop_counts": {
+        "l1_comb_xprop:FAIL": 9,
+        "l1_seq_xprop:BOUNDED_PASS": 6,
+        "l1_seq_xprop:TIMEOUT": 3
+      },
+      "xprop_fails": [
+        {
+          "suite": "public",
+          "case": "case2",
+          "repeat": 1,
+          "kind": "counterexample",
+          "round": 1,
+          "check": "l1_comb_xprop",
+          "status": "FAIL"
+        },
+        {
+          "suite": "public",
+          "case": "case2",
+          "repeat": 1,
+          "kind": "counterexample",
+          "round": 3,
+          "check": "l1_comb_xprop",
+          "status": "FAIL"
+        },
+        {
+          "suite": "public",
+          "case": "case2",
+          "repeat": 1,
+          "kind": "counterexample",
+          "round": 3,
+          "check": "l1_comb_xprop",
+          "status": "FAIL"
+        },
+        {
+          "suite": "public",
+          "case": "case2",
+          "repeat": 1,
+          "kind": "attempt",
+          "round": 3,
+          "check": "l1_comb_xprop",
+          "status": "FAIL"
+        },
+        {
+          "suite": "public",
+          "case": "case2",
+          "repeat": 2,
+          "kind": "counterexample",
+          "round": 1,
+          "check": "l1_comb_xprop",
+          "status": "FAIL"
+        },
+        {
+          "suite": "public",
+          "case": "case2",
+          "repeat": 2,
+          "kind": "counterexample",
+          "round": 1,
+          "check": "l1_comb_xprop",
+          "status": "FAIL"
+        },
+        {
+          "suite": "public",
+          "case": "case2",
+          "repeat": 2,
+          "kind": "attempt",
+          "round": 1,
+          "check": "l1_comb_xprop",
+          "status": "FAIL"
+        },
+        {
+          "suite": "public",
+          "case": "case2",
+          "repeat": 2,
+          "kind": "counterexample",
+          "round": 3,
+          "check": "l1_comb_xprop",
+          "status": "FAIL"
+        },
+        {
+          "suite": "public",
+          "case": "case2",
+          "repeat": 2,
+          "kind": "attempt",
+          "round": 3,
+          "check": "l1_comb_xprop",
+          "status": "FAIL"
+        }
+      ],
+      "sync_reset_xz_guard_counts": {
+        "FAIL": 30,
+        "SIM_PASS": 68
+      },
+      "xz_negative_constraints_cases": [
+        {
+          "suite": "public",
+          "case": "case2",
+          "repeat": 1,
+          "count": 2,
+          "rules": [
+            "DO NOT omit derived signals from combinational always @(...) sensitivity lists (t=0 X diff on abs_rounded_o); use always @* or assign.",
+            "DO NOT break 3-state X-propagation from (abs_value_i, effective_subtraction_i, round_sticky_bits_i) to (abs_rounded_o); avoid mux/select bypasses that mask X..."
+          ],
+          "final_is_gold": true,
+          "score_j": 0.8,
+          "x_unique_cands_in_task": 6
+        },
+        {
+          "suite": "public",
+          "case": "case8",
+          "repeat": 1,
+          "count": 1,
+          "rules": [
+            "DO NOT invert predicate or swap if/else branches on (sign) (diverges on result for X/Z); keep Gold's branch polarity."
+          ],
+          "final_is_gold": false,
+          "score_j": 0.78558,
+          "x_unique_cands_in_task": 3
+        },
+        {
+          "suite": "public",
+          "case": "case6",
+          "repeat": 1,
+          "count": 1,
+          "rules": [
+            "DO NOT invert predicate or swap if/else branches on (EN) (diverges on EMPTY, dataOut for X/Z); keep Gold's branch polarity."
+          ],
+          "final_is_gold": false,
+          "score_j": 0.77419,
+          "x_unique_cands_in_task": 1
+        },
+        {
+          "suite": "public",
+          "case": "case2",
+          "repeat": 2,
+          "count": 4,
+          "rules": [
+            "DO NOT omit derived signals from combinational always @(...) sensitivity lists (t=0 X diff on abs_rounded_o); use always @* or assign.",
+            "DO NOT break 3-state X-propagation from (abs_value_i, effective_subtraction_i) to (abs_rounded_o); avoid mux/select bypasses that mask X bits.",
+            "DO NOT break 3-state X-propagation from (effective_subtraction_i, round_sticky_bits_i, sign_i) to (abs_rounded_o); avoid mux/select bypasses that mask X bits.",
+            "DO NOT break 3-state X-propagation from (abs_value_i, effective_subtraction_i, round_sticky_bits_i) to (abs_rounded_o); avoid mux/select bypasses that mask X..."
+          ],
+          "final_is_gold": true,
+          "score_j": 0.8,
+          "x_unique_cands_in_task": 8
+        },
+        {
+          "suite": "hidden_sim",
+          "case": "sim_h3",
+          "repeat": 1,
+          "count": 2,
+          "rules": [
+            "DO NOT invert predicate or swap if/else branches on (wr_en) (diverges on empty_o for X/Z); keep Gold's branch polarity.",
+            "DO NOT replace Gold's 4-state 'x/'z outputs or unreset register behavior on (empty_o) with deterministic 0/1 values."
+          ],
+          "final_is_gold": true,
+          "score_j": 0.8,
+          "x_unique_cands_in_task": 5
+        },
+        {
+          "suite": "public",
+          "case": "case8",
+          "repeat": 2,
+          "count": 1,
+          "rules": [
+            "DO NOT invert predicate or swap if/else branches on (sign) (diverges on result for X/Z); keep Gold's branch polarity."
+          ],
+          "final_is_gold": true,
+          "score_j": 0.8,
+          "x_unique_cands_in_task": 1
+        },
+        {
+          "suite": "public",
+          "case": "case6",
+          "repeat": 2,
+          "count": 2,
+          "rules": [
+            "DO NOT replace Gold's 4-state 'x/'z outputs or unreset register behavior on (FULL) with deterministic 0/1 values.",
+            "DO NOT invert predicate or swap if/else branches on (EN) (diverges on EMPTY, dataOut for X/Z); keep Gold's branch polarity."
+          ],
+          "final_is_gold": true,
+          "score_j": 0.8,
+          "x_unique_cands_in_task": 3
+        },
+        {
+          "suite": "hidden_sim",
+          "case": "sim_h3",
+          "repeat": 2,
+          "count": 2,
+          "rules": [
+            "DO NOT replace Gold's 4-state 'x/'z outputs or unreset register behavior on (dout) with deterministic 0/1 values.",
+            "DO NOT replace Gold's 4-state 'x/'z outputs or unreset register behavior on (empty_o) with deterministic 0/1 values."
+          ],
+          "final_is_gold": false,
+          "score_j": 0.76534,
+          "x_unique_cands_in_task": 4
+        },
+        {
+          "suite": "blind",
+          "case": "bypass_queue",
+          "repeat": 1,
+          "count": 1,
+          "rules": [
+            "DO NOT invert predicate or swap if/else branches on (push_i) (diverges on observed, rw_conflict_o for X/Z); keep Gold's branch polarity."
+          ],
+          "final_is_gold": false,
+          "score_j": 0.72415,
+          "x_unique_cands_in_task": 2
+        },
+        {
+          "suite": "blind",
+          "case": "pipeline_arithmetic",
+          "repeat": 1,
+          "count": 2,
+          "rules": [
+            "DO NOT invert predicate or swap if/else branches on (sub_mode_i) (diverges on out_data for X/Z); keep Gold's branch polarity.",
+            "DO NOT invert predicate or swap if/else branches on (round_mode_i) (diverges on observed, out_data for X/Z); keep Gold's branch polarity."
+          ],
+          "final_is_gold": true,
+          "score_j": 0.8,
+          "x_unique_cands_in_task": 5
+        },
+        {
+          "suite": "blind",
+          "case": "protocol_arbiter",
+          "repeat": 1,
+          "count": 4,
+          "rules": [
+            "DO NOT replace Gold's 4-state 'x/'z outputs or unreset register behavior on (grant_id_o, observed) with deterministic 0/1 values.",
+            "DO NOT invert predicate or swap if/else branches on (req_0) (diverges on grant_id_o, grant_o, locked_o for X/Z); keep Gold's branch polarity.",
+            "DO NOT replace Gold's 4-state 'x/'z outputs or unreset register behavior on (grant_id_o) with deterministic 0/1 values.",
+            "DO NOT replace Gold's 4-state 'x/'z outputs or unreset register behavior on (grant_id_o, grant_o, observed) with deterministic 0/1 values."
+          ],
+          "final_is_gold": false,
+          "score_j": 0.74719,
+          "x_unique_cands_in_task": 6
+        }
+      ],
+      "xz_negative_constraints_total_rules": 22
+    }
+  },
+  "telemetry_hist_v23p_xz": {
+    "V23": {
+      "x_state_mismatch_events_raw": 11,
+      "x_state_mismatch_unique_cands": 11,
+      "by_suite_raw": {
+        "public": 6,
+        "hidden_sim": 1,
+        "blind": 4
+      },
+      "by_suite_unique": {
+        "public": 6,
+        "hidden_sim": 1,
+        "blind": 4
+      },
+      "xprop_counts": {},
+      "xprop_fails": [],
+      "sync_reset_xz_guard_counts": {},
+      "xz_negative_constraints_cases": [],
+      "xz_negative_constraints_total_rules": 0
+    },
+    "V23P": {
+      "x_state_mismatch_events_raw": 50,
+      "x_state_mismatch_unique_cands": 45,
+      "by_suite_raw": {
+        "public": 25,
+        "hidden_sim": 6,
+        "blind": 19
+      },
+      "by_suite_unique": {
+        "public": 23,
+        "hidden_sim": 6,
+        "blind": 16
+      },
+      "xprop_counts": {},
+      "xprop_fails": [],
+      "sync_reset_xz_guard_counts": {
+        "FAIL": 27,
+        "SIM_PASS": 73
+      },
+      "xz_negative_constraints_cases": [],
+      "xz_negative_constraints_total_rules": 0
+    }
+  },
+  "ledger": {
+    "exists": true,
+    "halted": false,
+    "total_requests": 332,
+    "settled_requests": 332,
+    "reserved_micro": 0,
+    "settled_cny": 4.586238,
+    "spend_by_variant_cny": {},
+    "reqs_by_variant": {}
+  }
+}

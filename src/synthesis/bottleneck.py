@@ -92,8 +92,64 @@ _ABC_ROW_RE = re.compile(
     r"ABC:\s+Path\s+(\d+)\s+--\s*\d+\s*:\s*\d+\s+(\d+)\s+(\S+).*?"
     r"Df\s*=\s*([\d.]+).*?\bS\s*=\s*([\d.]+)"
 )
+_ABC_COUT_RE = re.compile(r"\bCout\s*=\s*([+-]?\d+(?:\.\d+)?)\s*ff\b", re.I)
 _ABC_EP_RE = re.compile(r"Start-point\s*=\s*(.+?)\.\s+End-point\s*=\s*(.+?)\.\s*$")
 _ABC_DELAY_RE = re.compile(r"Delay\s*=\s*([\d.]+)\s*ps")
+
+_NANGATE45_GATE_GROUPS = ("NAND/NOR", "AOI/OAI", "XOR/XNOR", "MUX", "BUF/INV", "other")
+
+
+def _classify_nangate45_gate(gate: str) -> str:
+    """Group mapped Nangate45 cell names into local timing-diagnostic families."""
+    base = re.sub(r"_X\d+$", "", gate.strip()).upper()
+    if base.startswith(("NAND", "NOR")):
+        return "NAND/NOR"
+    if base.startswith(("AOI", "OAI")):
+        return "AOI/OAI"
+    if base.startswith(("XOR", "XNOR")):
+        return "XOR/XNOR"
+    if base.startswith("MUX"):
+        return "MUX"
+    if base.startswith(("BUF", "INV", "CLKBUF")):
+        return "BUF/INV"
+    return "other"
+
+
+def _summarize_path_series(values: list[float | int], int_sum: bool = False) -> dict[str, Any]:
+    """Compute count/sum/mean/population-variance preserving real zeros and avoiding NaN."""
+    if not values:
+        return {"count": 0, "sum": None, "mean": None, "pvar": None}
+    n = len(values)
+    total = sum(values)
+    mean = total / n
+    pvar = sum((v - mean) ** 2 for v in values) / n
+    return {
+        "count": n,
+        "sum": int(total) if int_sum else round(total, 3),
+        "mean": round(mean, 3),
+        "pvar": round(pvar, 3),
+    }
+
+
+def _compute_path_stats(rows: list[tuple[str, int, float, float | None]]) -> dict[str, Any]:
+    """Compute diagnostic statistics over non-PI gates of a single selected ABC path block."""
+    gate_groups = {k: 0 for k in _NANGATE45_GATE_GROUPS}
+    fo_vals: list[int] = []
+    slew_vals: list[float] = []
+    cout_vals: list[float] = []
+    for gate, fo, slew, cout in rows:
+        gate_groups[_classify_nangate45_gate(gate)] += 1
+        fo_vals.append(fo)
+        slew_vals.append(slew)
+        if cout is not None:
+            cout_vals.append(cout)
+    return {
+        "effective_stages": len(rows),
+        "gate_groups": gate_groups,
+        "fanout": _summarize_path_series(fo_vals, int_sum=True),
+        "slew_ps": _summarize_path_series(slew_vals),
+        "abc_cout_ff": _summarize_path_series(cout_vals),
+    }
 
 
 def _parse_abc_critical_path(log_text: str) -> dict[str, Any]:
@@ -108,6 +164,7 @@ def _parse_abc_critical_path(log_text: str) -> dict[str, Any]:
             "start": "",
             "end": "",
             "gates": [],
+            "rows": [],
             "complete": False,
             "max_slew": 0.0,
             "peak": 0,
@@ -141,7 +198,10 @@ def _parse_abc_critical_path(log_text: str) -> dict[str, Any]:
             valid = valid and (idx == step) and ((idx == 0) == (gate == "pi"))
             step += 1
             if idx > 0:
+                cm = _ABC_COUT_RE.search(line)
+                cout = float(cm.group(1)) if cm else None
                 rec["gates"].append(gate)
+                rec["rows"].append((gate, fo, slew, cout))
                 if slew > rec["max_slew"]:
                     rec["max_slew"] = slew
                 if fo > rec["peak"]:
@@ -174,6 +234,7 @@ def _parse_abc_critical_path(log_text: str) -> dict[str, Any]:
             "all_gates": [],
             "max_slew_ps": 0.0,
             "max_fanout_node": "",
+            "path_stats": _compute_path_stats([]),
         }
     gates: list[str] = chosen["gates"]
     compact_gates = gates if len(gates) <= 8 else (gates[:4] + [f"...({len(gates) - 6})..."] + gates[-2:])
@@ -185,6 +246,7 @@ def _parse_abc_critical_path(log_text: str) -> dict[str, Any]:
         "all_gates": gates,
         "max_slew_ps": round(chosen["max_slew"], 1),
         "max_fanout_node": f"{chosen['peak_gate']}(fo={chosen['peak']})" if chosen["peak"] else "",
+        "path_stats": _compute_path_stats(chosen["rows"]),
     }
 
 
@@ -666,7 +728,33 @@ def _mine_rtlil_patterns(
         patterns.insert(0, f"gold_restore({len(ir['stages'])}x{ir['width']},unsigned,{'>' if ir['strict'] else '>='})")
     elif ir.get("kind") == "presum":
         patterns.insert(0, f"gold_pipe({ir['latency']}x{ir['width']},hold_invalid)")
+    elif ir.get("kind") == "cmp_sub_pair":
+        patterns.insert(0, f"gold_cmp_sub({len(ir['pairs'])}x{ir['width']})")
+    elif ir.get("kind") == "reset_trim":
+        patterns.insert(0, f"gold_reset_trim({len(ir['trim_regs'])}regs,{ir['total_bits']}b)")
     return patterns[:6], dedup_strats[:5]
+
+
+def _format_compact_path_stats(ps: dict[str, Any]) -> str:
+    """Render compact (<=120 chars) high-signal ABC path stats for BottleneckReport."""
+    def _pair(metric: dict[str, Any], unit: str = "") -> str:
+        n = metric.get("count", 0)
+        mean = metric.get("mean")
+        pvar = metric.get("pvar")
+        if not n or mean is None or pvar is None:
+            return f"na(n={n})"
+        return f"{mean:.1f}/{pvar:.1f}{unit}(n={n})"
+
+    groups = ",".join(f"{k}:{v}" for k, v in (ps.get("gate_groups") or {}).items() if v)
+    parts = [
+        f"n={ps.get('effective_stages', 0)}",
+        f"fo={_pair(ps.get('fanout') or {})}",
+        f"slew={_pair(ps.get('slew_ps') or {}, 'ps')}",
+        f"cout={_pair(ps.get('abc_cout_ff') or {}, 'ff')}",
+    ]
+    if groups:
+        parts.append(f"g={groups}")
+    return ";".join(parts)
 
 
 def diagnose_bottleneck(
@@ -703,6 +791,8 @@ def diagnose_bottleneck(
         "max_slew_ps": crit["max_slew_ps"],
         "max_fanout_node": crit["max_fanout_node"],
     }
+    if crit["gate_count"] > 0 and crit.get("path_stats"):
+        crit_compact["path_stats"] = _format_compact_path_stats(crit["path_stats"])
     top_cells = [[name, cnt, round(area, 2)] for name, cnt, area in metrics.top_cells_by_area[:4]]
     return BottleneckReport(
         area_um2=round(metrics.area_um2, 3) if metrics.area_um2 is not None else None,

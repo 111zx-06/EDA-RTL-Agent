@@ -1,6 +1,14 @@
 # EDA-RTL-Agent
 
-基于 **LangGraph + Yosys/ABC + SBY/EQY/Icarus Verilog + DeepSeek** 的 Verilog RTL 自动优化与等价性验证 Agent。最新评测为 **v2.3**，仓库中的 Agent 源码和快速复现命令仍对应 **v2.2（D 组）**。
+基于 **LangGraph + Yosys/ABC + SBY/EQY/Icarus Verilog + DeepSeek** 的 Verilog RTL 自动优化与等价性验证 Agent。当前工作区版本为 **v2.3+XZ**，下方保留历史评测及 v2.2 的复现说明。
+
+## v2.3+XZ 四态验证与同预算评测
+
+[最新交互流程图与预期](docs/rtl-workflow-v23p.html) · [结论与四态反例](docs/v23p_xz_review.md) · [完整评测报告](docs/v23p_xz_evaluation_report.md) · [逐题复算](output/v23p_xz_review/deliveries.csv) · [波形摘要](output/v23p_xz_review/controls.json)
+
+新版将单比特控制输入的 X/Z 检查加入搜索、终审和非默认参数复验。两版各有 17 份经过优化的时序交付。统一补测发现 v2.3 有 7 份与原始 RTL 不一致，新版 17 份均未发现差异。该测试覆盖有限周期和指定输入组合。
+
+**公开题仍未通过验收。** 新版两轮平均 J 为 0.75057 和 0.74306，均高于 0.720 的目标，Token 均在上限内。全批 28 对原始交付中，v2.3 与新版的平均 J 分别为 0.74783 和 0.74894。若将补测失败项按原始 RTL 计分，两版分别为 0.76603 和 0.74894。
 
 ## v2.3 配对评测（2026-12-24）
 

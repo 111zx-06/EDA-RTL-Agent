@@ -7,7 +7,34 @@ from __future__ import annotations
 
 import re
 
+from src.utils.seq_splitter import inspect_splittable_reset_regs
 from src.utils.verilog_utils import strip_comments
+
+_FF_TYPES = {
+    "$dff",
+    "$dffe",
+    "$adff",
+    "$adffe",
+    "$sdff",
+    "$sdffe",
+    "$sdffce",
+    "$aldff",
+    "$aldffe",
+    "$dffsr",
+    "$dffsre",
+}
+_RST_FF_TYPES = {
+    "$adff",
+    "$adffe",
+    "$sdff",
+    "$sdffe",
+    "$sdffce",
+    "$aldff",
+    "$aldffe",
+    "$dffsr",
+    "$dffsre",
+}
+_EN_FF_TYPES = {"$dffe", "$adffe", "$sdffe", "$sdffce", "$aldffe", "$dffsre"}
 
 
 class Unsupported(ValueError):
@@ -159,6 +186,23 @@ def _presum(mod, text, profile):
     width = (data.width - 1) // n
     inputs = {tuple(ports[p.name]["bits"]): p.name for p in profile.input_ports}
     require(v in inputs and width >= 2)
+    in_bit_pos = {
+        bit: (pname, idx)
+        for pname, port in ports.items()
+        if port["direction"] == "input"
+        for idx, bit in enumerate(port["bits"])
+        if isinstance(bit, int)
+    }
+
+    def _recover_port_slice(bits):
+        if not bits or any(b not in in_bit_pos for b in bits):
+            return None
+        pname0, idx0 = in_bit_pos[bits[0]]
+        if any(in_bit_pos[b] != (pname0, idx0 + k) for k, b in enumerate(bits)):
+            return None
+        hi = idx0 + len(bits) - 1
+        return str(len(bits)), f"{pname0}[{hi}:{idx0}]"
+
     views = {}
     for name, expr in re.findall(r"\bassign\s+(\w+)\s*=\s*(\w+\s*\[[^\];]+\])\s*;", text):
         if expr.split("[")[0].strip() not in inputs.values():
@@ -207,9 +251,16 @@ def _presum(mod, text, profile):
         operands = []
         for key in ("A", "B"):
             require(len(add[key]) == width)
-            source = names[delayed(add[key], i)]
-            w, expr = views[source]
-            operands.append(dict(name=source, width=w, expr=expr, delay=i, register=names[add[key]]))
+            src_bits = delayed(add[key], i)
+            source = names.get(src_bits)
+            if source in views:
+                w, expr = views[source]
+            else:
+                recovered = _recover_port_slice(src_bits)
+                require(recovered is not None)
+                w, expr = recovered
+                source = f"rtlo_in_{i}_{key.lower()}"
+            operands.append(dict(name=source, width=w, expr=expr, delay=i, register=names.get(add[key], "")))
         stages.append(dict(operands=operands, enable=names[gate], carry=names[carry],
                            sum=names[low], carry_width=1, output_delay=n-i-1))
     require(previous == result[-1:])
@@ -224,17 +275,388 @@ def _presum(mod, text, profile):
                 internal_masked=True, signed=False)
 
 
+def _has_unique_cont_driver(text: str, name: str) -> bool:
+    esc = re.escape(name)
+    assign_hits = len(re.findall(rf"\bassign\s+{esc}\s*=", text))
+    wire_hits = len(re.findall(rf"\b(?:wire|logic)\s+(?:\[[^\]]+\]\s*)?{esc}\s*=", text))
+    if assign_hits + wire_hits != 1:
+        return False
+    # Reject if any procedural assignment also targets `name`
+    if re.search(rf"(?<![A-Za-z0-9_$]){esc}\s*(?:\[[^\]]*\])?\s*(?:<=|(?<![=!<>])=(?!=))", re.sub(
+        rf"\b(?:assign|(?:wire|logic)\s+(?:\[[^\]]+\]\s*)?)\s*{esc}\s*=", "", text
+    )):
+        return False
+    return True
+
+
+def _cmp_sub_pair(mod, text, profile):
+    require(not profile.params)
+    cells = list(mod["cells"].values())
+    names = _names(mod)
+    op_map = {"$ge": "ge", "$gt": "gt", "$le": "le", "$lt": "lt"}
+    pairs = []
+    seen = set()
+    for cmp_c in cells:
+        ctype = cmp_c["type"]
+        if ctype not in op_map or not _unsigned(cmp_c):
+            continue
+        a_bits = cmp_c["connections"].get("A", [])
+        b_bits = cmp_c["connections"].get("B", [])
+        y_bits = cmp_c["connections"].get("Y", [])
+        if len(a_bits) != len(b_bits) or len(a_bits) < 6 or len(y_bits) != 1:
+            continue
+        w = len(a_bits)
+        a_key, b_key, y_key = tuple(a_bits), tuple(b_bits), tuple(y_bits)
+        if a_key not in names or b_key not in names or y_key not in names:
+            continue
+        a_name, b_name, cmp_name = names[a_key], names[b_key], names[y_key]
+        if (a_name, b_name) in seen:
+            continue
+        # Match unsigned subtractor on (A, B)
+        sub_c = next(
+            (
+                c for c in cells
+                if c["type"] == "$sub" and _unsigned(c)
+                and c["connections"]["A"][:w] == a_bits
+                and c["connections"]["B"][:w] == b_bits
+                and len(c["connections"]["A"]) in (w, w + 1)
+                and len(c["connections"]["B"]) in (w, w + 1)
+                and len(c["connections"]["Y"]) in (w, w + 1)
+                and all(bit == "0" for bit in c["connections"]["A"][w:])
+                and all(bit == "0" for bit in c["connections"]["B"][w:])
+                and tuple(c["connections"]["Y"][:w]) in names
+            ),
+            None,
+        )
+        if sub_c is None:
+            continue
+        sub_name = names[tuple(sub_c["connections"]["Y"][:w])]
+        # Optional reverse subtractor on (B, A)
+        rev_c = next(
+            (
+                c for c in cells
+                if c["type"] == "$sub" and _unsigned(c)
+                and c["connections"]["A"][:w] == b_bits
+                and c["connections"]["B"][:w] == a_bits
+                and len(c["connections"]["A"]) in (w, w + 1)
+                and len(c["connections"]["B"]) in (w, w + 1)
+                and len(c["connections"]["Y"]) in (w, w + 1)
+                and all(bit == "0" for bit in c["connections"]["A"][w:])
+                and all(bit == "0" for bit in c["connections"]["B"][w:])
+                and tuple(c["connections"]["Y"][:w]) in names
+            ),
+            None,
+        )
+        rev_name = names[tuple(rev_c["connections"]["Y"][:w])] if rev_c is not None else None
+        if rev_name == sub_name or rev_name == cmp_name or cmp_name == sub_name:
+            continue
+        targets = [cmp_name, sub_name] + ([rev_name] if rev_name else [])
+        if not all(_has_unique_cont_driver(text, tn) for tn in targets):
+            continue
+        seen.add((a_name, b_name))
+        pairs.append(
+            dict(
+                a=a_name,
+                b=b_name,
+                width=w,
+                cmp_op=op_map[ctype],
+                cmp_name=cmp_name,
+                sub_name=sub_name,
+                rev_name=rev_name,
+            )
+        )
+    require(pairs)
+    return dict(kind="cmp_sub_pair", pairs=pairs, width=max(p["width"] for p in pairs))
+
+
+def _reset_trim(mod, text, profile):
+    require(profile.is_sequential and len(profile.clocks) == 1 and len(profile.resets) == 1)
+    clk, rst = profile.clocks[0], profile.resets[0]
+    require(not rst.gated_by)
+    ports = mod["ports"]
+    cells = mod["cells"]
+    clk_bits = list(ports[clk.name]["bits"])
+    rst_bits = list(ports[rst.name]["bits"])
+    rst_bit_set = {b for b in rst_bits if isinstance(b, int)}
+    out_port_names = {p.name for p in profile.output_ports}
+
+    # Exact vector name map (matching full Q bus)
+    vec_names = {}
+    for wn, wi in mod["netnames"].items():
+        if wi.get("hide_name", 0) or not re.fullmatch(r"[a-zA-Z_]\w*", wn):
+            continue
+        if any(wi.get(k) for k in ("signed", "upto", "offset")):
+            continue
+        vec_names.setdefault(tuple(wi["bits"]), wn)
+
+    comb_rev = {}
+    driver_cell = {}
+    for cell in cells.values():
+        pdirs = cell.get("port_directions", {})
+        for pn, bs in cell["connections"].items():
+            if pdirs.get(pn) == "output":
+                for b in bs:
+                    if isinstance(b, int):
+                        driver_cell[b] = cell
+
+    ff_by_qbit = {}
+    ff_regs = {}
+    for cell in cells.values():
+        ct = cell["type"]
+        conns = cell["connections"]
+        pdirs = cell.get("port_directions", {})
+        if ct in _FF_TYPES:
+            p = cell.get("parameters", {})
+            require(conns.get("CLK") == clk_bits)
+            require(int(p.get("CLK_POLARITY", "1"), 2) == int(clk.posedge))
+            q_list = conns.get("Q", [])
+            q_bits = [b for b in q_list if isinstance(b, int)]
+            d_bits = [b for b in conns.get("D", []) if isinstance(b, int)]
+            rname = vec_names.get(tuple(q_list))
+            if not rname or not q_bits:
+                continue
+            is_rst = False
+            if ct in _RST_FF_TYPES:
+                if ct in {"$adff", "$adffe"} and rst.is_async:
+                    is_rst = (
+                        conns.get("ARST") == rst_bits
+                        and int(p.get("ARST_POLARITY", "1"), 2) == int(rst.active_high)
+                    )
+                elif ct in {"$sdff", "$sdffe", "$sdffce"} and not rst.is_async:
+                    is_rst = (
+                        conns.get("SRST") == rst_bits
+                        and int(p.get("SRST_POLARITY", "1"), 2) == int(rst.active_high)
+                    )
+            info = ff_regs.setdefault(rname, {"q": set(), "d": set(), "is_rst": False, "cells": []})
+            info["q"].update(q_bits)
+            info["d"].update(d_bits)
+            info["is_rst"] = info["is_rst"] or is_rst
+            info["cells"].append(cell)
+            for b in q_bits:
+                ff_by_qbit[b] = rname
+        else:
+            outs = [b for pn, bs in conns.items() if pdirs.get(pn) == "output" for b in bs if isinstance(b, int)]
+            ins = [b for pn, bs in conns.items() if pdirs.get(pn) == "input" for b in bs if isinstance(b, int)]
+            for ob in outs:
+                comb_rev.setdefault(ob, set()).update(ins)
+
+    # Detect sync reset via $mux on D pin for $dff/$dffe
+    if not rst.is_async:
+        for rname, info in ff_regs.items():
+            if info["is_rst"]:
+                continue
+            for db in info["d"]:
+                drv = driver_cell.get(db)
+                if drv and drv["type"] == "$mux":
+                    s_set = {b for b in drv["connections"].get("S", []) if isinstance(b, int)}
+                    if s_set == rst_bit_set:
+                        a_c = all(isinstance(x, str) and x in {"0", "1"} for x in drv["connections"].get("A", []))
+                        b_c = all(isinstance(x, str) and x in {"0", "1"} for x in drv["connections"].get("B", []))
+                        if a_c or b_c:
+                            info["is_rst"] = True
+                            break
+
+    # 1. Direct combinational fanin cone to any output port
+    direct_out = set()
+    stack = [b for p in profile.output_ports for b in ports[p.name]["bits"] if isinstance(b, int)]
+    while stack:
+        cur = stack.pop()
+        if cur in direct_out:
+            continue
+        direct_out.add(cur)
+        for prev in comb_rev.get(cur, ()):
+            if prev not in direct_out:
+                stack.append(prev)
+    direct_out_regs = {ff_by_qbit[b] for b in direct_out if b in ff_by_qbit} | out_port_names
+
+    # 2. Non-trivial self-feedback (ignoring pure self-hold arms of $mux and $pmux)
+    self_fb_regs = set()
+    for rname, info in ff_regs.items():
+        qset = info["q"]
+        vis = set()
+        stk = list(info["d"])
+        while stk:
+            cur = stk.pop()
+            if cur in vis:
+                continue
+            vis.add(cur)
+            drv = driver_cell.get(cur)
+            if not drv or drv["type"] in _FF_TYPES:
+                continue
+            ct = drv["type"]
+            conns = drv["connections"]
+            if ct == "$mux":
+                a_set = {b for b in conns.get("A", []) if isinstance(b, int)}
+                b_set = {b for b in conns.get("B", []) if isinstance(b, int)}
+                s_set = {b for b in conns.get("S", []) if isinstance(b, int)}
+                if a_set and a_set <= qset and not (b_set <= qset):
+                    next_ins = b_set | s_set
+                elif b_set and b_set <= qset and not (a_set <= qset):
+                    next_ins = a_set | s_set
+                else:
+                    next_ins = a_set | b_set | s_set
+                for nb in next_ins:
+                    if nb in qset:
+                        self_fb_regs.add(rname)
+                    elif nb not in vis:
+                        stk.append(nb)
+            elif ct == "$pmux":
+                a_raw = conns.get("A", [])
+                b_raw = conns.get("B", [])
+                s_set = {b for b in conns.get("S", []) if isinstance(b, int)}
+                mw = len(a_raw)
+                next_ins = set(s_set)
+                a_set = {b for b in a_raw if isinstance(b, int)}
+                if a_set and not (a_set <= qset):
+                    next_ins.update(a_set)
+                if mw > 0:
+                    for idx in range(0, len(b_raw), mw):
+                        slc = {b for b in b_raw[idx : idx + mw] if isinstance(b, int)}
+                        if slc and not (slc <= qset):
+                            next_ins.update(slc)
+                for nb in next_ins:
+                    if nb in qset:
+                        self_fb_regs.add(rname)
+                    elif nb not in vis:
+                        stk.append(nb)
+            else:
+                pdirs = drv.get("port_directions", {})
+                for pn, bs in conns.items():
+                    if pdirs.get(pn) == "input":
+                        for nb in bs:
+                            if not isinstance(nb, int):
+                                continue
+                            if nb in qset:
+                                self_fb_regs.add(rname)
+                            elif nb not in vis:
+                                stk.append(nb)
+
+    # 3. Control registers feeding EN pins or the hold-reaching mux spine of any FF
+    def _reaches_q_via_mux(bits, qset, memo):
+        key = tuple(sorted({b for b in bits if isinstance(b, int)}))
+        if not key:
+            return False
+        if key in memo:
+            return memo[key]
+        if any(b in qset for b in key):
+            memo[key] = True
+            return True
+        memo[key] = False  # cycle guard
+        for b in key:
+            drv = driver_cell.get(b)
+            if not drv or drv["type"] != "$mux":
+                continue
+            conns = drv["connections"]
+            sub_ins = list(conns.get("A", [])) + list(conns.get("B", []))
+            if _reaches_q_via_mux(sub_ins, qset, memo):
+                memo[key] = True
+                return True
+        return False
+
+    ctrl_seeds = set()
+    for rname, info in ff_regs.items():
+        qset = info["q"]
+        for c in info["cells"]:
+            if c["type"] in _EN_FF_TYPES:
+                ctrl_seeds.update(b for b in c["connections"].get("EN", []) if isinstance(b, int))
+        memo = {}
+        vis = set()
+        stk = list(info["d"])
+        while stk:
+            cur = stk.pop()
+            if cur in vis:
+                continue
+            vis.add(cur)
+            drv = driver_cell.get(cur)
+            if not drv or drv["type"] not in {"$mux", "$pmux"}:
+                continue
+            conns = drv["connections"]
+            a_raw = conns.get("A", [])
+            b_raw = conns.get("B", [])
+            s_set = {b for b in conns.get("S", []) if isinstance(b, int)}
+            if drv["type"] == "$mux":
+                a_hit = _reaches_q_via_mux(a_raw, qset, memo)
+                b_hit = _reaches_q_via_mux(b_raw, qset, memo)
+                if a_hit or b_hit:
+                    ctrl_seeds.update(s_set)
+                    if a_hit:
+                        stk.extend(b for b in a_raw if isinstance(b, int))
+                    if b_hit:
+                        stk.extend(b for b in b_raw if isinstance(b, int))
+            else:
+                mw = len(a_raw)
+                any_hit = _reaches_q_via_mux(a_raw, qset, memo)
+                if mw > 0:
+                    for idx in range(0, len(b_raw), mw):
+                        slc = b_raw[idx : idx + mw]
+                        if _reaches_q_via_mux(slc, qset, memo):
+                            any_hit = True
+                            stk.extend(b for b in slc if isinstance(b, int))
+                if any_hit:
+                    ctrl_seeds.update(s_set)
+                    stk.extend(b for b in a_raw if isinstance(b, int))
+
+    ctrl_regs = set()
+    vis_b = set()
+    stk = list(ctrl_seeds)
+    while stk:
+        cur = stk.pop()
+        if cur in vis_b:
+            continue
+        vis_b.add(cur)
+        if cur in ff_by_qbit:
+            rn = ff_by_qbit[cur]
+            if rn not in ctrl_regs:
+                ctrl_regs.add(rn)
+                stk.extend(ff_regs[rn]["d"])
+        else:
+            for prev in comb_rev.get(cur, ()):
+                if prev not in vis_b:
+                    stk.append(prev)
+
+    raw_cands = {
+        r for r, info in ff_regs.items()
+        if info["is_rst"] and r not in direct_out_regs and r not in self_fb_regs and r not in ctrl_regs
+    }
+    trim_regs, has_sync_clear = inspect_splittable_reset_regs(
+        text, clk.name, clk.posedge, rst.name, rst.active_high, rst.is_async, raw_cands
+    )
+    total_bits = sum(len(ff_regs[r]["q"]) for r in trim_regs)
+    require(total_bits >= 8)
+    return dict(
+        kind="reset_trim",
+        clk=clk.name,
+        posedge=clk.posedge,
+        rst=rst.name,
+        active_high=rst.active_high,
+        is_async=rst.is_async,
+        trim_regs=sorted(trim_regs),
+        total_bits=total_bits,
+        has_sync_clear=has_sync_clear,
+    )
+
+
 def recognize_arithmetic(mod, rtl, profile):
     text = strip_comments(rtl)
     if (profile.has_4state_literals or profile.has_latches or profile.has_signed_ops
             or any(p.signed or p.direction == "inout" for p in profile.ports)
             or len(re.findall(r"\bmodule\b", text)) != 1 or re.search(r"\brtlo_", text)):
         return {}
-    try:
-        if profile.is_sequential:
-            return _presum(mod, text, profile)
+    if profile.is_sequential:
+        recognizers = [_presum]
         if not profile.params:
-            return _restore(mod, text)
-    except (KeyError, ValueError, IndexError, TypeError):
-        pass
+            recognizers.append(_cmp_sub_pair)
+        recognizers.append(_reset_trim)
+        for fn in recognizers:
+            try:
+                return fn(mod, text, profile)
+            except (Unsupported, KeyError, ValueError, IndexError, TypeError):
+                continue
+        return {}
+    if not profile.params:
+        for fn in (_restore, _cmp_sub_pair):
+            try:
+                return fn(mod, text) if fn is _restore else fn(mod, text, profile)
+            except (Unsupported, KeyError, ValueError, IndexError, TypeError):
+                continue
     return {}

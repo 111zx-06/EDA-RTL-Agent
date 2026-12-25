@@ -397,14 +397,17 @@ def _load_hist_d_public() -> list[dict[str, Any]]:
     return rows
 
 
-def _snapshot_lines() -> list[str]:
+def _snapshot_lines(manifest: dict) -> list[str]:
     lines = []
-    for label, tree in TREES.items():
+    for label, path in manifest.get("trees", TREES).items():
+        tree = Path(path)
         if not (tree / "snapshot.json").is_file():
             lines.append(f"- `{label}` (`{tree}`): 缺失 snapshot.json")
             continue
         try:
             m = verify_snapshot(tree)
+            if m["legacy_src_digest"] != manifest["sources"][label]:
+                raise ValueError("Snapshot differs from batch manifest")
             lines.append(
                 f"- `{label}` (`{tree}`): OK (`legacy_src_digest={m['legacy_src_digest'][:16]}...`, {len(m['files'])} 文件)"
             )
@@ -530,7 +533,7 @@ def generate_report(run_dir: Path, out_md: Path) -> Path:
     throttle_events = results.get("throttle_events") or []
 
     md: list[str] = [
-        "# RTL 优化 Agent v2.3+（V23P vs V23）并行同批配对评测报告",
+        f"# RTL 优化 Agent {manifest.get('candidate_label', 'v2.3+')}（V23P vs V23）同批配对评测报告",
         "",
         f"- 运行目录：`{run_dir}` · 模式：`{manifest.get('mode')}` · 初始并发：`jobs={manifest.get('jobs')}`（结束时 `active_jobs={results.get('active_jobs', manifest.get('jobs'))}`，降并发事件：`{len(throttle_events)}`）",
         f"- 固定配置：`deepseek-flash`、`reasoning_effort=none`、`INIT_BEAM_K=2`、`use_cache=False`、`DEEPSEEK_MAX_TOKENS=16384`、`VERILATOR_BIN=unset`",
@@ -541,7 +544,7 @@ def generate_report(run_dir: Path, out_md: Path) -> Path:
         "",
         "## 1. 快照完整性核查",
         "",
-        *_snapshot_lines(),
+        *_snapshot_lines(manifest),
         "",
         "## 2. 按套件汇总（V23P vs V23 同批配对）",
         "",

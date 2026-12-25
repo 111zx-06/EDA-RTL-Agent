@@ -289,6 +289,18 @@ def compare_vcd_four_state_global(
         tag = " <-- FIRST_DIFF" if ts == t_min else ""
         window_lines.append(f"t={ts}: IN[{', '.join(in_snaps)}] | OUT(gold/cand)[{', '.join(out_snaps)}]{tag}")
 
+    xz_inputs: list[str] = []
+    xz_input_events: list[str] = []
+    for ts in sample_ts:
+        if ts > t_min:
+            continue
+        for ip in in_ports:
+            iv = val_at(gold_events.get(ip, []), ts) or ""
+            if any(ch in "xz" for ch in iv):
+                if ip not in xz_inputs:
+                    xz_inputs.append(ip)
+                xz_input_events.append(f"{ip}={iv}@t={ts}")
+
     first_p = diff_ports[0]
     _, gv0, cv0 = port_first_diff[first_p]
     detail = f"Global earliest mismatch at t={t_min} on {diff_ports}: {first_p} gold={gv0} vs cand={cv0}"
@@ -296,6 +308,9 @@ def compare_vcd_four_state_global(
         "match": False,
         "error": False,
         "has_xz_diff": has_xz_diff,
+        "has_xz_input": bool(xz_inputs),
+        "xz_inputs": xz_inputs,
+        "xz_input_events": xz_input_events[:6],
         "detail": detail,
         "first_diff_time": t_min,
         "diff_ports": diff_ports,
@@ -636,7 +651,17 @@ def run_l2_simulation(
 
     in_ports = [p.name for p in profile.input_ports]
     out_ports = [p.name for p in profile.output_ports]
+    # Icarus uses the finest timescale in the design. Sample whole clock
+    # cycles even when the VCD unit is ps and the generated bench uses ns.
+    period = 10
+    if profile.is_sequential and profile.clocks:
+        clk = profile.clocks[0]
+        edges = (t for t, v in g_ev.get(clk.name, []) if v == ("1" if clk.posedge else "0"))
+        start, following = next(edges, None), next(edges, None)
+        if start is not None and following is not None and following > start:
+            period = following - start
     cmp_res = compare_vcd_four_state_global(g_ev, g_end, c_ev, c_end, out_ports, in_ports,
+                                            clk_period=period,
                                             lookback=profile.arithmetic.get("latency", 1) + 1)
     elapsed = round(time.monotonic() - t0, 3)
     scope = f"sim_4state_seed_{seed & 0xFFFFFFFF:08x}"

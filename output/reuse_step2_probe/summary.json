@@ -1,0 +1,60 @@
+{
+  "total_regions": 6,
+  "accepted": 1,
+  "rows": [
+    {
+      "case": "bypass_queue",
+      "line": 37,
+      "rhs": "(count_o == 3'd4)",
+      "ok": false,
+      "reason": "unknown_or_narrow_lhs_width",
+      "lhs_name": "",
+      "lhs_width": null
+    },
+    {
+      "case": "case2",
+      "line": 39,
+      "rhs": "abs_value_i + round_up",
+      "ok": true,
+      "reason": "accepted_unsigned_add_scalar_carry",
+      "lhs_name": "abs_rounded_o",
+      "lhs_width": 24
+    },
+    {
+      "case": "case5",
+      "line": 57,
+      "rhs": "data_out + data_in",
+      "ok": false,
+      "reason": "not_scalar_continuous_assign",
+      "lhs_name": "",
+      "lhs_width": null
+    },
+    {
+      "case": "case7",
+      "line": 171,
+      "rhs": "a3_ff2 + b3_ff2 + c2",
+      "ok": false,
+      "reason": "expected_binary_addition",
+      "lhs_name": "",
+      "lhs_width": null
+    },
+    {
+      "case": "case8",
+      "line": 35,
+      "rhs": "{1'b0,REMAINER} + NEG_DIVISOR",
+      "ok": false,
+      "reason": "unknown_or_narrow_lhs_width",
+      "lhs_name": "",
+      "lhs_width": null
+    },
+    {
+      "case": "case8",
+      "line": 37,
+      "rhs": "CO ? sub_result : {1'b0,REMAINER}",
+      "ok": false,
+      "reason": "unsupported_rhs_syntax",
+      "lhs_name": "",
+      "lhs_width": null
+    }
+  ]
+}

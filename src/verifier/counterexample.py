@@ -18,7 +18,7 @@ from src.verifier.l2_sim import parse_vcd_scope, val_at
 
 def _stage_notes(ir, inputs, gold, gate):
     """Locate a differing observable bit, without assuming candidate internal names."""
-    if not ir:
+    if not ir or ir.get("kind") not in {"presum", "restore"}:
         return []
     width = ir["width"]
     if ir["kind"] == "presum":
@@ -206,6 +206,220 @@ def control_update(state: dict, profile: RTLProfile, digest: str,
                 local_pending=streak >= 2 or state.get("local_pending", False))
 
 
+def _combine_dx_bits(d_bits: str | None, x_bits: str | None) -> str:
+    """Combine Yosys xprop dual-rail (_d data, _x mask) binary strings into 3-state (0/1/x)."""
+    if d_bits is None and x_bits is None:
+        return ""
+    if d_bits is None:
+        return "".join("x" if ch == "1" else "0" for ch in (x_bits or ""))
+    if x_bits is None:
+        return d_bits.lower()
+    w = max(len(d_bits), len(x_bits))
+    d = d_bits.lower().zfill(w)
+    x = x_bits.lower().zfill(w)
+    return "".join("x" if xb == "1" else db for db, xb in zip(d, x))
+
+
+def _parse_xprop_sat_witness(log_text: str) -> tuple[int | None, list[str], list[str], list[str]]:
+    """Decode Yosys xprop dual-rail SAT witness into compact 3-state summary lines."""
+    lines = log_text.splitlines()
+    raw_steps: dict[int, dict[str, dict[str, str]]] = {}
+    in_table = False
+    is_seq = False
+    for ln in lines:
+        if "Signal Name" in ln and "Dec" in ln:
+            in_table = True
+            is_seq = "Time" in ln
+            raw_steps = {}
+            continue
+        if in_table:
+            s = ln.strip()
+            if not s or s.startswith("Solving") or s.startswith("Proof") or s.startswith("ERROR:"):
+                if raw_steps:
+                    break
+                continue
+            if s.startswith("---"):
+                continue
+            parts = s.split()
+            if is_seq and len(parts) >= 5 and parts[0].isdigit():
+                step = int(parts[0])
+                sig = parts[1].lstrip("\\")
+                bin_val = parts[-1]
+            elif (not is_seq) and len(parts) >= 4:
+                step = 0
+                sig = parts[0].lstrip("\\")
+                bin_val = parts[-1]
+            else:
+                continue
+            bucket = raw_steps.setdefault(
+                step,
+                {"in_d": {}, "in_x": {}, "gold_d": {}, "gold_x": {}, "gate_d": {}, "gate_x": {}, "misc": {}},
+            )
+            if sig == "trigger":
+                bucket["misc"]["trigger"] = bin_val
+            elif sig.startswith("in_") and sig.endswith("_d"):
+                bucket["in_d"][sig[3:-2]] = bin_val
+            elif sig.startswith("in_") and sig.endswith("_x"):
+                bucket["in_x"][sig[3:-2]] = bin_val
+            elif sig.startswith("gold_") and sig.endswith("_d"):
+                bucket["gold_d"][sig[5:-2]] = bin_val
+            elif sig.startswith("gold_") and sig.endswith("_x"):
+                bucket["gold_x"][sig[5:-2]] = bin_val
+            elif sig.startswith("gate_") and sig.endswith("_d"):
+                bucket["gate_d"][sig[5:-2]] = bin_val
+            elif sig.startswith("gate_") and sig.endswith("_x"):
+                bucket["gate_x"][sig[5:-2]] = bin_val
+
+    if not raw_steps:
+        return None, [], [], []
+
+    steps: dict[int, dict[str, Any]] = {}
+    for st, b in raw_steps.items():
+        in_ports = sorted(set(b["in_d"]) | set(b["in_x"]))
+        gold_ports = sorted(set(b["gold_d"]) | set(b["gold_x"]))
+        gate_ports = sorted(set(b["gate_d"]) | set(b["gate_x"]))
+        steps[st] = {
+            "in": {p: _combine_dx_bits(b["in_d"].get(p), b["in_x"].get(p)) for p in in_ports},
+            "gold": {p: _combine_dx_bits(b["gold_d"].get(p), b["gold_x"].get(p)) for p in gold_ports},
+            "gate": {p: _combine_dx_bits(b["gate_d"].get(p), b["gate_x"].get(p)) for p in gate_ports},
+            "trigger": b["misc"].get("trigger"),
+        }
+
+    fail_step = None
+    for st in sorted(steps.keys()):
+        b = steps[st]
+        if b["trigger"] == "1" or any(
+            b["gold"].get(p) != b["gate"].get(p) for p in b["gold"]
+        ):
+            fail_step = st
+            break
+    if fail_step is None:
+        fail_step = max(steps.keys())
+
+    diff_ports = sorted(
+        p for p in steps[fail_step]["gold"]
+        if steps[fail_step]["gold"].get(p) != steps[fail_step]["gate"].get(p)
+    )
+    x_inputs = sorted(
+        {
+            p
+            for st in sorted(steps.keys())
+            if st <= fail_step
+            for p, val in steps[st]["in"].items()
+            if "x" in val
+        }
+    )
+    x_label = ", ".join(x_inputs[:4]) if x_inputs else "unknown"
+    d_label = ", ".join(diff_ports[:4]) if diff_ports else "outputs"
+    step_note = f" at step={fail_step}" if is_seq else ""
+    notes = [
+        f"XZ_TRIGGER: xprop formal counterexample on inputs ({x_label}) -> diff on {diff_ports[:4]}{step_note}",
+        (
+            f"XZ_FIX_HINT: Preserve Gold's exact 3-state X-propagation from ({x_label}) to ({d_label}); "
+            "avoid mux/carry-select bypasses that output known bits when Gold's arithmetic propagates X."
+        ),
+    ]
+
+    chosen_steps = [st for st in sorted(steps.keys()) if fail_step - 2 <= st <= fail_step]
+    rows: list[str] = []
+    for st in chosen_steps:
+        b = steps[st]
+        in_items = [f"{k}={v}" for k, v in sorted(b["in"].items())[:8]]
+        out_keys = diff_ports if diff_ports else sorted(b["gold"].keys())[:4]
+        out_items = [
+            f"{k}:{b['gold'].get(k, '?')}/{b['gate'].get(k, '?')}"
+            + ("*" if b["gold"].get(k) != b["gate"].get(k) else "")
+            for k in out_keys[:6]
+        ]
+        tag = " <-- FIRST_DIFF" if st == fail_step else ""
+        prefix = f"step={st}: " if is_seq else ""
+        rows.append(f"{prefix}IN[{', '.join(in_items)}]{tag}")
+        if out_items:
+            rows.append(f"{prefix}OUT(gold/cand)[{', '.join(out_items)}]{tag}")
+
+    return fail_step, diff_ports, x_inputs, (notes + rows[-(13 - len(notes)):])[:13]
+
+
+def _fmt_sig_list(items: list[str], fallback: str) -> str:
+    seen: list[str] = []
+    for it in items:
+        s = str(it).strip()
+        if s and s not in seen:
+            seen.append(s)
+        if len(seen) >= 3:
+            break
+    return ", ".join(seen) if seen else fallback
+
+
+def derive_xz_negative_constraint(
+    failure_class: str,
+    cex: CounterexampleSummary | None,
+    subchecks: dict[str, SubcheckResult],
+    profile: RTLProfile,
+) -> str | None:
+    """Distill a compact (<=160 chars) in-task 4-state prohibition from a verified X/Z counterexample."""
+    if failure_class != FailureClass.X_STATE_MISMATCH.value or cex is None:
+        return None
+
+    rule: str
+    if cex.source == "sync_reset_xz_guard":
+        sc = subchecks.get("sync_reset_xz_guard")
+        sc_extra = sc.extra if sc is not None else {}
+        xz_in = list(sc_extra.get("xz_inputs") or [])
+        dps = list(cex.diff_ports or sc_extra.get("diff_ports") or [])
+        detail_and_lines = ((cex.headline or "") + "\n" + "\n".join(cex.lines)).lower()
+        is_z_loss = any(
+            tok in detail_and_lines for tok in ("gold=z", ":z/x", ":z/0", ":z/1")
+        )
+        reset_names = {r.name for r in profile.resets}
+        if is_z_loss:
+            rule = (
+                f"DO NOT gate or shift-OR ({_fmt_sig_list(xz_in, 'control')}) -> "
+                f"({_fmt_sig_list(dps, 'output')}); use direct wire/concatenation so Z propagates unchanged."
+            )
+        elif any(sig in reset_names for sig in xz_in):
+            rule = (
+                f"DO NOT invert or collapse reset check on ({_fmt_sig_list(xz_in, 'reset')}) "
+                f"into unconditional else (diverges on {_fmt_sig_list(dps, 'output')} for X/Z)."
+            )
+        else:
+            rule = (
+                f"DO NOT invert predicate or swap if/else branches on ({_fmt_sig_list(xz_in, 'control')}) "
+                f"(diverges on {_fmt_sig_list(dps, 'output')} for X/Z); keep Gold's branch polarity."
+            )
+    elif cex.source == "l1_xprop":
+        x_in: list[str] = []
+        for sname, sc in subchecks.items():
+            if sc.status == VerificationStatus.FAIL.value and (sc.extra.get("xprop") or "xprop" in sname):
+                x_in = list(sc.extra.get("x_inputs") or [])
+                break
+        if not x_in:
+            for ln in cex.lines:
+                m = re.search(r"inputs \(([^)]+)\)", ln)
+                if m and m.group(1) != "unknown":
+                    x_in = [tok.strip() for tok in m.group(1).split(",") if tok.strip()]
+                    break
+        rule = (
+            f"DO NOT break 3-state X-propagation from ({_fmt_sig_list(x_in, 'inputs')}) "
+            f"to ({_fmt_sig_list(cex.diff_ports, 'outputs')}); avoid mux/select bypasses that mask X bits."
+        )
+    else:
+        if not profile.is_sequential and cex.first_diff_time == 0:
+            rule = (
+                "DO NOT omit derived signals from combinational always @(...) sensitivity lists "
+                f"(t=0 X diff on {_fmt_sig_list(cex.diff_ports, 'output')}); use always @* or assign."
+            )
+        else:
+            rule = (
+                "DO NOT replace Gold's 4-state 'x/'z outputs or unreset register behavior "
+                f"on ({_fmt_sig_list(cex.diff_ports, 'output')}) with deterministic 0/1 values."
+            )
+
+    if len(rule) > 160:
+        return rule[:157].rstrip() + "..."
+    return rule
+
+
 def extract_counterexample(
     subchecks: dict[str, SubcheckResult],
     profile: RTLProfile,
@@ -224,6 +438,8 @@ def extract_counterexample(
             extra_lines.append(f"Flags: {', '.join(l0.extra['flags'])}")
         if l0.extra.get("port_diffs"):
             extra_lines.extend(l0.extra["port_diffs"][:6])
+        if l0.extra.get("nonsynth_ops"):
+            extra_lines.extend(l0.extra["nonsynth_ops"][:5])
         return (
             fcls,
             CounterexampleSummary(
@@ -239,6 +455,26 @@ def extract_counterexample(
         if name in {"l0_lint", "l2_sim", "sync_reset_xz_guard"}:
             continue
         if sc.status == VerificationStatus.FAIL.value:
+            is_xprop = bool(sc.extra.get("xprop")) or "xprop" in name
+            if is_xprop:
+                fcls = FailureClass.X_STATE_MISMATCH.value
+                log_tail = sc.extra.get("log_tail", "")
+                fstep, diff_ports, x_inputs, rows = _parse_xprop_sat_witness(log_tail)
+                sc.extra["x_inputs"] = x_inputs
+                if not rows and log_tail:
+                    rows = [ln.strip() for ln in log_tail.splitlines()[-8:] if ln.strip()]
+                return (
+                    fcls,
+                    CounterexampleSummary(
+                        failure_class=fcls,
+                        source="l1_xprop",
+                        headline=sc.detail,
+                        first_diff_time=fstep,
+                        diff_ports=diff_ports,
+                        lines=rows[:13],
+                    ),
+                )
+
             is_x = "4state" in name or "keepdc" in sc.proof_scope
             if is_x and profile.has_4state_literals:
                 fcls = FailureClass.X_STATE_MISMATCH.value
@@ -288,6 +524,24 @@ def extract_counterexample(
             fcls = FailureClass.X_STATE_MISMATCH.value
         else:
             fcls = FailureClass.SEQ_NEQ.value if profile.is_sequential else FailureClass.COMB_NEQ.value
+        if l2.name == "sync_reset_xz_guard":
+            xz_inputs = l2.extra.get("xz_inputs", [])
+            xz_events = l2.extra.get("xz_input_events", [])
+            notes: list[str] = []
+            if xz_events:
+                notes.append(
+                    f"XZ_TRIGGER: {', '.join(xz_events[:4])} -> diff on "
+                    f"{l2.extra.get('diff_ports', [])} at t={l2.extra.get('first_diff_time')}"
+                )
+            ctrl_label = ", ".join(xz_inputs[:4]) if xz_inputs else "control/reset input"
+            notes.append(
+                f"XZ_FIX_HINT: Keep Gold's exact if/else polarity and condition on ({ctrl_label}) "
+                "(in Verilog 4-state, X/Z takes the else branch); use bit concatenation {...} "
+                "instead of shift-OR for valid/enable pipelines; never use ===/!==/$isunknown."
+            )
+            lines = (notes + list(l2.extra.get("window_lines", []))[-(13 - len(notes)):])[:13]
+        else:
+            lines = l2.extra.get("window_lines", [])[-13:]
         return (
             fcls,
             CounterexampleSummary(
@@ -296,7 +550,7 @@ def extract_counterexample(
                 headline=l2.detail,
                 first_diff_time=l2.extra.get("first_diff_time"),
                 diff_ports=l2.extra.get("diff_ports", []),
-                lines=l2.extra.get("window_lines", [])[-13:],
+                lines=lines,
             ),
         )
 

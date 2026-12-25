@@ -1,0 +1,919 @@
+[
+  {
+    "suite": "public",
+    "case": "case5",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(valid_in)",
+    "detail": "4-state VCD match across outputs: valid_out, data_out",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case7",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "FAIL",
+    "scope": "control_xz(i_en)",
+    "detail": "Global earliest mismatch at t=252 on ['o_en']: o_en gold=z vs cand=x",
+    "window": [
+      "t=202: IN[clk=1, rst_n=1, i_en=0, adda=0000000000000000000000000000000000000000000000001000100010001000, addb=0000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:1/1]",
+      "t=212: IN[clk=1, rst_n=0, i_en=1, adda=0000000000000000000000000000000000000000000000001101110111011101, addb=0000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=222: IN[clk=1, rst_n=1, i_en=z, adda=0000000000000000000000000000000000000000000000001101110111011101, addb=0000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=232: IN[clk=1, rst_n=1, i_en=1, adda=0000000000000000000000000000000000000000000000001101110111011101, addb=0000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=242: IN[clk=1, rst_n=1, i_en=0, adda=0000000000000000000000000000000000000000000000001000100010001000, addb=0000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:0/0]",
+      "t=252: IN[clk=1, rst_n=1, i_en=1, adda=0000000000000000000000000000000000000000000000000110011001100110, addb=0000000000000000000000000000000000000000000000001001100110011001] | OUT(gold/cand)[o_en:z/x*] <-- FIRST_DIFF",
+      "t=262: IN[clk=1, rst_n=1, i_en=0, adda=0000000000000000000000000000000000000000000000001101110111011101, addb=0000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:1/1]"
+    ]
+  },
+  {
+    "suite": "public",
+    "case": "case7",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": {
+      "DATA_WIDTH": 80,
+      "STG_WIDTH": 20
+    },
+    "status": "FAIL",
+    "scope": "control_xz(i_en)",
+    "detail": "Global earliest mismatch at t=252 on ['o_en']: o_en gold=z vs cand=x",
+    "window": [
+      "t=202: IN[clk=1, rst_n=1, i_en=0, adda=00000000000000000000000000000000000000000000000000000000000000001000100010001000, addb=00000000000000000000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:1/1]",
+      "t=212: IN[clk=1, rst_n=0, i_en=1, adda=00000000000000000000000000000000000000000000000000000000000000001101110111011101, addb=00000000000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=222: IN[clk=1, rst_n=1, i_en=z, adda=00000000000000000000000000000000000000000000000000000000000000001101110111011101, addb=00000000000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=232: IN[clk=1, rst_n=1, i_en=1, adda=00000000000000000000000000000000000000000000000000000000000000001101110111011101, addb=00000000000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=242: IN[clk=1, rst_n=1, i_en=0, adda=00000000000000000000000000000000000000000000000000000000000000001000100010001000, addb=00000000000000000000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:0/0]",
+      "t=252: IN[clk=1, rst_n=1, i_en=1, adda=00000000000000000000000000000000000000000000000000000000000000000110011001100110, addb=00000000000000000000000000000000000000000000000000000000000000001001100110011001] | OUT(gold/cand)[o_en:z/x*] <-- FIRST_DIFF",
+      "t=262: IN[clk=1, rst_n=1, i_en=0, adda=00000000000000000000000000000000000000000000000000000000000000001101110111011101, addb=00000000000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:1/1]"
+    ]
+  },
+  {
+    "suite": "public",
+    "case": "case7",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": {
+      "DATA_WIDTH": 72,
+      "STG_WIDTH": 16
+    },
+    "status": "FAIL",
+    "scope": "control_xz(i_en)",
+    "detail": "Global earliest mismatch at t=252 on ['o_en']: o_en gold=z vs cand=x",
+    "window": [
+      "t=202: IN[clk=1, rst_n=1, i_en=0, adda=000000000000000000000000000000000000000000000000000000001000100010001000, addb=000000000000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:1/1]",
+      "t=212: IN[clk=1, rst_n=0, i_en=1, adda=000000000000000000000000000000000000000000000000000000001101110111011101, addb=000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=222: IN[clk=1, rst_n=1, i_en=z, adda=000000000000000000000000000000000000000000000000000000001101110111011101, addb=000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=232: IN[clk=1, rst_n=1, i_en=1, adda=000000000000000000000000000000000000000000000000000000001101110111011101, addb=000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=242: IN[clk=1, rst_n=1, i_en=0, adda=000000000000000000000000000000000000000000000000000000001000100010001000, addb=000000000000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:0/0]",
+      "t=252: IN[clk=1, rst_n=1, i_en=1, adda=000000000000000000000000000000000000000000000000000000000110011001100110, addb=000000000000000000000000000000000000000000000000000000001001100110011001] | OUT(gold/cand)[o_en:z/x*] <-- FIRST_DIFF",
+      "t=262: IN[clk=1, rst_n=1, i_en=0, adda=000000000000000000000000000000000000000000000000000000001101110111011101, addb=000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:1/1]"
+    ]
+  },
+  {
+    "suite": "public",
+    "case": "case8",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": true,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(sign,opn_valid,res_ready)",
+    "detail": "4-state VCD match across outputs: res_valid, result",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case6",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "sync_reset_xz+control_xz(RW,EN)",
+    "detail": "4-state VCD match across outputs: EMPTY, FULL, dataOut",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case5",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(valid_in)",
+    "detail": "4-state VCD match across outputs: valid_out, data_out",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case8",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": true,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(sign,opn_valid,res_ready)",
+    "detail": "4-state VCD match across outputs: res_valid, result",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case7",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(i_en)",
+    "detail": "4-state VCD match across outputs: result, o_en",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case7",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": false,
+    "params": {
+      "DATA_WIDTH": 80,
+      "STG_WIDTH": 20
+    },
+    "status": "SIM_PASS",
+    "scope": "control_xz(i_en)",
+    "detail": "4-state VCD match across outputs: result, o_en",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case7",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": false,
+    "params": {
+      "DATA_WIDTH": 72,
+      "STG_WIDTH": 16
+    },
+    "status": "SIM_PASS",
+    "scope": "control_xz(i_en)",
+    "detail": "4-state VCD match across outputs: result, o_en",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case6",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "FAIL",
+    "scope": "sync_reset_xz+control_xz(RW,EN)",
+    "detail": "Global earliest mismatch at t=732 on ['EMPTY', 'dataOut']: EMPTY gold=0 vs cand=1",
+    "window": [
+      "t=712: IN[dataIn=1010, RW=1, EN=1, Rst=0, clk=1] | OUT(gold/cand)[EMPTY:0/0, dataOut:0011/0011]",
+      "t=722: IN[dataIn=1010, RW=1, EN=1, Rst=1, clk=1] | OUT(gold/cand)[EMPTY:1/1, dataOut:0000/0000]",
+      "t=732: IN[dataIn=1010, RW=0, EN=x, Rst=0, clk=1] | OUT(gold/cand)[EMPTY:0/1*, dataOut:xxxx/0000*] <-- FIRST_DIFF",
+      "t=742: IN[dataIn=1010, RW=1, EN=1, Rst=0, clk=1] | OUT(gold/cand)[EMPTY:1/1, dataOut:1010/xxxx*]"
+    ]
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h1",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(in_vld,use_acc)",
+    "detail": "4-state VCD match across outputs: out_vld, out_sum, out_ovf",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h1",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": {
+      "W": 8
+    },
+    "status": "SIM_PASS",
+    "scope": "control_xz(in_vld,use_acc)",
+    "detail": "4-state VCD match across outputs: out_vld, out_sum, out_ovf",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h1",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": {
+      "W": 20
+    },
+    "status": "SIM_PASS",
+    "scope": "control_xz(in_vld,use_acc)",
+    "detail": "4-state VCD match across outputs: out_vld, out_sum, out_ovf",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h2",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(sof_i,eof_i,vld_i)",
+    "detail": "4-state VCD match across outputs: pkt_done, pkt_err, checksum_o, byte_cnt_o",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h4",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(req_valid,inv_out,resp_ready)",
+    "detail": "4-state VCD match across outputs: req_ready, resp_valid, gcd_out",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h3",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": true,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(ce,wr_en,rd_en)",
+    "detail": "4-state VCD match across outputs: empty_o, full_o, dout",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h4",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(req_valid,inv_out,resp_ready)",
+    "detail": "4-state VCD match across outputs: req_ready, resp_valid, gcd_out",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h2",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(sof_i,eof_i,vld_i)",
+    "detail": "4-state VCD match across outputs: pkt_done, pkt_err, checksum_o, byte_cnt_o",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h1",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(in_vld,use_acc)",
+    "detail": "4-state VCD match across outputs: out_vld, out_sum, out_ovf",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h1",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": false,
+    "params": {
+      "W": 8
+    },
+    "status": "SIM_PASS",
+    "scope": "control_xz(in_vld,use_acc)",
+    "detail": "4-state VCD match across outputs: out_vld, out_sum, out_ovf",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h1",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": false,
+    "params": {
+      "W": 20
+    },
+    "status": "SIM_PASS",
+    "scope": "control_xz(in_vld,use_acc)",
+    "detail": "4-state VCD match across outputs: out_vld, out_sum, out_ovf",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case5",
+    "repeat": 2,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(valid_in)",
+    "detail": "4-state VCD match across outputs: valid_out, data_out",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h3",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(ce,wr_en,rd_en)",
+    "detail": "4-state VCD match across outputs: empty_o, full_o, dout",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case5",
+    "repeat": 2,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(valid_in)",
+    "detail": "4-state VCD match across outputs: valid_out, data_out",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case6",
+    "repeat": 2,
+    "variant": "V23",
+    "gold": true,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "sync_reset_xz+control_xz(RW,EN)",
+    "detail": "4-state VCD match across outputs: EMPTY, FULL, dataOut",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case7",
+    "repeat": 2,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(i_en)",
+    "detail": "4-state VCD match across outputs: result, o_en",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case7",
+    "repeat": 2,
+    "variant": "V23P",
+    "gold": false,
+    "params": {
+      "DATA_WIDTH": 80,
+      "STG_WIDTH": 20
+    },
+    "status": "SIM_PASS",
+    "scope": "control_xz(i_en)",
+    "detail": "4-state VCD match across outputs: result, o_en",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case7",
+    "repeat": 2,
+    "variant": "V23P",
+    "gold": false,
+    "params": {
+      "DATA_WIDTH": 72,
+      "STG_WIDTH": 16
+    },
+    "status": "SIM_PASS",
+    "scope": "control_xz(i_en)",
+    "detail": "4-state VCD match across outputs: result, o_en",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case6",
+    "repeat": 2,
+    "variant": "V23P",
+    "gold": true,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "sync_reset_xz+control_xz(RW,EN)",
+    "detail": "4-state VCD match across outputs: EMPTY, FULL, dataOut",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case8",
+    "repeat": 2,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "FAIL",
+    "scope": "control_xz(sign,opn_valid,res_ready)",
+    "detail": "Global earliest mismatch at t=452000 on ['result']: result gold=xxxxxxx1xxxxxxxx vs cand=xxxx0001xxxxxxxx",
+    "window": [
+      "t=432000: IN[clk=1, rst=1, dividend=01010101, divisor=10001000, sign=1, opn_valid=1, res_ready=1] | OUT(gold/cand)[result:0000000000000000/0000000000000000]",
+      "t=442000: IN[clk=1, rst=0, dividend=01010101, divisor=10001000, sign=x, opn_valid=1, res_ready=0] | OUT(gold/cand)[result:00000000xxxxxx10/00000000xxxxxx10]",
+      "t=452000: IN[clk=1, rst=0, dividend=01010101, divisor=10001000, sign=1, opn_valid=1, res_ready=0] | OUT(gold/cand)[result:xxxxxxx1xxxxxxxx/xxxx0001xxxxxxxx*] <-- FIRST_DIFF",
+      "t=462000: IN[clk=1, rst=0, dividend=01010101, divisor=10001000, sign=1, opn_valid=1, res_ready=0] | OUT(gold/cand)[result:xxxxxxx0xxxxxxxx/xxxx0010xxxxxxxx*]"
+    ]
+  },
+  {
+    "suite": "public",
+    "case": "case7",
+    "repeat": 2,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "FAIL",
+    "scope": "control_xz(i_en)",
+    "detail": "Global earliest mismatch at t=252 on ['o_en']: o_en gold=z vs cand=x",
+    "window": [
+      "t=202: IN[clk=1, rst_n=1, i_en=0, adda=0000000000000000000000000000000000000000000000001000100010001000, addb=0000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:1/1]",
+      "t=212: IN[clk=1, rst_n=0, i_en=1, adda=0000000000000000000000000000000000000000000000001101110111011101, addb=0000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=222: IN[clk=1, rst_n=1, i_en=z, adda=0000000000000000000000000000000000000000000000001101110111011101, addb=0000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=232: IN[clk=1, rst_n=1, i_en=1, adda=0000000000000000000000000000000000000000000000001101110111011101, addb=0000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=242: IN[clk=1, rst_n=1, i_en=0, adda=0000000000000000000000000000000000000000000000001000100010001000, addb=0000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:0/0]",
+      "t=252: IN[clk=1, rst_n=1, i_en=1, adda=0000000000000000000000000000000000000000000000000110011001100110, addb=0000000000000000000000000000000000000000000000001001100110011001] | OUT(gold/cand)[o_en:z/x*] <-- FIRST_DIFF",
+      "t=262: IN[clk=1, rst_n=1, i_en=0, adda=0000000000000000000000000000000000000000000000001101110111011101, addb=0000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:1/1]"
+    ]
+  },
+  {
+    "suite": "public",
+    "case": "case7",
+    "repeat": 2,
+    "variant": "V23",
+    "gold": false,
+    "params": {
+      "DATA_WIDTH": 80,
+      "STG_WIDTH": 20
+    },
+    "status": "FAIL",
+    "scope": "control_xz(i_en)",
+    "detail": "Global earliest mismatch at t=252 on ['o_en']: o_en gold=z vs cand=x",
+    "window": [
+      "t=202: IN[clk=1, rst_n=1, i_en=0, adda=00000000000000000000000000000000000000000000000000000000000000001000100010001000, addb=00000000000000000000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:1/1]",
+      "t=212: IN[clk=1, rst_n=0, i_en=1, adda=00000000000000000000000000000000000000000000000000000000000000001101110111011101, addb=00000000000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=222: IN[clk=1, rst_n=1, i_en=z, adda=00000000000000000000000000000000000000000000000000000000000000001101110111011101, addb=00000000000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=232: IN[clk=1, rst_n=1, i_en=1, adda=00000000000000000000000000000000000000000000000000000000000000001101110111011101, addb=00000000000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=242: IN[clk=1, rst_n=1, i_en=0, adda=00000000000000000000000000000000000000000000000000000000000000001000100010001000, addb=00000000000000000000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:0/0]",
+      "t=252: IN[clk=1, rst_n=1, i_en=1, adda=00000000000000000000000000000000000000000000000000000000000000000110011001100110, addb=00000000000000000000000000000000000000000000000000000000000000001001100110011001] | OUT(gold/cand)[o_en:z/x*] <-- FIRST_DIFF",
+      "t=262: IN[clk=1, rst_n=1, i_en=0, adda=00000000000000000000000000000000000000000000000000000000000000001101110111011101, addb=00000000000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:1/1]"
+    ]
+  },
+  {
+    "suite": "public",
+    "case": "case7",
+    "repeat": 2,
+    "variant": "V23",
+    "gold": false,
+    "params": {
+      "DATA_WIDTH": 72,
+      "STG_WIDTH": 16
+    },
+    "status": "FAIL",
+    "scope": "control_xz(i_en)",
+    "detail": "Global earliest mismatch at t=252 on ['o_en']: o_en gold=z vs cand=x",
+    "window": [
+      "t=202: IN[clk=1, rst_n=1, i_en=0, adda=000000000000000000000000000000000000000000000000000000001000100010001000, addb=000000000000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:1/1]",
+      "t=212: IN[clk=1, rst_n=0, i_en=1, adda=000000000000000000000000000000000000000000000000000000001101110111011101, addb=000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=222: IN[clk=1, rst_n=1, i_en=z, adda=000000000000000000000000000000000000000000000000000000001101110111011101, addb=000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=232: IN[clk=1, rst_n=1, i_en=1, adda=000000000000000000000000000000000000000000000000000000001101110111011101, addb=000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:0/0]",
+      "t=242: IN[clk=1, rst_n=1, i_en=0, adda=000000000000000000000000000000000000000000000000000000001000100010001000, addb=000000000000000000000000000000000000000000000000000000001011101110111011] | OUT(gold/cand)[o_en:0/0]",
+      "t=252: IN[clk=1, rst_n=1, i_en=1, adda=000000000000000000000000000000000000000000000000000000000110011001100110, addb=000000000000000000000000000000000000000000000000000000001001100110011001] | OUT(gold/cand)[o_en:z/x*] <-- FIRST_DIFF",
+      "t=262: IN[clk=1, rst_n=1, i_en=0, adda=000000000000000000000000000000000000000000000000000000001101110111011101, addb=000000000000000000000000000000000000000000000000000000010001000100010000] | OUT(gold/cand)[o_en:1/1]"
+    ]
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h2",
+    "repeat": 2,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(sof_i,eof_i,vld_i)",
+    "detail": "4-state VCD match across outputs: pkt_done, pkt_err, checksum_o, byte_cnt_o",
+    "window": []
+  },
+  {
+    "suite": "public",
+    "case": "case8",
+    "repeat": 2,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(sign,opn_valid,res_ready)",
+    "detail": "4-state VCD match across outputs: res_valid, result",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h1",
+    "repeat": 2,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(in_vld,use_acc)",
+    "detail": "4-state VCD match across outputs: out_vld, out_sum, out_ovf",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h1",
+    "repeat": 2,
+    "variant": "V23P",
+    "gold": false,
+    "params": {
+      "W": 8
+    },
+    "status": "SIM_PASS",
+    "scope": "control_xz(in_vld,use_acc)",
+    "detail": "4-state VCD match across outputs: out_vld, out_sum, out_ovf",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h1",
+    "repeat": 2,
+    "variant": "V23P",
+    "gold": false,
+    "params": {
+      "W": 20
+    },
+    "status": "SIM_PASS",
+    "scope": "control_xz(in_vld,use_acc)",
+    "detail": "4-state VCD match across outputs: out_vld, out_sum, out_ovf",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h2",
+    "repeat": 2,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(sof_i,eof_i,vld_i)",
+    "detail": "4-state VCD match across outputs: pkt_done, pkt_err, checksum_o, byte_cnt_o",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h4",
+    "repeat": 2,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(req_valid,inv_out,resp_ready)",
+    "detail": "4-state VCD match across outputs: req_ready, resp_valid, gcd_out",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h1",
+    "repeat": 2,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(in_vld,use_acc)",
+    "detail": "4-state VCD match across outputs: out_vld, out_sum, out_ovf",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h1",
+    "repeat": 2,
+    "variant": "V23",
+    "gold": false,
+    "params": {
+      "W": 8
+    },
+    "status": "SIM_PASS",
+    "scope": "control_xz(in_vld,use_acc)",
+    "detail": "4-state VCD match across outputs: out_vld, out_sum, out_ovf",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h1",
+    "repeat": 2,
+    "variant": "V23",
+    "gold": false,
+    "params": {
+      "W": 20
+    },
+    "status": "SIM_PASS",
+    "scope": "control_xz(in_vld,use_acc)",
+    "detail": "4-state VCD match across outputs: out_vld, out_sum, out_ovf",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h4",
+    "repeat": 2,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(req_valid,inv_out,resp_ready)",
+    "detail": "4-state VCD match across outputs: req_ready, resp_valid, gcd_out",
+    "window": []
+  },
+  {
+    "suite": "blind",
+    "case": "bypass_queue",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "FAIL",
+    "scope": "control_xz(en_i,clr_i,push_i,pop_i,bypass_en_i)",
+    "detail": "Global earliest mismatch at t=1302000 on ['dout_o', 'dout_vld_o']: dout_o gold=10101001 vs cand=x0x0x00x",
+    "window": [
+      "t=1282000: IN[clk=1, rst_n=0, en_i=1, clr_i=1, push_i=1, pop_i=1, bypass_en_i=1, din_i=10101001] | OUT(gold/cand)[dout_o:00000000/00000000, dout_vld_o:0/0]",
+      "t=1292000: IN[clk=1, rst_n=1, en_i=0, clr_i=0, push_i=0, pop_i=0, bypass_en_i=0, din_i=01010100] | OUT(gold/cand)[dout_o:00000000/00000000, dout_vld_o:0/0]",
+      "t=1302000: IN[clk=1, rst_n=1, en_i=1, clr_i=x, push_i=1, pop_i=1, bypass_en_i=1, din_i=10101001] | OUT(gold/cand)[dout_o:10101001/x0x0x00x*, dout_vld_o:1/x*] <-- FIRST_DIFF",
+      "t=1312000: IN[clk=1, rst_n=1, en_i=0, clr_i=0, push_i=0, pop_i=0, bypass_en_i=0, din_i=10101001] | OUT(gold/cand)[dout_o:10101001/x0x0x00x*, dout_vld_o:1/x*]"
+    ]
+  },
+  {
+    "suite": "blind",
+    "case": "bypass_queue",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": {
+      "W": 4
+    },
+    "status": "FAIL",
+    "scope": "control_xz(en_i,clr_i,push_i,pop_i,bypass_en_i)",
+    "detail": "Global earliest mismatch at t=1302000 on ['dout_o', 'dout_vld_o']: dout_o gold=1001 vs cand=x00x",
+    "window": [
+      "t=1282000: IN[clk=1, rst_n=0, en_i=1, clr_i=1, push_i=1, pop_i=1, bypass_en_i=1, din_i=1001] | OUT(gold/cand)[dout_o:0000/0000, dout_vld_o:0/0]",
+      "t=1292000: IN[clk=1, rst_n=1, en_i=0, clr_i=0, push_i=0, pop_i=0, bypass_en_i=0, din_i=0100] | OUT(gold/cand)[dout_o:0000/0000, dout_vld_o:0/0]",
+      "t=1302000: IN[clk=1, rst_n=1, en_i=1, clr_i=x, push_i=1, pop_i=1, bypass_en_i=1, din_i=1001] | OUT(gold/cand)[dout_o:1001/x00x*, dout_vld_o:1/x*] <-- FIRST_DIFF",
+      "t=1312000: IN[clk=1, rst_n=1, en_i=0, clr_i=0, push_i=0, pop_i=0, bypass_en_i=0, din_i=1001] | OUT(gold/cand)[dout_o:1001/x00x*, dout_vld_o:1/x*]"
+    ]
+  },
+  {
+    "suite": "blind",
+    "case": "bypass_queue",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": {
+      "W": 10
+    },
+    "status": "FAIL",
+    "scope": "control_xz(en_i,clr_i,push_i,pop_i,bypass_en_i)",
+    "detail": "Global earliest mismatch at t=1302000 on ['dout_o', 'dout_vld_o']: dout_o gold=1010101001 vs cand=x0x0x0x00x",
+    "window": [
+      "t=1282000: IN[clk=1, rst_n=0, en_i=1, clr_i=1, push_i=1, pop_i=1, bypass_en_i=1, din_i=1010101001] | OUT(gold/cand)[dout_o:0000000000/0000000000, dout_vld_o:0/0]",
+      "t=1292000: IN[clk=1, rst_n=1, en_i=0, clr_i=0, push_i=0, pop_i=0, bypass_en_i=0, din_i=0101010100] | OUT(gold/cand)[dout_o:0000000000/0000000000, dout_vld_o:0/0]",
+      "t=1302000: IN[clk=1, rst_n=1, en_i=1, clr_i=x, push_i=1, pop_i=1, bypass_en_i=1, din_i=1010101001] | OUT(gold/cand)[dout_o:1010101001/x0x0x0x00x*, dout_vld_o:1/x*] <-- FIRST_DIFF",
+      "t=1312000: IN[clk=1, rst_n=1, en_i=0, clr_i=0, push_i=0, pop_i=0, bypass_en_i=0, din_i=1010101001] | OUT(gold/cand)[dout_o:1010101001/x0x0x0x00x*, dout_vld_o:1/x*]"
+    ]
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h3",
+    "repeat": 2,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(ce,wr_en,rd_en)",
+    "detail": "4-state VCD match across outputs: empty_o, full_o, dout",
+    "window": []
+  },
+  {
+    "suite": "blind",
+    "case": "opcode_mac",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(en_i,stall_i,clr_acc_i,in_vld_i,sat_en_i)",
+    "detail": "4-state VCD match across outputs: acc_o, res_o, out_vld_o, carry_o, zero_o, neg_o, sat_o, observed",
+    "window": []
+  },
+  {
+    "suite": "blind",
+    "case": "opcode_mac",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(en_i,stall_i,clr_acc_i,in_vld_i,sat_en_i)",
+    "detail": "4-state VCD match across outputs: acc_o, res_o, out_vld_o, carry_o, zero_o, neg_o, sat_o, observed",
+    "window": []
+  },
+  {
+    "suite": "blind",
+    "case": "bypass_queue",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(en_i,clr_i,push_i,pop_i,bypass_en_i)",
+    "detail": "4-state VCD match across outputs: dout_o, dout_vld_o, empty_o, full_o, almost_full_o, count_o, rw_conflict_o, observed",
+    "window": []
+  },
+  {
+    "suite": "blind",
+    "case": "bypass_queue",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": false,
+    "params": {
+      "W": 4
+    },
+    "status": "SIM_PASS",
+    "scope": "control_xz(en_i,clr_i,push_i,pop_i,bypass_en_i)",
+    "detail": "4-state VCD match across outputs: dout_o, dout_vld_o, empty_o, full_o, almost_full_o, count_o, rw_conflict_o, observed",
+    "window": []
+  },
+  {
+    "suite": "blind",
+    "case": "bypass_queue",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": false,
+    "params": {
+      "W": 10
+    },
+    "status": "SIM_PASS",
+    "scope": "control_xz(en_i,clr_i,push_i,pop_i,bypass_en_i)",
+    "detail": "4-state VCD match across outputs: dout_o, dout_vld_o, empty_o, full_o, almost_full_o, count_o, rw_conflict_o, observed",
+    "window": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h3",
+    "repeat": 2,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(ce,wr_en,rd_en)",
+    "detail": "4-state VCD match across outputs: empty_o, full_o, dout",
+    "window": []
+  },
+  {
+    "suite": "blind",
+    "case": "pipeline_arithmetic",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "FAIL",
+    "scope": "control_xz(in_vld,stall_i,round_mode_i,sub_mode_i,sat_en_i)",
+    "detail": "Global earliest mismatch at t=2122000 on ['observed', 'out_data']: observed gold=0 vs cand=x",
+    "window": [
+      "t=2102000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=x, sub_mode_i=1, sat_en_i=0, op_a=010101010100, op_b=100010000111] | OUT(gold/cand)[observed:0/0, out_data:000000000000/000000000000]",
+      "t=2112000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=010101010100, op_b=100010000111] | OUT(gold/cand)[observed:0/0, out_data:000000000000/000000000000]",
+      "t=2122000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=010101010100, op_b=100010000111] | OUT(gold/cand)[observed:0/x*, out_data:110011001101/xxxxxxxxxxxx*] <-- FIRST_DIFF",
+      "t=2132000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=010101010100, op_b=100010000111] | OUT(gold/cand)[observed:0/0, out_data:111001100111/111001100111]"
+    ]
+  },
+  {
+    "suite": "blind",
+    "case": "pipeline_arithmetic",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": {
+      "W": 6
+    },
+    "status": "FAIL",
+    "scope": "control_xz(in_vld,stall_i,round_mode_i,sub_mode_i,sat_en_i)",
+    "detail": "Global earliest mismatch at t=2122000 on ['observed', 'out_data']: observed gold=0 vs cand=x",
+    "window": [
+      "t=2102000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=x, sub_mode_i=1, sat_en_i=0, op_a=010100, op_b=000111] | OUT(gold/cand)[observed:0/0, out_data:000000/000000]",
+      "t=2112000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=010100, op_b=000111] | OUT(gold/cand)[observed:0/0, out_data:000000/000000]",
+      "t=2122000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=010100, op_b=000111] | OUT(gold/cand)[observed:0/x*, out_data:001101/xxxxxx*] <-- FIRST_DIFF",
+      "t=2132000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=010100, op_b=000111] | OUT(gold/cand)[observed:0/0, out_data:000111/000111]"
+    ]
+  },
+  {
+    "suite": "blind",
+    "case": "pipeline_arithmetic",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": {
+      "W": 15
+    },
+    "status": "FAIL",
+    "scope": "control_xz(in_vld,stall_i,round_mode_i,sub_mode_i,sat_en_i)",
+    "detail": "Global earliest mismatch at t=2122000 on ['observed', 'out_data']: observed gold=1 vs cand=x",
+    "window": [
+      "t=2102000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=x, sub_mode_i=1, sat_en_i=0, op_a=101010101010100, op_b=000100010000111] | OUT(gold/cand)[observed:0/0, out_data:000000000000000/000000000000000]",
+      "t=2112000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=101010101010100, op_b=000100010000111] | OUT(gold/cand)[observed:0/0, out_data:000000000000000/000000000000000]",
+      "t=2122000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=101010101010100, op_b=000100010000111] | OUT(gold/cand)[observed:1/x*, out_data:100110011001101/xxxxxxxxxxxxxxx*] <-- FIRST_DIFF",
+      "t=2132000: IN[clk=1, rst_n=1, in_vld=1, stall_i=0, round_mode_i=1, sub_mode_i=1, sat_en_i=0, op_a=101010101010100, op_b=000100010000111] | OUT(gold/cand)[observed:0/0, out_data:010011001100111/010011001100111]"
+    ]
+  },
+  {
+    "suite": "blind",
+    "case": "pipeline_arithmetic",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": true,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(in_vld,stall_i,round_mode_i,sub_mode_i,sat_en_i)",
+    "detail": "4-state VCD match across outputs: out_vld, out_data, sat_flag, ovf_flag, observed",
+    "window": []
+  },
+  {
+    "suite": "blind",
+    "case": "pipeline_arithmetic",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": true,
+    "params": {
+      "W": 6
+    },
+    "status": "SIM_PASS",
+    "scope": "control_xz(in_vld,stall_i,round_mode_i,sub_mode_i,sat_en_i)",
+    "detail": "4-state VCD match across outputs: out_vld, out_data, sat_flag, ovf_flag, observed",
+    "window": []
+  },
+  {
+    "suite": "blind",
+    "case": "pipeline_arithmetic",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": true,
+    "params": {
+      "W": 15
+    },
+    "status": "SIM_PASS",
+    "scope": "control_xz(in_vld,stall_i,round_mode_i,sub_mode_i,sat_en_i)",
+    "detail": "4-state VCD match across outputs: out_vld, out_data, sat_flag, ovf_flag, observed",
+    "window": []
+  },
+  {
+    "suite": "blind",
+    "case": "protocol_arbiter",
+    "repeat": 1,
+    "variant": "V23P",
+    "gold": false,
+    "params": null,
+    "status": "SIM_PASS",
+    "scope": "control_xz(req_0,req_1,req_2,req_3,lock_0,lock_1,lock_2,lock_3,burst_0,burst_1,burst_2,burst_3,ready_i,prio_en_i)",
+    "detail": "4-state VCD match across outputs: grant_o, grant_id_o, grant_vld_o, locked_o, observed",
+    "window": []
+  },
+  {
+    "suite": "blind",
+    "case": "protocol_arbiter",
+    "repeat": 1,
+    "variant": "V23",
+    "gold": false,
+    "params": null,
+    "status": "FAIL",
+    "scope": "control_xz(req_0,req_1,req_2,req_3,lock_0,lock_1,lock_2,lock_3,burst_0,burst_1,burst_2,burst_3,ready_i,prio_en_i)",
+    "detail": "Global earliest mismatch at t=972000 on ['grant_id_o', 'grant_o', 'locked_o', 'observed']: grant_id_o gold=10 vs cand=x0",
+    "window": [
+      "t=952000: IN[clk=1, rst_n=1, req_0=0, req_1=0, req_2=0, req_3=0, lock_0=0, lock_1=0, lock_2=0, lock_3=0, burst_0=0, burst_1=0, burst_2=0, burst_3=0, ready_i=0, prio_en_i=0] | OUT(gold/cand)[grant_id_o:00/00, grant_o:0001/0001, locked_o:1/1, observed:1/1]",
+      "t=962000: IN[clk=1, rst_n=0, req_0=0, req_1=0, req_2=0, req_3=0, lock_0=0, lock_1=0, lock_2=0, lock_3=0, burst_0=0, burst_1=0, burst_2=0, burst_3=0, ready_i=0, prio_en_i=0] | OUT(gold/cand)[grant_id_o:00/00, grant_o:0000/0000, locked_o:0/0, observed:0/0]",
+      "t=972000: IN[clk=1, rst_n=1, req_0=x, req_1=0, req_2=1, req_3=0, lock_0=1, lock_1=0, lock_2=1, lock_3=0, burst_0=1, burst_1=0, burst_2=1, burst_3=0, ready_i=1, prio_en_i=0] | OUT(gold/cand)[grant_id_o:10/x0*, grant_o:0100/0x0x*, locked_o:1/x*, observed:1/x*] <-- FIRST_DIFF",
+      "t=982000: IN[clk=1, rst_n=1, req_0=0, req_1=0, req_2=1, req_3=0, lock_0=1, lock_1=0, lock_2=1, lock_3=0, burst_0=1, burst_1=0, burst_2=1, burst_3=0, ready_i=1, prio_en_i=0] | OUT(gold/cand)[grant_id_o:10/x0*, grant_o:0100/0x00*, locked_o:1/x*, observed:1/x*]"
+    ]
+  }
+]

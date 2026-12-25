@@ -12,7 +12,7 @@ from typing import Any
 
 from src.utils.config import AppConfig, load_config
 from src.utils.schemas import FailureClass, RTLProfile, SubcheckResult, VerificationStatus
-from src.utils.verilog_utils import audit_candidate_static
+from src.utils.verilog_utils import audit_candidate_static, find_nonsynth_4state_ops
 
 ALT_PARAM_HAZARD_RE = re.compile(
     r"(?:out of order|out of bounds|Setting\s+.+?\s+to undef|Range\s+.+?\s+select out of bounds|"
@@ -60,6 +60,25 @@ def run_l0_lint(
                 extra={"audit": audit, "flags": flags},
             ),
             fclass,
+        )
+
+    # 1b. Reject non-synthesizable 4-state equality / $isunknown operators introduced in candidate
+    gold_nonsynth = find_nonsynth_4state_ops(gold_text)
+    cand_nonsynth = find_nonsynth_4state_ops(cand_text)
+    if cand_nonsynth and not gold_nonsynth:
+        return (
+            SubcheckResult(
+                name="l0_lint",
+                status=VerificationStatus.FAIL.value,
+                proof_scope="l0_nonsynth_4state",
+                detail=(
+                    "Non-synthesizable 4-state operator (=== / !== / $isunknown) introduced in candidate RTL; "
+                    "preserve X/Z via synthesizable 2-state input/mode predicates instead"
+                ),
+                elapsed_s=round(time.monotonic() - t0, 3),
+                extra={"audit": audit, "nonsynth_ops": cand_nonsynth[:5]},
+            ),
+            FailureClass.SYNTAX_ERROR.value,
         )
 
     # 2. iverilog -g2012 -t null syntax probe

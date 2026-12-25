@@ -1,0 +1,107 @@
+[
+  {
+    "split": "rtlo_W / 3",
+    "inc": "rtlo_W / 2 + 1",
+    "area": 2024.526,
+    "delay": 465.83,
+    "score": 0.6453413923473698
+  },
+  {
+    "split": "rtlo_W / 3",
+    "inc": "rtlo_W / 2",
+    "area": 2094.484,
+    "delay": 431.52,
+    "score": 0.6416450011490551
+  },
+  {
+    "split": "rtlo_W / 3",
+    "inc": "rtlo_W / 2 - 1",
+    "area": 2024.792,
+    "delay": 465.83,
+    "score": 0.6453946178104312
+  },
+  {
+    "split": "rtlo_W / 3",
+    "inc": "rtlo_W * 2 / 3",
+    "area": 2058.84,
+    "delay": 438.89,
+    "score": 0.638313717412374
+  },
+  {
+    "split": "rtlo_W / 3",
+    "inc": "rtlo_W / 3",
+    "area": 2024.526,
+    "delay": 465.83,
+    "score": 0.6453413923473698
+  },
+  {
+    "split": "(rtlo_W + 2) / 3",
+    "inc": "rtlo_W / 2 + 1",
+    "area": 2030.378,
+    "delay": 488.78,
+    "score": 0.6583483504718042
+  },
+  {
+    "split": "(rtlo_W + 2) / 3",
+    "inc": "rtlo_W / 2",
+    "area": 2022.664,
+    "delay": 488.78,
+    "score": 0.6568048120430199
+  },
+  {
+    "split": "(rtlo_W + 2) / 3",
+    "inc": "rtlo_W / 2 - 1",
+    "area": 2025.856,
+    "delay": 488.78,
+    "score": 0.6574435175997583
+  },
+  {
+    "split": "(rtlo_W + 2) / 3",
+    "inc": "rtlo_W * 2 / 3",
+    "area": 2013.886,
+    "delay": 480.59,
+    "score": 0.6508245450471881
+  },
+  {
+    "split": "(rtlo_W + 2) / 3",
+    "inc": "rtlo_W / 3",
+    "area": 2021.866,
+    "delay": 488.78,
+    "score": 0.6566451356538354
+  },
+  {
+    "split": "rtlo_W / 4",
+    "inc": "rtlo_W / 2 + 1",
+    "area": 2066.022,
+    "delay": 481.31,
+    "score": 0.6616280612327248
+  },
+  {
+    "split": "rtlo_W / 4",
+    "inc": "rtlo_W / 2",
+    "area": 2072.672,
+    "delay": 481.84,
+    "score": 0.6632320345807947
+  },
+  {
+    "split": "rtlo_W / 4",
+    "inc": "rtlo_W / 2 - 1",
+    "area": 2070.81,
+    "delay": 483.85,
+    "score": 0.663896073152154
+  },
+  {
+    "split": "rtlo_W / 4",
+    "inc": "rtlo_W * 2 / 3",
+    "area": 2063.628,
+    "delay": 484.61,
+    "score": 0.6628509402652741
+  },
+  {
+    "split": "rtlo_W / 4",
+    "inc": "rtlo_W / 3",
+    "area": 2054.85,
+    "delay": 481.31,
+    "score": 0.6593925917841406
+  }
+]

@@ -11,6 +11,7 @@ import pytest
 from src.optimizer.patcher import apply_search_replace, parse_search_replace_strict
 from src.optimizer.prompts import build_generation_messages
 from src.synthesis.bottleneck import (
+    _classify_nangate45_gate,
     _find_dead_registers,
     _mine_rtlil_patterns,
     _parse_abc_critical_path,
@@ -334,3 +335,105 @@ def test_bounded_4state_fallback_depth_retains_proof(tmp_path: Path, monkeypatch
     assert sc.extra["target_depth"] == 12
     assert sc.extra["completed_depth"] == 10
     assert "target_k12_timeout" in sc.proof_scope
+
+
+def test_abc_path_stats_zeros_missing_cout_duplicates_and_groups() -> None:
+    # 1. Real zero values must be preserved (never skipped as falsy)
+    zero_log = """ABC: WireLoad = "none" Delay = 120.00 ps
+ABC: Path  0 --  1 : 0  1 pi A = 0.00 Df = 0.0 0.0 ps S = 0.0 ps Cin = 0.0 ff Cout = 0.0 ff
+ABC: Path  1 --  2 : 1  0 INV_X1 A = 0.00 Df = 60.0 0.0 ps S = 0.0 ps Cin = 0.0 ff Cout = 0.0 ff
+ABC: Path  2 --  3 : 2  2 NAND2_X1 A = 0.00 Df = 120.0 0.0 ps S = 10.0 ps Cin = 1.0 ff Cout = 4.0 ff
+ABC: Start-point = pi0 (\\in_a).  End-point = po0 (\\out_y).
+"""
+    crit_z = _parse_abc_critical_path(zero_log)
+    ps = crit_z["path_stats"]
+    assert ps["effective_stages"] == 2
+    assert ps["fanout"] == {"count": 2, "sum": 2, "mean": 1.0, "pvar": 1.0}
+    assert ps["slew_ps"] == {"count": 2, "sum": 10.0, "mean": 5.0, "pvar": 25.0}
+    assert ps["abc_cout_ff"] == {"count": 2, "sum": 4.0, "mean": 2.0, "pvar": 4.0}
+    assert ps["gate_groups"]["BUF/INV"] == 1
+    assert ps["gate_groups"]["NAND/NOR"] == 1
+
+    # 2. Missing Cout & partial Cout return exact sample counts and None when absent (no NaN)
+    nocout_log = """ABC: WireLoad = "none" Delay = 200.00 ps
+ABC: Path  0 --  1 : 0  1 pi A = 0.00 Df = 1.0 0.0 ps S = 1.0 ps
+ABC: Path  1 --  2 : 1  3 AOI21_X2 A = 1.00 Df = 100.0 0.0 ps S = 20.0 ps
+ABC: Path  2 --  3 : 2  1 MUX2_X1 A = 1.00 Df = 200.0 0.0 ps S = 40.0 ps
+ABC: Start-point = pi1 (\\x).  End-point = po1 (\\y).
+"""
+    ps_no = _parse_abc_critical_path(nocout_log)["path_stats"]
+    assert ps_no["effective_stages"] == 2
+    assert ps_no["abc_cout_ff"] == {"count": 0, "sum": None, "mean": None, "pvar": None}
+    assert ps_no["fanout"] == {"count": 2, "sum": 4, "mean": 2.0, "pvar": 1.0}
+    assert ps_no["slew_ps"] == {"count": 2, "sum": 60.0, "mean": 30.0, "pvar": 100.0}
+
+    partial_cout_log = """ABC: WireLoad = "none" Delay = 200.00 ps
+ABC: Path  0 --  1 : 0  1 pi A = 0.00 Df = 1.0 0.0 ps S = 1.0 ps
+ABC: Path  1 --  2 : 1  3 XNOR2_X1 A = 1.00 Df = 100.0 0.0 ps S = 20.0 ps Cout = 8.0 ff
+ABC: Path  2 --  3 : 2  1 FA_X1 A = 1.00 Df = 200.0 0.0 ps S = 40.0 ps
+ABC: Start-point = pi1 (\\x).  End-point = po1 (\\y).
+"""
+    ps_part = _parse_abc_critical_path(partial_cout_log)["path_stats"]
+    assert ps_part["abc_cout_ff"] == {"count": 1, "sum": 8.0, "mean": 8.0, "pvar": 0.0}
+    assert ps_part["gate_groups"]["XOR/XNOR"] == 1
+    assert ps_part["gate_groups"]["other"] == 1
+
+    # 3. Incomplete / empty logs return safe zero/None stats
+    ps_empty = _parse_abc_critical_path("ABC: WireLoad = \"none\" Delay = 999.00 ps\n")["path_stats"]
+    assert ps_empty["effective_stages"] == 0
+    assert ps_empty["fanout"] == {"count": 0, "sum": None, "mean": None, "pvar": None}
+    assert ps_empty["slew_ps"] == {"count": 0, "sum": None, "mean": None, "pvar": None}
+    assert ps_empty["abc_cout_ff"] == {"count": 0, "sum": None, "mean": None, "pvar": None}
+
+    # 4. Duplicate endpoints across multiple complete blocks pick max-delay block atomically
+    dup_log = """ABC: WireLoad = "none" Delay = 150.00 ps
+ABC: Path  0 --  1 : 0  1 pi A = 0.00 Df = 1.0 0.0 ps S = 1.0 ps
+ABC: Path  1 --  2 : 1  9 BUF_X4 A = 1.00 Df = 150.0 0.0 ps S = 10.0 ps Cout = 2.0 ff
+ABC: Start-point = pi1 (\\s).  End-point = po1 (\\e).
+ABC: WireLoad = "none" Delay = 400.00 ps
+ABC: Path  0 --  1 : 0  1 pi A = 0.00 Df = 1.0 0.0 ps S = 1.0 ps
+ABC: Path  1 --  2 : 1  2 OAI22_X1 A = 1.00 Df = 200.0 0.0 ps S = 30.0 ps Cout = 6.0 ff
+ABC: Path  2 --  3 : 2  4 XOR2_X1 A = 1.00 Df = 400.0 0.0 ps S = 50.0 ps Cout = 10.0 ff
+ABC: Start-point = pi1 (\\s).  End-point = po1 (\\e).
+ABC: WireLoad = "none" Delay = 900.00 ps
+ABC: Path  0 --  1 : 0  1 pi A = 0.00 Df = 1.0 0.0 ps S = 1.0 ps
+ABC: Path  1 --  2 : 1  7 AND2_X1 A = 1.00 Df = 900.0 0.0 ps S = 99.0 ps Cout = 99.0 ff
+"""
+    crit_dup = _parse_abc_critical_path(dup_log)
+    assert crit_dup["all_gates"] == ["OAI22_X1", "XOR2_X1"]
+    assert crit_dup["path_stats"]["effective_stages"] == 2
+    assert crit_dup["path_stats"]["fanout"] == {"count": 2, "sum": 6, "mean": 3.0, "pvar": 1.0}
+    assert crit_dup["path_stats"]["abc_cout_ff"] == {"count": 2, "sum": 16.0, "mean": 8.0, "pvar": 4.0}
+    assert crit_dup["path_stats"]["gate_groups"] == {
+        "NAND/NOR": 0,
+        "AOI/OAI": 1,
+        "XOR/XNOR": 1,
+        "MUX": 0,
+        "BUF/INV": 0,
+        "other": 0,
+    }
+
+    # 5. All 6 Nangate45 gate groups
+    assert _classify_nangate45_gate("NOR3_X4") == "NAND/NOR"
+    assert _classify_nangate45_gate("NAND4_X1") == "NAND/NOR"
+    assert _classify_nangate45_gate("AOI211_X2") == "AOI/OAI"
+    assert _classify_nangate45_gate("OAI22_X1") == "AOI/OAI"
+    assert _classify_nangate45_gate("XOR2_X1") == "XOR/XNOR"
+    assert _classify_nangate45_gate("XNOR2_X2") == "XOR/XNOR"
+    assert _classify_nangate45_gate("MUX2_X1") == "MUX"
+    assert _classify_nangate45_gate("BUF_X4") == "BUF/INV"
+    assert _classify_nangate45_gate("INV_X1") == "BUF/INV"
+    assert _classify_nangate45_gate("CLKBUF_X2") == "BUF/INV"
+    assert _classify_nangate45_gate("AND2_X1") == "other"
+    assert _classify_nangate45_gate("OR3_X1") == "other"
+
+    # 6. Cross-check archived case6 Gold log (if present)
+    c6_log = REPO_ROOT / "output/v23p_live_xz/public/1/V23P/case6/baseline_synth/gold.log"
+    if c6_log.is_file():
+        c6_crit = _parse_abc_critical_path(c6_log.read_text(encoding="utf-8", errors="replace"))
+        c6_ps = c6_crit["path_stats"]
+        assert c6_ps["effective_stages"] == 5
+        assert c6_ps["fanout"] == {"count": 5, "sum": 27, "mean": 5.4, "pvar": 8.24}
+        assert c6_ps["abc_cout_ff"] == {"count": 5, "sum": 64.4, "mean": 12.88, "pvar": 15.342}
+        assert c6_ps["slew_ps"] == {"count": 5, "sum": 179.1, "mean": 35.82, "pvar": 209.654}
+

@@ -9,26 +9,11 @@ from src.optimizer.playbook import select_playbook_cards
 from src.optimizer.strategy import STRATEGY_DESCRIPTIONS
 
 
-SYSTEM_PROMPT = """You are a senior digital IC / RTL micro-architecture optimization engineer targeting Yosys + ABC + Nangate45 standard-cell synthesis.
-
-Optimization Objective (lower is better):
-  J = 0.5 * (Area / Base_Area) + 0.3 * (Delay / Base_Delay)
-  (Every -10% Area gives dJ = -0.050; every -10% Delay gives dJ = -0.030.)
-
-ARCHITECTURAL FREEDOM (ENCOURAGED):
-- As long as ALL externally observable ports are 100% cycle-accurate and 4-state ('0'/'1'/'x'/'z') equivalent to Gold on EVERY cycle, you are STRONGLY ENCOURAGED to boldly refactor internal state encodings, flip-flop counts/widths, storage topologies (e.g. shift-register stacks, pre-summed pipeline registers), arithmetic prefix/carry-select topologies, and internal resets on registers strictly protected by downstream reset/valid logic.
-- A rigorous backend formal equivalence verifier (Yosys SAT / SBY / EQY) will verify every candidate and reject any mismatch—so aim for high-impact micro-architectural wins rather than cosmetic rewrites.
-- For tunable block/split widths (e.g. carry-select chunk width), you may optionally define an internal `localparam integer OPT_BLK = ...;` or `localparam integer OPT_SPLIT = ...;` (never modify top-level `parameter` ports).
-
-HARD ENGINEERING RULES (violation = immediate rejection):
-1. Preserve 100% cycle-accurate and 4-state ('0'/'1'/'x'/'z') external port equivalence to the original Gold RTL.
-   - NEVER alter observable Gold quirks, edge-case outputs, or reset values of externally observable outputs.
-   - NEVER use non-synthesizable `=== 1'bx` / `!== 1'bx` checks in RTL; instead derive an explicit 2-state boolean `is_invalid` flag from the inputs and write `is_invalid ? {W{1'bx}} : fast_result`.
-2. Preserve the EXACT top module name, port list order, directions, widths, signedness, and parameter names + default values.
-   - Parameterized designs MUST stay genuinely parameterized (never hardcode default widths).
-3. Produce CLEAN, READABLE RTL Verilog/SystemVerilog ONLY.
-   - NEVER emit flattened gate-level/AIG netlists, Yosys internal cells ($_AND_, $_MUX_), or auto-generated _123_ wire dumps.
-4. Keep external observable latency and handshake timing identical on EVERY cycle.
+SYSTEM_PROMPT = """Optimize synthesizable RTL for Yosys + ABC, Nangate45.
+Minimize J = 0.5*Area/Base_Area + 0.3*Delay/Base_Delay. Each 1% area cost needs >1.67% delay reduction. Prefer sharing and short control paths. Avoid speculative duplication with small delay gains.
+Structural changes are STRONGLY ENCOURAGED. Consider precomputation, factoring logic, arithmetic partitioning, and fewer registers. Use internal localparam integer OPT_BLK or OPT_SPLIT if useful.
+Emit ONLY readable Verilog/SystemVerilog in the requested format. Keep the exact module name, ordered port signatures, parameterized widths and defaults. No mapped netlists or internal Yosys cells.
+Match Gold outputs every cycle including latency, holds, priorities, omitted resets and X/Z behavior. Keep the exact reset, enable and direction predicates. A false if-test also includes X/Z, so inverting a condition and swapping branches can change behavior. Use direct wiring for delayed controls to preserve Z. Never detect X/Z using non-synthesizable RTL.
 """
 
 
@@ -40,11 +25,35 @@ For equal unsigned operands explicitly zero extended to W+1, (A & B) + (A | B) c
 Do not change the extension. Return exact SEARCH/REPLACE blocks only, one line for one line."""
 
 
-def build_local_messages(parent: str, ports: list[str], target: str) -> list[dict[str, str]]:
+def _format_negative_constraints(constraints: list[str] | None) -> str:
+    if not constraints:
+        return ""
+    items: list[str] = []
+    for raw in constraints:
+        s = str(raw).strip()
+        if s and s not in items:
+            items.append(s)
+        if len(items) >= 4:
+            break
+    if not items:
+        return ""
+    return "\n## Learned In-Task 4-State Prohibitions (Strictly Obey)\n" + "\n".join(
+        f"- {c}" for c in items
+    ) + "\n"
+
+
+def build_local_messages(
+    parent: str,
+    ports: list[str],
+    target: str,
+    negative_constraints: list[str] | None = None,
+) -> list[dict[str, str]]:
+    neg_section = _format_negative_constraints(negative_constraints)
     return [{"role": "system", "content": LOCAL_SYSTEM},
             {"role": "user", "content": (
-                f"Previous control failures on {ports}. Objective: {target}. "
-                "Use this format:\n<<<<<<< SEARCH\nold line\n=======\nnew line\n>>>>>>> REPLACE\n"
+                f"Previous control failures on {ports}. Objective: {target}."
+                + (f"\n{neg_section.strip()}" if neg_section else "")
+                + "\nUse this format:\n<<<<<<< SEARCH\nold line\n=======\nnew line\n>>>>>>> REPLACE\n"
                 + parent)}]
 
 
@@ -60,6 +69,7 @@ def build_generation_messages(
     playbook_cards: list[str] | None = None,
     extra_directive: str = "",
     edit_mode: str = "full",
+    negative_constraints: list[str] | None = None,
 ) -> list[dict[str, str]]:
     """Construct cache-friendly [system, user] messages with bottleneck ledger, playbook & history."""
     strat_desc = STRATEGY_DESCRIPTIONS.get(strategy_name, strategy_name)
@@ -92,6 +102,8 @@ def build_generation_messages(
     directive_section = ""
     if extra_directive:
         directive_section = f"\n## Mandatory Round Directive\n{extra_directive.strip()}\n"
+
+    neg_section = _format_negative_constraints(negative_constraints)
 
     guard_json = json.dumps(guardrails, ensure_ascii=False, separators=(",", ":"))
     bn_json = json.dumps(parent_bottleneck, ensure_ascii=False, separators=(",", ":"))
@@ -139,7 +151,7 @@ Do NOT write any prose, explanations, or extra text outside the `PLAN:` block an
 
 ## Round {round_idx} Target Strategy: `{strategy_name}`
 {strat_desc}
-{directive_section}
+{directive_section}{neg_section}
 ## Current Parent RTL
 ```verilog
 {parent_rtl.strip()}
@@ -159,9 +171,11 @@ def build_patch_repair_messages(
     failure_class: str,
     counterexample_text: str,
     repair_attempt: int,
+    negative_constraints: list[str] | None = None,
 ) -> list[dict[str, str]]:
     """Construct compact Gold-anchored SEARCH/REPLACE repair prompt to prevent blind guessing."""
     guard_json = json.dumps(guardrails, ensure_ascii=False, separators=(",", ":"))
+    neg_section = _format_negative_constraints(negative_constraints)
     user_content = f"""## Semantic Guardrails
 {guard_json}
 
@@ -170,7 +184,7 @@ Failure class: `{failure_class}`
 ```text
 {counterexample_text}
 ```
-
+{neg_section}
 ## Immutable Gold RTL (Ground-Truth Specification — Behavior Must Match 100%)
 ```verilog
 {gold_rtl.strip()}
@@ -183,7 +197,7 @@ Failure class: `{failure_class}`
 
 INSTRUCTIONS (STRICT):
 - Compare the Failing Candidate RTL directly against the Immutable Gold RTL using the counterexample above.
-- Fix the bug minimally while KEEPING the candidate's micro-architectural optimization (e.g. for 4-state `'x` mismatches on a mux/carry-select datapath, explicitly gate the invalid condition with `is_invalid ? {{W{{1'bx}}}} : fast_result` instead of reverting to a slow ripple adder).
+- Fix the bug minimally while KEEPING the candidate's micro-architectural optimization (e.g. for 4-state `'x` mismatches on a mux/carry-select datapath, explicitly gate the invalid condition with `is_invalid ? {{W{{1'bx}}}} : fast_result` instead of reverting to a slow ripple adder; derive is_invalid from synthesizable 2-state input/mode predicates; NEVER use ===, !==, or $isunknown).
 - Do NOT write lengthy analysis, guesses, or trial derivations.
 - Output AT MOST 1 short sentence naming the exact root cause, followed immediately by one or more exact SEARCH/REPLACE blocks (do NOT rewrite unchanged code):
 

@@ -31,6 +31,8 @@ class AgentState(TypedDict, total=False):
     control_streak: int
     control_hash: str
     control_ports: list[str]
+    xz_negative_constraints: list[str]
+    parent_sampling_trace: dict[str, Any] | None
     local_pending: bool
     local_used: bool
     local_mode: bool

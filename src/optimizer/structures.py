@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 
+from src.utils.seq_splitter import rewrite_reset_trim
 from src.utils.verilog_utils import extract_module_header, strip_comments
 from src.verifier.l1_formal import _run_yosys_sat_script
 
@@ -22,6 +23,12 @@ def available_plans(ir: dict, passed: set[str], tried: set[str]) -> list[str]:
                 plans.append("presum_blocks")
                 if {"presum_trim", "presum_blocks"} <= passed:
                     plans.append("presum_blocks_trim")
+    if ir.get("kind") == "cmp_sub_pair":
+        plans = ["cmp_sub_fuse"]
+    if ir.get("kind") == "reset_trim":
+        plans = ["reset_trim"]
+        if "reset_trim" in passed and ir.get("has_sync_clear"):
+            plans.append("reset_trim_noclr")
     return [name for name in plans if name not in tried]
 
 
@@ -144,7 +151,7 @@ def _block_functions():
     return """    // Widths are local to a lane, including when module parameters change.
     localparam integer rtlo_L = (rtlo_W >= 6) ? (rtlo_W / 3) : 1;
     localparam integer rtlo_H = (rtlo_W >= 6) ? (rtlo_W - 2*rtlo_L) : 1;
-    localparam integer rtlo_K = (rtlo_W >= 4) ? (rtlo_W / 2 + 1) : 1;
+    localparam integer rtlo_K = (rtlo_W >= 4) ? (rtlo_W * 2 / 3) : 1;
 """
 
 
@@ -235,14 +242,125 @@ def _presum(text, profile, ir, plan):
     if not trim:
         lines.append("        end")
     valid = ir["valid"]
+    # A bitwise OR turns a high-impedance enable into X. Shift by wiring.
+    next_valid = ir["enable"] if n == 2 else f"{{rtlo_valid[{n-3}:0], {ir['enable']}}}"
     lines += ["    end", "", "    // Commit an entire transaction only when its delayed enable arrives.",
               f"    {event} begin", f"        if ({cond}) begin", "            rtlo_valid <= 'd0;",
               f"            {valid} <= 1'b0;", "            rtlo_result <= 'd0;", "        end else begin",
-              f"            rtlo_valid <= (rtlo_valid << 1) | {ir['enable']};",
+              f"            rtlo_valid <= {next_valid};",
               f"            {valid} <= rtlo_valid[{n-2}];",
               f"            if (rtlo_valid[{n-2}]) rtlo_result <= {concat};",
               "        end", "    end", "endmodule", ""]
     return "\n".join(lines)
+
+
+def _cmp_sub_pair(text, ir, plan, work, cfg):
+    work.mkdir(parents=True, exist_ok=True)
+    cmp_expr_map = {
+        "ge": lambda s: f"~{s}[{{w}}]",
+        "lt": lambda s: f"{s}[{{w}}]",
+        "gt": lambda s: f"(~{s}[{{w}}]) & (|{s}[{{w}}-1:0])",
+        "le": lambda s: f"{s}[{{w}}] | (~(|{s}[{{w}}-1:0]))",
+    }
+    op_sym = {"ge": ">=", "lt": "<", "gt": ">", "le": "<="}
+    clean = strip_comments(text)
+    replacements = []
+    for i, p in enumerate(ir["pairs"]):
+        w = p["width"]
+        op = op_sym[p["cmp_op"]]
+        rev_check = ""
+        if p.get("rev_name"):
+            rev_check = (
+                f"    wire [{w-1}:0] ref_rev = b - a;\n"
+                f"    wire [{w-1}:0] opt_rev = (~diff) + {w}'d1;\n"
+                f"    wire bad_rev = (opt_rev != ref_rev);\n"
+            )
+            bad_expr = "bad_cmp | bad_sub | bad_rev"
+        else:
+            bad_expr = "bad_cmp | bad_sub"
+        opt_cmp_expr = {
+            "ge": "~borrow",
+            "lt": "borrow",
+            "gt": "(~borrow) & (|diff)",
+            "le": "borrow | (~(|diff))",
+        }[p["cmp_op"]]
+        stage_dir = work / f"pair_{i}"
+        stage_dir.mkdir(parents=True, exist_ok=True)
+        (stage_dir / "stage.sv").write_text(
+            f"""module stage(input [{w-1}:0] a, input [{w-1}:0] b, output bad);
+    wire [{w}:0] s = {{1'b0, a}} - {{1'b0, b}};
+    wire borrow = s[{w}];
+    wire [{w-1}:0] diff = s[{w-1}:0];
+    wire bad_cmp = (({opt_cmp_expr}) != (a {op} b));
+    wire bad_sub = (diff != (a - b));
+{rev_check}    assign bad = {bad_expr};
+endmodule
+""",
+            encoding="utf-8",
+            newline="\n",
+        )
+        check = _run_yosys_sat_script(
+            "read_verilog -sv stage.sv\nprep -top stage\nsat -verify -prove bad 0 -show-inputs stage\n",
+            stage_dir,
+            "unit_sat",
+            "2state_cmp_sub",
+            "PROVEN",
+            min(10, cfg.l1_formal_timeout_s),
+            cfg.yosys_bin,
+        )
+        (stage_dir / "proof.json").write_text(json.dumps(check.to_dict(), indent=2), encoding="utf-8")
+        if check.status != "PROVEN":
+            raise ValueError("local cmp_sub_pair SAT: " + check.status)
+
+        sub_sig = f"rtlo_sub_{i}"
+        decl_line = f"wire [{w}:0] {sub_sig} = {{1'b0, {p['a']}}} - {{1'b0, {p['b']}}};\n"
+        targets = [
+            (p["cmp_name"], cmp_expr_map[p["cmp_op"]](sub_sig).format(w=w)),
+            (p["sub_name"], f"{sub_sig}[{w-1}:0]"),
+        ]
+        if p.get("rev_name"):
+            targets.append((p["rev_name"], f"(~{sub_sig}[{w-1}:0]) + {w}'d1"))
+
+        matched_spans = []
+        for tname, new_rhs in targets:
+            esc = re.escape(tname)
+            pat = re.compile(
+                rf"(?P<prefix>\bassign\s+{esc}\s*=\s*|\b(?:wire|logic)\s+(?:\[[^\]]+\]\s*)?{esc}\s*=\s*)[^;]+;"
+            )
+            hits = list(pat.finditer(clean))
+            if len(hits) != 1:
+                raise ValueError(f"non-unique driver for {tname}")
+            m = hits[0]
+            matched_spans.append((m.start(), m.end(), f"{m.group('prefix')}{new_rhs};"))
+        earliest_start = min(s for s, _, _ in matched_spans)
+        # Insert declaration immediately before earliest matched statement of this pair
+        for s, e, rep in matched_spans:
+            if s == earliest_start:
+                replacements.append((s, e, decl_line + "    " + rep))
+            else:
+                replacements.append((s, e, rep))
+
+    out = clean
+    for s, e, rep in sorted(replacements, key=lambda x: x[0], reverse=True):
+        out = out[:s] + rep + out[e:]
+    return out
+
+
+def _reset_trim(text, profile, ir, plan):
+    clean = strip_comments(text)
+    out = rewrite_reset_trim(
+        text,
+        ir["clk"],
+        bool(ir["posedge"]),
+        ir["rst"],
+        bool(ir["active_high"]),
+        bool(ir["is_async"]),
+        set(ir["trim_regs"]),
+        drop_sync_clear=(plan == "reset_trim_noclr"),
+    )
+    if out == clean:
+        raise ValueError("reset_trim produced no change")
+    return out
 
 
 def emit_structure(text: str, profile, plan: str, work: Path, cfg) -> str:
@@ -251,4 +369,8 @@ def emit_structure(text: str, profile, plan: str, work: Path, cfg) -> str:
         return _restore(text, ir, plan, work, cfg)
     if ir.get("kind") == "presum" and plan in {"presum_reset", "presum_trim", "presum_blocks", "presum_blocks_trim"}:
         return _presum(text, profile, ir, plan)
+    if ir.get("kind") == "cmp_sub_pair" and plan == "cmp_sub_fuse":
+        return _cmp_sub_pair(text, ir, plan, work, cfg)
+    if ir.get("kind") == "reset_trim" and plan in {"reset_trim", "reset_trim_noclr"}:
+        return _reset_trim(text, profile, ir, plan)
     raise ValueError("unsupported structure")

@@ -18,7 +18,7 @@ from src.verifier.counterexample import extract_counterexample
 from src.verifier.l0_lint import run_l0_lint
 from src.verifier.l1_formal import run_l1_formal
 from src.verifier.l2_sim import run_l2_simulation
-from src.verifier.sync_reset_guard import has_explicit_reset_else_guard, run_sync_reset_xz_guard
+from src.verifier.sync_reset_guard import needs_xz_guard, run_sync_reset_xz_guard
 
 
 def aggregate_verification_status(
@@ -87,7 +87,8 @@ def aggregate_verification_status(
             return VerificationStatus.SIM_PASS.value, "sim_async_guard_unresolved", guard.detail
         return guard.status, guard.proof_scope, guard.detail
     if guard and not has_proven and not any(
-        sc.name != guard.name and sc.status == "BOUNDED_PASS" for sc in equiv_vals
+        sc.name not in {guard.name, "l1_seq_xprop"} and sc.status == "BOUNDED_PASS"
+        for sc in equiv_vals
     ):
         if has_sim_pass:
             return VerificationStatus.SIM_PASS.value, "sim_only_async_guard_passed", "No datapath proof"
@@ -130,7 +131,7 @@ def plan_after_l1(status: str, profile: RTLProfile, gold: Path, cand: Path,
         return "full", risks
     if risks:
         return "fast", risks
-    if has_explicit_reset_else_guard(gold_text, profile):
+    if needs_xz_guard(gold_text, profile):
         return "sync_reset_guard", ()
     return "done", ()
 
@@ -156,9 +157,7 @@ def run_planned_l2(gold, cand, profile, work, mode, risks, cfg, *, tb_path=None,
                                seed=seed, random_cycles=random_cycles, config=cfg)
     result.extra.update(required=True, mode="full", risks=list(risks), random_cycles=random_cycles)
     checks["l2_sim"] = result
-    if result.status == "SIM_PASS" and has_explicit_reset_else_guard(
-        gold.read_text(encoding="utf-8-sig"), profile
-    ):
+    if result.status == "SIM_PASS" and profile.is_sequential:
         guard = run_sync_reset_xz_guard(gold, cand, profile, work / "sync_reset_xz", cfg, params)
         if guard is not None:
             checks[guard.name] = guard

@@ -10,6 +10,7 @@ from typing import Any, Callable
 
 from src.utils.cache import ResultCache
 from src.utils.config import AppConfig, REPO_ROOT, load_config
+from src.utils.rtl_analyzer import analyze_rtl
 from src.utils.schemas import (
     EliteCandidate,
     FinalVerdict,
@@ -17,7 +18,12 @@ from src.utils.schemas import (
     VerificationStatus,
 )
 from src.verifier.l0_lint import parameter_proposals, probe_parameter_set, run_l0_lint
-from src.verifier.l1_formal import run_eqy_check, run_l1_formal
+from src.verifier.l1_formal import (
+    EQY_PARTITION_COLLISION_MARKERS,
+    run_comb_xprop_check,
+    run_eqy_check,
+    run_l1_formal,
+)
 from src.verifier.l2_sim import run_l2_simulation
 from src.verifier.pipeline import aggregate_verification_status
 from src.verifier.sync_reset_guard import run_sync_reset_xz_guard
@@ -29,6 +35,8 @@ def _verify_public_via_unified_eval(
     cand_rtl: Path,
     work_dir: Path,
     config: AppConfig,
+    gold_path: Path | None = None,
+    profile: RTLProfile | None = None,
 ) -> tuple[bool, str, str, dict[str, Any]]:
     """Run independent unified_eval.py --formal --eqy --tb-mode both --strict-exit on a public case."""
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -95,6 +103,46 @@ def _verify_public_via_unified_eval(
         formal_sub = case_row.get("formal", {}).get("detail", "")
         sim_sub = case_row.get("sim", {}).get("detail", "")
         return True, VerificationStatus.PROVEN.value, f"unified_eval({formal_sub}; {sim_sub})", case_row
+
+    if not disqualified and case_row.get("sim", {}).get("status") == "PASS":
+        formal_subchecks = case_row.get("formal", {}).get("subchecks", {})
+        eqy_info = formal_subchecks.get("eqy") or {}
+        eqy_detail = str(eqy_info.get("detail", ""))
+        other_formal = {k: v for k, v in formal_subchecks.items() if k != "eqy"}
+        if (
+            eqy_info.get("status") == "ERROR"
+            and any(marker in eqy_detail for marker in EQY_PARTITION_COLLISION_MARKERS)
+            and other_formal
+            and all(v.get("status") == "PASS" for v in other_formal.values())
+        ):
+            g_path = gold_path or (Path(case_row["gold_rtl"]) if case_row.get("gold_rtl") else None)
+            prof = profile
+            if prof is None and g_path is not None and g_path.is_file():
+                prof = analyze_rtl(g_path, config=config)[0]
+            if g_path is not None and prof is not None:
+                eqy_fb = run_eqy_check(
+                    g_path,
+                    cand_rtl,
+                    prof,
+                    work_dir / "eqy_flattened_fallback",
+                    timeout=config.final_verify_timeout_s,
+                    config=config,
+                    flatten=True,
+                )
+                case_row.setdefault("subchecks", {})["eqy_flattened_fallback"] = eqy_fb.to_dict()
+                if eqy_fb.status == VerificationStatus.PROVEN.value:
+                    formal_sub = str(case_row.get("formal", {}).get("detail", "")).replace(
+                        "eqy:ERROR", "eqy:PASS(flattened)"
+                    )
+                    sim_sub = case_row.get("sim", {}).get("detail", "")
+                    return True, VerificationStatus.PROVEN.value, f"unified_eval({formal_sub}; {sim_sub})", case_row
+                if eqy_fb.status == VerificationStatus.FAIL.value:
+                    return (
+                        False,
+                        VerificationStatus.FAIL.value,
+                        "unified_eval_failed(verdict=FAIL,eqy_flattened=FAIL)",
+                        case_row,
+                    )
 
     st = VerificationStatus.FAIL.value if (case_verdict in {"FAIL", "DISQUALIFIED"} or disqualified) else case_verdict
     return False, st, f"unified_eval_failed(verdict={case_verdict},flags={audit_flags})", case_row
@@ -222,8 +270,8 @@ def check_candidate_parameters(gold: Path, cand: Path, profile: RTLProfile, work
                 guard = run_sync_reset_xz_guard(
                     gold, cand, profile, work / f"alt_{i}" / "sync_reset_xz", cfg, params
                 )
-                if guard and guard.status == "FAIL":
-                    status, scope, detail = "FAIL", guard.proof_scope, guard.detail
+                if guard and guard.status != "SIM_PASS":
+                    status, scope, detail = guard.status, guard.proof_scope, guard.detail
         results.append(dict(params=params, status=status, scope=scope, detail=detail))
         if status == "FAIL":
             break
@@ -272,7 +320,7 @@ def run_final_verification(
             ok, v_status, scope, info = custom_judge(cand, cand_work)
         elif is_public_manifest_case and case_id:
             ok, v_status, scope, info = _verify_public_via_unified_eval(
-                case_id, Path(cand.rtl_path), cand_work, cfg
+                case_id, Path(cand.rtl_path), cand_work, cfg, gold_path=gold_path, profile=profile
             )
         else:
             ok, v_status, scope, info = _verify_unknown_circuit_strict(
@@ -285,8 +333,21 @@ def run_final_verification(
             )
             if guard:
                 info.setdefault("subchecks", {})[guard.name] = guard.to_dict()
-                if guard.status == "FAIL":
-                    ok, v_status, scope = False, "FAIL", guard.proof_scope
+                if guard.status != "SIM_PASS":
+                    ok, v_status, scope = False, guard.status, guard.proof_scope
+
+        if ok and custom_judge is None and not profile.is_sequential and profile.has_4state_literals:
+            xprop_res = run_comb_xprop_check(
+                gold_path,
+                Path(cand.rtl_path),
+                profile,
+                cand_work / "comb_xprop",
+                timeout=max(4, min(10, cfg.l1_formal_timeout_s // 2)),
+                yosys_bin=cfg.yosys_bin,
+            )
+            info.setdefault("subchecks", {})[xprop_res.name] = xprop_res.to_dict()
+            if xprop_res.status == VerificationStatus.FAIL.value:
+                ok, v_status, scope = False, VerificationStatus.FAIL.value, xprop_res.proof_scope
 
         alt_results = []
         if ok and profile.params and custom_judge is None:

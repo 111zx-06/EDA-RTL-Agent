@@ -93,6 +93,9 @@ class AppConfig:
     # Search & sweep controls (v2.1)
     init_beam_k: int = 2
     enable_param_sweep: bool = True
+    enable_parent_sampling: bool = False
+    parent_sampling_temperature: float = 1.0
+    parent_sampling_seed: int = 42
     # B: correctness fixes, C: deterministic structures, D: proof/search scheduling.
     agent_variant: str = "D"
     structures_only: bool = False
@@ -147,6 +150,20 @@ def load_config(env_file: Path | None = None) -> AppConfig:
     base_effort = os.getenv("DEEPSEEK_REASONING_EFFORT", "none").strip().lower()
     explore_effort = os.getenv("DEEPSEEK_EXPLORE_REASONING_EFFORT", "none").strip().lower()
     init_beam_k = max(1, int(os.getenv("INIT_BEAM_K", "2")))
+    enable_parent_sampling = os.getenv("ENABLE_PARENT_SAMPLING", "0").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+    try:
+        parent_sampling_temperature = float(os.getenv("PARENT_SAMPLING_TEMPERATURE", "1.0"))
+    except ValueError:
+        parent_sampling_temperature = 1.0
+    try:
+        parent_sampling_seed = int(os.getenv("PARENT_SAMPLING_SEED", "42"))
+    except ValueError:
+        parent_sampling_seed = 42
 
     cfg = AppConfig(
         techlib=Path(techlib_raw),
@@ -168,5 +185,8 @@ def load_config(env_file: Path | None = None) -> AppConfig:
         deepseek_explore_reasoning_effort=explore_effort or "none",
         deepseek_patch_reasoning_effort="none",
         init_beam_k=init_beam_k,
+        enable_parent_sampling=enable_parent_sampling,
+        parent_sampling_temperature=parent_sampling_temperature,
+        parent_sampling_seed=parent_sampling_seed,
     )
     return cfg

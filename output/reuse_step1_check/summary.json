@@ -1,0 +1,338 @@
+{
+  "logs_checked": 28,
+  "legacy_mismatches": [],
+  "first_repeat_designs": 16,
+  "first_repeat_total_gates": 247,
+  "first_repeat_rtltimer_5_covered": 37,
+  "first_repeat_rtltimer_5_pct": 14.98,
+  "first_repeat_nangate45_groups": {
+    "NAND/NOR": 32,
+    "AOI/OAI": 150,
+    "XOR/XNOR": 22,
+    "MUX": 17,
+    "BUF/INV": 11,
+    "other": 15
+  },
+  "first_repeat_named_5_groups_covered": 232,
+  "first_repeat_named_5_groups_pct": 93.93,
+  "first_repeat_feature_ranges": {
+    "fanout_mean": [
+      1.7,
+      5.4
+    ],
+    "slew_mean": [
+      12.325,
+      41.782
+    ],
+    "cout_mean": [
+      5.14,
+      14.8
+    ]
+  },
+  "first_repeat_rows": [
+    {
+      "suite": "blind",
+      "case": "bypass_queue",
+      "area_um2": 576.422,
+      "delay_ps": 341.95,
+      "stages": 5,
+      "fanout_mean": 3.8,
+      "fanout_pvar": 6.16,
+      "slew_mean": 30.28,
+      "cout_mean": 11.62,
+      "gate_groups": {
+        "NAND/NOR": 1,
+        "AOI/OAI": 1,
+        "XOR/XNOR": 0,
+        "MUX": 1,
+        "BUF/INV": 1,
+        "other": 1
+      }
+    },
+    {
+      "suite": "blind",
+      "case": "opcode_mac",
+      "area_um2": 935.256,
+      "delay_ps": 788.39,
+      "stages": 19,
+      "fanout_mean": 2.947,
+      "fanout_pvar": 8.892,
+      "slew_mean": 26.753,
+      "cout_mean": 7.647,
+      "gate_groups": {
+        "NAND/NOR": 3,
+        "AOI/OAI": 9,
+        "XOR/XNOR": 4,
+        "MUX": 0,
+        "BUF/INV": 2,
+        "other": 1
+      }
+    },
+    {
+      "suite": "blind",
+      "case": "pipeline_arithmetic",
+      "area_um2": 677.502,
+      "delay_ps": 626.69,
+      "stages": 15,
+      "fanout_mean": 1.933,
+      "fanout_pvar": 0.462,
+      "slew_mean": 27.8,
+      "cout_mean": 5.14,
+      "gate_groups": {
+        "NAND/NOR": 0,
+        "AOI/OAI": 10,
+        "XOR/XNOR": 3,
+        "MUX": 2,
+        "BUF/INV": 0,
+        "other": 0
+      }
+    },
+    {
+      "suite": "blind",
+      "case": "protocol_arbiter",
+      "area_um2": 389.424,
+      "delay_ps": 383.98,
+      "stages": 9,
+      "fanout_mean": 2.444,
+      "fanout_pvar": 3.802,
+      "slew_mean": 28.6,
+      "cout_mean": 8.333,
+      "gate_groups": {
+        "NAND/NOR": 0,
+        "AOI/OAI": 6,
+        "XOR/XNOR": 0,
+        "MUX": 0,
+        "BUF/INV": 1,
+        "other": 2
+      }
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h1",
+      "area_um2": 997.5,
+      "delay_ps": 793.46,
+      "stages": 19,
+      "fanout_mean": 2.474,
+      "fanout_pvar": 3.618,
+      "slew_mean": 29.832,
+      "cout_mean": 7.089,
+      "gate_groups": {
+        "NAND/NOR": 0,
+        "AOI/OAI": 13,
+        "XOR/XNOR": 2,
+        "MUX": 1,
+        "BUF/INV": 1,
+        "other": 2
+      }
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h2",
+      "area_um2": 483.854,
+      "delay_ps": 519.76,
+      "stages": 13,
+      "fanout_mean": 2.231,
+      "fanout_pvar": 2.178,
+      "slew_mean": 28.969,
+      "cout_mean": 5.831,
+      "gate_groups": {
+        "NAND/NOR": 1,
+        "AOI/OAI": 8,
+        "XOR/XNOR": 2,
+        "MUX": 0,
+        "BUF/INV": 1,
+        "other": 1
+      }
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h3",
+      "area_um2": 331.968,
+      "delay_ps": 261.66,
+      "stages": 5,
+      "fanout_mean": 4.6,
+      "fanout_pvar": 4.24,
+      "slew_mean": 18.84,
+      "cout_mean": 14.8,
+      "gate_groups": {
+        "NAND/NOR": 0,
+        "AOI/OAI": 2,
+        "XOR/XNOR": 0,
+        "MUX": 0,
+        "BUF/INV": 1,
+        "other": 2
+      }
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h4",
+      "area_um2": 356.174,
+      "delay_ps": 554.39,
+      "stages": 10,
+      "fanout_mean": 3.6,
+      "fanout_pvar": 7.24,
+      "slew_mean": 41.01,
+      "cout_mean": 10.18,
+      "gate_groups": {
+        "NAND/NOR": 1,
+        "AOI/OAI": 7,
+        "XOR/XNOR": 1,
+        "MUX": 0,
+        "BUF/INV": 1,
+        "other": 0
+      }
+    },
+    {
+      "suite": "public",
+      "case": "case1",
+      "area_um2": 45.752,
+      "delay_ps": 213.25,
+      "stages": 4,
+      "fanout_mean": 3.0,
+      "fanout_pvar": 5.5,
+      "slew_mean": 12.325,
+      "cout_mean": 7.4,
+      "gate_groups": {
+        "NAND/NOR": 0,
+        "AOI/OAI": 0,
+        "XOR/XNOR": 0,
+        "MUX": 3,
+        "BUF/INV": 1,
+        "other": 0
+      }
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "area_um2": 115.178,
+      "delay_ps": 781.59,
+      "stages": 11,
+      "fanout_mean": 3.0,
+      "fanout_pvar": 2.0,
+      "slew_mean": 41.782,
+      "cout_mean": 9.418,
+      "gate_groups": {
+        "NAND/NOR": 8,
+        "AOI/OAI": 1,
+        "XOR/XNOR": 2,
+        "MUX": 0,
+        "BUF/INV": 0,
+        "other": 0
+      }
+    },
+    {
+      "suite": "public",
+      "case": "case3",
+      "area_um2": 518.966,
+      "delay_ps": 995.16,
+      "stages": 30,
+      "fanout_mean": 1.933,
+      "fanout_pvar": 0.462,
+      "slew_mean": 24.193,
+      "cout_mean": 7.627,
+      "gate_groups": {
+        "NAND/NOR": 4,
+        "AOI/OAI": 23,
+        "XOR/XNOR": 2,
+        "MUX": 0,
+        "BUF/INV": 0,
+        "other": 1
+      }
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "area_um2": 840.56,
+      "delay_ps": 2775.26,
+      "stages": 63,
+      "fanout_mean": 2.73,
+      "fanout_pvar": 5.022,
+      "slew_mean": 31.403,
+      "cout_mean": 5.681,
+      "gate_groups": {
+        "NAND/NOR": 11,
+        "AOI/OAI": 42,
+        "XOR/XNOR": 2,
+        "MUX": 5,
+        "BUF/INV": 1,
+        "other": 2
+      }
+    },
+    {
+      "suite": "public",
+      "case": "case5",
+      "area_um2": 172.634,
+      "delay_ps": 361.95,
+      "stages": 10,
+      "fanout_mean": 1.7,
+      "fanout_pvar": 0.61,
+      "slew_mean": 20.12,
+      "cout_mean": 5.2,
+      "gate_groups": {
+        "NAND/NOR": 1,
+        "AOI/OAI": 5,
+        "XOR/XNOR": 1,
+        "MUX": 2,
+        "BUF/INV": 0,
+        "other": 1
+      }
+    },
+    {
+      "suite": "public",
+      "case": "case6",
+      "area_um2": 256.158,
+      "delay_ps": 304.14,
+      "stages": 5,
+      "fanout_mean": 5.4,
+      "fanout_pvar": 8.24,
+      "slew_mean": 35.82,
+      "cout_mean": 12.88,
+      "gate_groups": {
+        "NAND/NOR": 2,
+        "AOI/OAI": 1,
+        "XOR/XNOR": 0,
+        "MUX": 1,
+        "BUF/INV": 1,
+        "other": 0
+      }
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "area_um2": 2498.804,
+      "delay_ps": 581.7,
+      "stages": 18,
+      "fanout_mean": 2.0,
+      "fanout_pvar": 0.333,
+      "slew_mean": 25.256,
+      "cout_mean": 7.617,
+      "gate_groups": {
+        "NAND/NOR": 0,
+        "AOI/OAI": 15,
+        "XOR/XNOR": 2,
+        "MUX": 1,
+        "BUF/INV": 0,
+        "other": 0
+      }
+    },
+    {
+      "suite": "public",
+      "case": "case8",
+      "area_um2": 445.018,
+      "delay_ps": 476.51,
+      "stages": 11,
+      "fanout_mean": 2.636,
+      "fanout_pvar": 4.413,
+      "slew_mean": 26.055,
+      "cout_mean": 7.482,
+      "gate_groups": {
+        "NAND/NOR": 0,
+        "AOI/OAI": 7,
+        "XOR/XNOR": 1,
+        "MUX": 1,
+        "BUF/INV": 0,
+        "other": 2
+      }
+    }
+  ]
+}

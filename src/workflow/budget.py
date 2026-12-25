@@ -18,6 +18,7 @@ def repair_threshold(strategy, parent, pool):
         hyp_j = 0.5 * parent.area_um2 / pool.base_area + 0.3
         if hyp_j < target - 1e-4:
             msg += f" Restoring delay to Gold ({pool.base_delay:.2f} ps) yields J={hyp_j:.5f}."
+        msg += f" Keep area near parent ({parent.area_um2:.3f} um2) while cutting critical-path delay."
         return msg
     if strategy == "pareto_repair_area":
         limit = pool.base_area * (target - 0.3 * parent.delay_ps / pool.base_delay) / 0.5
@@ -27,6 +28,7 @@ def repair_threshold(strategy, parent, pool):
         hyp_j = 0.5 + 0.3 * parent.delay_ps / pool.base_delay
         if hyp_j < target - 1e-4:
             msg += f" Restoring area to Gold ({pool.base_area:.3f} um2) yields J={hyp_j:.5f}."
+        msg += f" Keep delay near parent ({parent.delay_ps:.2f} ps); do not revert to a slow serial chain."
         return msg
     return ""
 
@@ -97,7 +99,9 @@ def settle_round(state, *, improved: bool, gain: float) -> dict:
         return {}
     prev_streak = state.get("no_improve_streak", 0)
     streak = 0 if improved else prev_streak + 1
-    if state.get("round_kind") == "beam":
+    if state.get("round_kind") == "structure" and not improved:
+        streak = prev_streak
+    elif state.get("round_kind") == "beam":
         # Round-2 orthogonal exploration from Gold must not burn a patience slot
         # when Round 1 already improved over Gold (prev_streak == 0).
         streak = 0 if (not improved and prev_streak == 0 and idx >= 2) else min(streak, 1)

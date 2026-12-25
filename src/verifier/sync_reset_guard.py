@@ -1,4 +1,4 @@
-"""Targeted X/Z differential guard for explicit sync-reset secondary branches."""
+"""Single-clock differential X/Z tests for scalar inputs and guarded sync resets."""
 
 from __future__ import annotations
 
@@ -15,14 +15,22 @@ from src.utils.verilog_utils import strip_comments
 from src.verifier.l2_sim import run_l2_simulation
 
 
+def _supported(profile: RTLProfile) -> bool:
+    return (profile.is_sequential and len(profile.clocks) == 1 and bool(profile.output_ports)
+            and not any(p.direction == "inout" for p in profile.ports))
+
+
+def _control_names(profile: RTLProfile) -> list[str]:
+    """Probe scalar inputs even when the selector is indirect or unusually named."""
+    if not _supported(profile):
+        return []
+    excluded = {profile.clocks[0].name, *(r.name for r in profile.resets)}
+    return [p.name for p in profile.input_ports if p.width == 1 and p.name not in excluded]
+
+
 def has_explicit_reset_else_guard(gold_text: str, profile: RTLProfile) -> list[str]:
     """Return sync reset names guarded by an explicit `else if (...<rst>...)` branch."""
-    if (
-        not profile.is_sequential
-        or len(profile.clocks) != 1
-        or not profile.output_ports
-        or any(p.direction == "inout" for p in profile.ports)
-    ):
+    if not _supported(profile):
         return []
     clean = strip_comments(gold_text)
     matched: list[str] = []
@@ -32,6 +40,10 @@ def has_explicit_reset_else_guard(gold_text: str, profile: RTLProfile) -> list[s
         if re.search(rf"\belse\s+if\s*\([^)]*\b{re.escape(r.name)}\b", clean):
             matched.append(r.name)
     return matched
+
+
+def needs_xz_guard(gold_text: str, profile: RTLProfile) -> bool:
+    return bool(_control_names(profile) or has_explicit_reset_else_guard(gold_text, profile))
 
 
 def _build_sync_reset_xz_tb(
@@ -44,7 +56,7 @@ def _build_sync_reset_xz_tb(
     clk_act = 1 - clk_idle
     rst_map = {r.name: r for r in profile.resets}
     inputs = [p for p in profile.input_ports if p.name != clk.name]
-    data_inputs = [p for p in inputs if p.name not in guarded_resets]
+    data_inputs = [p for p in inputs if p.name not in rst_map]
     wires = [
         f"  {'reg' if p.direction == 'input' else 'wire'} [{p.width - 1}:0] {p.name};"
         for p in profile.ports
@@ -163,6 +175,63 @@ def _build_sync_reset_xz_tb(
                 _drive_data(step_mode, gate_names)
                 lines.append("    tick;")
 
+    controls = _control_names(profile)
+    if controls:
+        # Exercise each scalar alone. Hold other enables active and try both
+        # control polarities. Flush stored state through subsequent known cycles.
+        def drive_controls(bit: int, mode: int) -> None:
+            _drive_data(mode, gate_names)
+            for name in controls:
+                if name not in gate_names:
+                    _assign_port(name, 1, f"1'b{bit}")
+
+        _drive_data(0, gate_names)
+        _set_all_resets(True)
+        lines.append("    repeat (2) tick;")
+        _set_all_resets(False)
+        for mode in (0, 1, 2, 3):
+            _drive_data(mode, gate_names)
+            lines.append("    tick;")
+        # Mixed-polarity handshakes can stall forever under uniform inputs.
+        # Walk a single 0 and a single 1, allowing a transaction to propagate.
+        if len(controls) > 1:
+            for name in controls:
+                for bit in (0, 1):
+                    drive_controls(bit, 1 + bit)
+                    _assign_port(name, 1, f"1'b{1-bit}")
+                    lines.append("    repeat (3) tick;")
+        flush = max(4, min(16, int(profile.arithmetic.get("latency", 1)) + 1))
+        for name in controls:
+            others = [c for c in controls if c != name and c not in gate_names]
+            for unknown in ("x", "z"):
+                for bit in (0, 1):
+                    drive_controls(1, 1)
+                    _set_all_resets(True)
+                    lines.append("    tick;")
+                    _set_all_resets(False)
+                    if bit:
+                        drive_controls(0, 2)
+                        lines.append("    tick;")
+                    drive_controls(bit, 1)
+                    _assign_port(name, 1, f"1'b{unknown}")
+                    lines.append("    tick;")
+                    for step in range(flush):
+                        drive_controls((bit + step + 1) % 2, 1 + step % 3)
+                        lines.append("    tick;")
+                    # Distinguish every pair of other controls in both polarities,
+                    # e.g. request high and stall low while direction is unknown.
+                    for shift in range(max(0, len(others) - 1).bit_length()):
+                        drive_controls(bit, 1 + bit)
+                        _set_all_resets(True)
+                        lines.append("    tick;")
+                        _set_all_resets(False)
+                        for i, control in enumerate(others):
+                            _assign_port(control, 1, f"1'b{bit ^ ((i >> shift) & 1)}")
+                        _assign_port(name, 1, f"1'b{unknown}")
+                        lines.append("    tick;")
+                        _assign_port(name, 1, f"1'b{bit}")
+                        lines.append(f"    repeat ({flush}) tick;")
+
     lines.extend(["    $finish;", "  end", "endmodule"])
     return "\n".join(lines) + "\n"
 
@@ -175,15 +244,18 @@ def run_sync_reset_xz_guard(
     config: AppConfig | None = None,
     params: dict[str, Any] | None = None,
 ) -> SubcheckResult | None:
-    """Run narrow differential X/Z simulation on sync resets guarded by `else if`."""
+    """Keep the historical check name for archived reports and counterexamples."""
+    if not _supported(profile):
+        return None
     t0 = time.monotonic()
     cfg = config or load_config()
     try:
         gold_text = gold_path.read_text(encoding="utf-8-sig")
-    except OSError:
-        return None
+    except OSError as exc:
+        return SubcheckResult("sync_reset_xz_guard", "ERROR", "control_xz",
+                              detail=str(exc), extra={"required": True})
     guarded_resets = has_explicit_reset_else_guard(gold_text, profile)
-    if not guarded_resets:
+    if not params and not (guarded_resets or _control_names(profile)):
         return None
 
     timeout_s = min(10.0, float(cfg.l2_sim_timeout_s))
@@ -201,7 +273,7 @@ def run_sync_reset_xz_guard(
                 proof_scope="sync_reset_xz",
                 detail=str(exc),
                 elapsed_s=round(time.monotonic() - t0, 3),
-                extra={"guarded_resets": guarded_resets, "advisory": True},
+                extra={"guarded_resets": guarded_resets, "required": True},
             )
         if any(p.name not in widths for p in profile.ports):
             return SubcheckResult(
@@ -210,12 +282,15 @@ def run_sync_reset_xz_guard(
                 proof_scope="sync_reset_xz",
                 detail="missing parameter widths",
                 elapsed_s=round(time.monotonic() - t0, 3),
-                extra={"guarded_resets": guarded_resets, "advisory": True},
+                extra={"guarded_resets": guarded_resets, "required": True},
             )
         profile = replace(
             profile, ports=[replace(p, width=widths[p.name]) for p in profile.ports]
         )
 
+    controls = _control_names(profile)
+    if not (controls or guarded_resets):
+        return None
     work_dir.mkdir(parents=True, exist_ok=True)
     tb_path = work_dir / "sync_rst_xz_tb.v"
     tb_path.write_text(
@@ -235,30 +310,18 @@ def run_sync_reset_xz_guard(
         min_active_cycles=2,
         deadline=t0 + timeout_s,
     )
-    elapsed = round(time.monotonic() - t0, 3)
-    if res.status == VerificationStatus.FAIL.value:
-        return SubcheckResult(
-            name="sync_reset_xz_guard",
-            status=VerificationStatus.FAIL.value,
-            proof_scope="sync_reset_xz",
-            detail=res.detail,
-            elapsed_s=elapsed,
-            extra={**res.extra, "guarded_resets": guarded_resets},
-        )
-    if res.status == VerificationStatus.SIM_PASS.value:
-        return SubcheckResult(
-            name="sync_reset_xz_guard",
-            status=VerificationStatus.SIM_PASS.value,
-            proof_scope="sync_reset_xz",
-            detail=res.detail,
-            elapsed_s=elapsed,
-            extra={**res.extra, "guarded_resets": guarded_resets},
-        )
+    scope = "+".join(filter(None, (
+        "sync_reset_xz" if guarded_resets else "",
+        f"control_xz({','.join(controls)})" if controls else "",
+    )))
+    # The control can be X/Z even when both divergent outputs are known bits.
+    if res.status == VerificationStatus.FAIL.value and res.extra.get("has_xz_input"):
+        res.extra["has_xz_diff"] = True
     return SubcheckResult(
         name="sync_reset_xz_guard",
         status=res.status,
-        proof_scope="sync_reset_xz",
+        proof_scope=scope,
         detail=res.detail,
-        elapsed_s=elapsed,
-        extra={**res.extra, "guarded_resets": guarded_resets, "advisory": True},
+        elapsed_s=round(time.monotonic() - t0, 3),
+        extra={**res.extra, "guarded_resets": guarded_resets, "controls": controls, "required": True},
     )
