@@ -1,0 +1,268 @@
+[
+  {
+    "suite": "public",
+    "case": "case1",
+    "kind": "",
+    "gold_area": 45.752,
+    "gold_delay": 213.25,
+    "bn_chars": 730,
+    "bn_est_tokens": 243,
+    "dup_ops_summary": "",
+    "plans": []
+  },
+  {
+    "suite": "public",
+    "case": "case2",
+    "kind": "scalar_inc",
+    "gold_area": 115.178,
+    "gold_delay": 781.59,
+    "bn_chars": 921,
+    "bn_est_tokens": 307,
+    "dup_ops_summary": "",
+    "plans": [
+      {
+        "plan": "inc_split3",
+        "status": "PROVEN",
+        "area": 106.134,
+        "delay": 535.94,
+        "score_j": 0.66645
+      },
+      {
+        "plan": "inc_latemux",
+        "status": "PROVEN",
+        "area": 126.084,
+        "delay": 381.87,
+        "score_j": 0.69392
+      }
+    ]
+  },
+  {
+    "suite": "public",
+    "case": "case3",
+    "kind": "shared_addsub",
+    "gold_area": 518.966,
+    "gold_delay": 995.16,
+    "bn_chars": 1127,
+    "bn_est_tokens": 375,
+    "dup_ops_summary": "4x$add(31b),2x$gt(31b)",
+    "plans": [
+      {
+        "plan": "shared_addsub_csa2",
+        "status": "PROVEN",
+        "area": 445.284,
+        "delay": 999.26,
+        "score_j": 0.73025
+      },
+      {
+        "plan": "shared_addsub_ripple",
+        "status": "PROVEN",
+        "area": 406.714,
+        "delay": 1549.78,
+        "score_j": 0.85905
+      }
+    ]
+  },
+  {
+    "suite": "public",
+    "case": "case4",
+    "kind": "restore",
+    "gold_area": 840.56,
+    "gold_delay": 2775.26,
+    "bn_chars": 1103,
+    "bn_est_tokens": 367,
+    "dup_ops_summary": "2x$lt(8b)",
+    "plans": [
+      {
+        "plan": "shared_mux",
+        "status": "PROVEN",
+        "area": 787.36,
+        "delay": 2711.75,
+        "score_j": 0.76149
+      },
+      {
+        "plan": "shared_xor",
+        "status": "PROVEN",
+        "area": 689.738,
+        "delay": 2662.54,
+        "score_j": 0.6981
+      }
+    ]
+  },
+  {
+    "suite": "public",
+    "case": "case5",
+    "kind": "",
+    "gold_area": 172.634,
+    "gold_delay": 361.95,
+    "bn_chars": 1150,
+    "bn_est_tokens": 383,
+    "dup_ops_summary": "",
+    "plans": []
+  },
+  {
+    "suite": "public",
+    "case": "case6",
+    "kind": "",
+    "gold_area": 256.158,
+    "gold_delay": 304.14,
+    "bn_chars": 1088,
+    "bn_est_tokens": 362,
+    "dup_ops_summary": "",
+    "plans": []
+  },
+  {
+    "suite": "public",
+    "case": "case7",
+    "kind": "presum",
+    "gold_area": 2498.804,
+    "gold_delay": 581.7,
+    "bn_chars": 1219,
+    "bn_est_tokens": 406,
+    "dup_ops_summary": "",
+    "plans": [
+      {
+        "plan": "presum_reset",
+        "status": "PROVEN",
+        "area": 2114.966,
+        "delay": 538.56,
+        "score_j": 0.70095
+      },
+      {
+        "plan": "presum_trim",
+        "status": "PROVEN",
+        "area": 1954.568,
+        "delay": 538.56,
+        "score_j": 0.66885
+      },
+      {
+        "plan": "presum_blocks",
+        "status": "PROVEN",
+        "area": 2218.706,
+        "delay": 438.89,
+        "score_j": 0.6703
+      },
+      {
+        "plan": "presum_blocks_trim",
+        "status": "PROVEN",
+        "area": 2058.84,
+        "delay": 438.89,
+        "score_j": 0.63831
+      }
+    ]
+  },
+  {
+    "suite": "public",
+    "case": "case8",
+    "kind": "",
+    "gold_area": 445.018,
+    "gold_delay": 476.51,
+    "bn_chars": 1055,
+    "bn_est_tokens": 351,
+    "dup_ops_summary": "",
+    "plans": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h1",
+    "kind": "reset_trim",
+    "gold_area": 997.5,
+    "gold_delay": 793.46,
+    "bn_chars": 1210,
+    "bn_est_tokens": 403,
+    "dup_ops_summary": "",
+    "plans": [
+      {
+        "plan": "reset_trim",
+        "status": "PROVEN",
+        "area": 941.64,
+        "delay": 841.15,
+        "score_j": 0.79003
+      }
+    ]
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h2",
+    "kind": "",
+    "gold_area": 483.854,
+    "gold_delay": 519.76,
+    "bn_chars": 1162,
+    "bn_est_tokens": 387,
+    "dup_ops_summary": "2x$add(4b)",
+    "plans": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h3",
+    "kind": "",
+    "gold_area": 331.968,
+    "gold_delay": 261.66,
+    "bn_chars": 1056,
+    "bn_est_tokens": 352,
+    "dup_ops_summary": "",
+    "plans": []
+  },
+  {
+    "suite": "hidden_sim",
+    "case": "sim_h4",
+    "kind": "cmp_sub_pair",
+    "gold_area": 356.174,
+    "gold_delay": 554.39,
+    "bn_chars": 1079,
+    "bn_est_tokens": 359,
+    "dup_ops_summary": "",
+    "plans": [
+      {
+        "plan": "cmp_sub_fuse",
+        "status": "PROVEN",
+        "area": 327.18,
+        "delay": 466.25,
+        "score_j": 0.7116
+      }
+    ]
+  },
+  {
+    "suite": "blind",
+    "case": "bypass_queue",
+    "kind": "reset_trim",
+    "gold_area": 576.422,
+    "gold_delay": 341.95,
+    "bn_chars": 1146,
+    "bn_est_tokens": 382,
+    "dup_ops_summary": "",
+    "plans": []
+  },
+  {
+    "suite": "blind",
+    "case": "opcode_mac",
+    "kind": "reset_trim",
+    "gold_area": 935.256,
+    "gold_delay": 788.39,
+    "bn_chars": 1229,
+    "bn_est_tokens": 409,
+    "dup_ops_summary": "",
+    "plans": []
+  },
+  {
+    "suite": "blind",
+    "case": "pipeline_arithmetic",
+    "kind": "reset_trim",
+    "gold_area": 677.502,
+    "gold_delay": 626.69,
+    "bn_chars": 1202,
+    "bn_est_tokens": 400,
+    "dup_ops_summary": "",
+    "plans": []
+  },
+  {
+    "suite": "blind",
+    "case": "protocol_arbiter",
+    "kind": "",
+    "gold_area": 389.424,
+    "gold_delay": 383.98,
+    "bn_chars": 931,
+    "bn_est_tokens": 310,
+    "dup_ops_summary": "",
+    "plans": []
+  }
+]

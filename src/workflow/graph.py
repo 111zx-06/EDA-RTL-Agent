@@ -21,7 +21,7 @@ from src.optimizer.patcher import (
     parse_search_replace_strict,
     try_deterministic_header_fix,
 )
-from src.optimizer.structures import available_plans, emit_structure, plan_messages, read_plan
+from src.optimizer.structures import STRUCTURAL_PLAN_NAMES, available_plans, emit_structure, plan_messages, read_plan
 from src.optimizer.playbook import select_playbook_cards
 from src.optimizer.prompts import build_local_messages, build_generation_messages, build_patch_repair_messages
 from src.optimizer.strategy import select_parent_and_strategy, select_round1_beam_strategies
@@ -344,11 +344,7 @@ def build_rtl_agent_graph(
         structural = pool.candidates.get(state.get("structural_best_id", ""))
         struct_rounds = sum(
             1 for s in state.get("strategy_history", [])
-            if s in {
-                "shared_mux", "shared_xor", "presum_reset", "presum_trim",
-                "presum_blocks", "presum_blocks_trim", "cmp_sub_fuse",
-                "reset_trim", "reset_trim_noclr",
-            }
+            if s in STRUCTURAL_PLAN_NAMES
         )
         beam_idx = (next_round - 1) - struct_rounds
         if options:

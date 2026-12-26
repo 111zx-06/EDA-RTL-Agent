@@ -11,7 +11,7 @@ def test_archived_first_diff_and_repair(tmp_path):
     mock = MockLLMClient([LLMResponse(t,0,0,0,"mock") for t in replies])
     r = run_optimization_case(Path("benchmarks/public/case3/rtl.v"), tmp_path, "case3",
                               is_public_case=True, max_rounds=1, llm_client=mock,
-                              config=AppConfig(use_cache=False))
+                              config=AppConfig(use_cache=False, agent_variant="B"))
     diff = [e for e in r["events"] if e.get("failure") == "X_STATE_MISMATCH"]
     assert diff and diff[0]["cex"]["first_diff_time"] == 0
     assert diff[0]["action"] == "comb_sensitivity_fix"

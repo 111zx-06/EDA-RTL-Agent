@@ -5,9 +5,20 @@ import json
 import re
 from pathlib import Path
 
+from src.utils.arithmetic import _extract_single_comb_always, _norm_expr_ws
 from src.utils.seq_splitter import rewrite_reset_trim
 from src.utils.verilog_utils import extract_module_header, strip_comments
 from src.verifier.l1_formal import _run_yosys_sat_script
+
+STRUCTURAL_PLAN_NAMES = frozenset({
+    "shared_mux", "shared_xor",
+    "presum_reset", "presum_trim", "presum_blocks", "presum_blocks_trim",
+    "cmp_sub_fuse",
+    "reset_trim", "reset_trim_noclr",
+    "inc_latemux", "inc_split3",
+    "shared_addsub_csa2_parz", "shared_addsub_csa2", "shared_addsub_ripple",
+    "shift_stack_therm", "shift_stack_sp",
+})
 
 
 def available_plans(ir: dict, passed: set[str], tried: set[str]) -> list[str]:
@@ -29,6 +40,15 @@ def available_plans(ir: dict, passed: set[str], tried: set[str]) -> list[str]:
         plans = ["reset_trim"]
         if "reset_trim" in passed and ir.get("has_sync_clear"):
             plans.append("reset_trim_noclr")
+    if ir.get("kind") == "scalar_inc":
+        plans = ["inc_latemux", "inc_split3"]
+    if ir.get("kind") == "shared_addsub":
+        if ir.get("zero_lhs") or ir.get("cmp_op"):
+            plans = ["shared_addsub_csa2_parz", "shared_addsub_csa2", "shared_addsub_ripple"]
+        else:
+            plans = ["shared_addsub_csa2", "shared_addsub_ripple"]
+    if ir.get("kind") == "shift_stack":
+        plans = ["shift_stack_therm", "shift_stack_sp"] if ir.get("can_therm") else ["shift_stack_sp"]
     return [name for name in plans if name not in tried]
 
 
@@ -363,6 +383,420 @@ def _reset_trim(text, profile, ir, plan):
     return out
 
 
+def _scalar_inc_body(w_sym: str, vec_sym: str, cin_sym: str, out_sym: str, plan: str) -> str:
+    x_line = (
+        f"    wire rtlo_p = ^{{{vec_sym}, {cin_sym}}};\n"
+        f"    wire rtlo_x_prop = rtlo_p ^ rtlo_p;"
+    )
+    decl = f"    wire [{w_sym}-1:0] rtlo_inc1;"
+    if plan == "inc_split3":
+        core = f"""    generate
+        if ({w_sym} >= 9) begin : rtlo_inc_sp3
+            localparam integer RTLO_W1 = {w_sym} / 3;
+            localparam integer RTLO_W2 = (2 * {w_sym}) / 3;
+            wire [RTLO_W1-1:0] b0_p1 = {vec_sym}[RTLO_W1-1:0] + {{{{(RTLO_W1-1){{1'b0}}}}, 1'b1}};
+            wire c0 = &{vec_sym}[RTLO_W1-1:0];
+            wire [RTLO_W2-RTLO_W1-1:0] b1_p1 = {vec_sym}[RTLO_W2-1:RTLO_W1] + {{{{(RTLO_W2-RTLO_W1-1){{1'b0}}}}, 1'b1}};
+            wire c1 = c0 & (&{vec_sym}[RTLO_W2-1:RTLO_W1]);
+            wire [{w_sym}-RTLO_W2-1:0] b2_p1 = {vec_sym}[{w_sym}-1:RTLO_W2] + {{{{({w_sym}-RTLO_W2-1){{1'b0}}}}, 1'b1}};
+            assign rtlo_inc1 = {{c1 ? b2_p1 : {vec_sym}[{w_sym}-1:RTLO_W2], c0 ? b1_p1 : {vec_sym}[RTLO_W2-1:RTLO_W1], b0_p1}};
+        end else begin : rtlo_inc_sm3
+            assign rtlo_inc1 = {vec_sym} + {{{{({w_sym}-1){{1'b0}}}}, 1'b1}};
+        end
+    endgenerate"""
+    else:
+        core = f"    assign rtlo_inc1 = {vec_sym} + {{{{({w_sym}-1){{1'b0}}}}, 1'b1}};"
+    out_line = f"    assign {out_sym} = ({cin_sym} ? rtlo_inc1 : {vec_sym}) ^ {{{w_sym}{{rtlo_x_prop}}}};"
+    return "\n".join([x_line, decl, core, out_line])
+
+
+def _scalar_inc(text, ir, plan, work, cfg):
+    w = int(ir["width"])
+    w_expr = ir["width_expr"]
+    lhs = ir["lhs"]
+    vec = ir["vec"]
+    cin = ir["cin"]
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "gold_stage.sv").write_text(
+        f"""module stage(input [{w-1}:0] a, input c, output [{w-1}:0] y);
+    assign y = a + c;
+endmodule
+""",
+        encoding="utf-8",
+        newline="\n",
+    )
+    (work / "gate_stage.sv").write_text(
+        f"""module stage(input [{w-1}:0] a, input c, output [{w-1}:0] y);
+{_scalar_inc_body(str(w), "a", "c", "y", plan)}
+endmodule
+""",
+        encoding="utf-8",
+        newline="\n",
+    )
+    xprop_script = """read_verilog -sv gold_stage.sv
+hierarchy -check -top stage
+proc
+flatten
+opt_expr -keepdc
+opt_clean
+xprop -formal -required -split-ports -assume-encoding
+rename stage gold
+design -stash gold_design
+
+read_verilog -sv gate_stage.sv
+hierarchy -check -top stage
+proc
+flatten
+opt_expr -keepdc
+opt_clean
+xprop -formal -required -split-ports -assume-encoding
+rename stage gate
+design -stash gate_design
+
+design -copy-from gold_design gold
+design -copy-from gate_design gate
+miter -equiv -make_outputs -flatten gold gate miter
+hierarchy -top miter
+opt_expr -keepdc
+opt_merge
+opt_clean
+sat -verify -set-def-inputs -prove trigger 0 -show-ports miter
+"""
+    check = _run_yosys_sat_script(
+        xprop_script, work, "unit_xprop_sat", "3state_scalar_inc", "PROVEN",
+        min(10, cfg.l1_formal_timeout_s), cfg.yosys_bin,
+    )
+    (work / "proof.json").write_text(json.dumps(check.to_dict(), indent=2), encoding="utf-8")
+    if check.status != "PROVEN":
+        raise ValueError("local scalar_inc xprop SAT: " + check.status)
+
+    clean = strip_comments(text)
+    replacement = (
+        f"localparam integer RTLO_INC_W = {w_expr};\n"
+        + _scalar_inc_body("RTLO_INC_W", vec, cin, lhs, plan)
+    )
+    out, count = re.subn(
+        rf"\bassign\s+{re.escape(lhs)}\s*=[^;]+;",
+        lambda m: replacement,
+        clean,
+    )
+    if count != 1:
+        raise ValueError("non-unique scalar_inc assignment")
+    return out
+
+
+def _shared_addsub_body(
+    w_sym: str,
+    a_expr: str,
+    b_expr: str,
+    sub_cond: str,
+    plan: str,
+    cmp_op: str = "",
+    use_parz: bool = False,
+) -> str:
+    if plan == "shared_addsub_csa2_parz":
+        decls = [
+            f"    localparam integer RTLO_AS_W = {w_sym};",
+            f"    wire rtlo_do_sub = ({sub_cond});",
+            f"    wire [RTLO_AS_W-1:0] rtlo_op_a = {a_expr};",
+            f"    wire [RTLO_AS_W-1:0] rtlo_orig_b = {b_expr};",
+            "    wire [RTLO_AS_W-1:0] rtlo_op_b = rtlo_do_sub ? ~rtlo_orig_b : rtlo_orig_b;",
+            "    wire [RTLO_AS_W-1:0] rtlo_addsub;",
+        ]
+        parz_lines = []
+        parz_sm = []
+        if use_parz:
+            decls.append("    wire rtlo_sum_zero;")
+            parz_lines = [
+                "            wire lo_z = ~(|lo[RTLO_LO-1:0]);",
+                "            wire hi0_z = ~(|hi0);",
+                "            wire hi1_z = ~(|hi1);",
+                "            assign rtlo_sum_zero = lo_z & (lo[RTLO_LO] ? hi1_z : hi0_z);",
+            ]
+            parz_sm = ["            assign rtlo_sum_zero = ~(|rtlo_addsub);"]
+        cmp_lines = []
+        cmp_sm = []
+        if cmp_op in {">", "<"}:
+            decls.append("    wire rtlo_cmp;")
+            cmp_lines = [
+                "            localparam integer Q1 = RTLO_AS_W / 4;",
+                "            localparam integer Q2 = RTLO_AS_W / 2;",
+                "            localparam integer Q3 = (3 * RTLO_AS_W) / 4;",
+                f"            wire c3 = rtlo_op_a[RTLO_AS_W-1:Q3] {cmp_op} rtlo_orig_b[RTLO_AS_W-1:Q3];",
+                "            wire eq3 = rtlo_op_a[RTLO_AS_W-1:Q3] == rtlo_orig_b[RTLO_AS_W-1:Q3];",
+                f"            wire c2 = rtlo_op_a[Q3-1:Q2] {cmp_op} rtlo_orig_b[Q3-1:Q2];",
+                "            wire eq2 = rtlo_op_a[Q3-1:Q2] == rtlo_orig_b[Q3-1:Q2];",
+                f"            wire c1 = rtlo_op_a[Q2-1:Q1] {cmp_op} rtlo_orig_b[Q2-1:Q1];",
+                "            wire eq1 = rtlo_op_a[Q2-1:Q1] == rtlo_orig_b[Q2-1:Q1];",
+                f"            wire c0 = rtlo_op_a[Q1-1:0] {cmp_op} rtlo_orig_b[Q1-1:0];",
+                "            assign rtlo_cmp = (c3 | (eq3 & c2)) | ((eq3 & eq2) & (c1 | (eq1 & c0)));",
+            ]
+            cmp_sm = [f"            assign rtlo_cmp = rtlo_op_a {cmp_op} rtlo_orig_b;"]
+        body_lines = [
+            *decls,
+            "    generate",
+            "        if (RTLO_AS_W >= 12) begin : rtlo_as_csa2_p",
+            "            localparam integer RTLO_LO = RTLO_AS_W / 2;",
+            "            localparam integer RTLO_HI = RTLO_AS_W - RTLO_LO;",
+            "            wire [RTLO_LO:0] lo = {1'b0, rtlo_op_a[RTLO_LO-1:0]} + {1'b0, rtlo_op_b[RTLO_LO-1:0]} + rtlo_do_sub;",
+            "            wire [RTLO_HI-1:0] hi0 = rtlo_op_a[RTLO_AS_W-1:RTLO_LO] + rtlo_op_b[RTLO_AS_W-1:RTLO_LO];",
+            "            wire [RTLO_HI-1:0] hi1 = rtlo_op_a[RTLO_AS_W-1:RTLO_LO] + rtlo_op_b[RTLO_AS_W-1:RTLO_LO] + 1'b1;",
+            "            assign rtlo_addsub = {lo[RTLO_LO] ? hi1 : hi0, lo[RTLO_LO-1:0]};",
+            *parz_lines,
+            *cmp_lines,
+            "        end else begin : rtlo_as_sm",
+            "            assign rtlo_addsub = rtlo_op_a + rtlo_op_b + rtlo_do_sub;",
+            *parz_sm,
+            *cmp_sm,
+            "        end",
+            "    endgenerate",
+        ]
+        return "\n".join(body_lines) + "\n"
+
+    header = "\n".join([
+        f"    localparam integer RTLO_AS_W = {w_sym};",
+        f"    wire rtlo_do_sub = ({sub_cond});",
+        f"    wire [RTLO_AS_W-1:0] rtlo_op_a = {a_expr};",
+        f"    wire [RTLO_AS_W-1:0] rtlo_op_b = rtlo_do_sub ? ~({b_expr}) : ({b_expr});",
+        "    wire [RTLO_AS_W-1:0] rtlo_addsub;",
+    ])
+    if plan == "shared_addsub_csa2":
+        core = """    generate
+        if (RTLO_AS_W >= 8) begin : rtlo_as_csa2
+            localparam integer RTLO_LO = RTLO_AS_W / 2;
+            localparam integer RTLO_HI = RTLO_AS_W - RTLO_LO;
+            wire [RTLO_LO:0] lo = {1'b0, rtlo_op_a[RTLO_LO-1:0]} + {1'b0, rtlo_op_b[RTLO_LO-1:0]} + rtlo_do_sub;
+            wire [RTLO_HI-1:0] hi0 = rtlo_op_a[RTLO_AS_W-1:RTLO_LO] + rtlo_op_b[RTLO_AS_W-1:RTLO_LO];
+            wire [RTLO_HI-1:0] hi1 = rtlo_op_a[RTLO_AS_W-1:RTLO_LO] + rtlo_op_b[RTLO_AS_W-1:RTLO_LO] + 1'b1;
+            assign rtlo_addsub = {lo[RTLO_LO] ? hi1 : hi0, lo[RTLO_LO-1:0]};
+        end else begin : rtlo_as_sm
+            assign rtlo_addsub = rtlo_op_a + rtlo_op_b + rtlo_do_sub;
+        end
+    endgenerate"""
+    else:
+        core = "    assign rtlo_addsub = rtlo_op_a + rtlo_op_b + rtlo_do_sub;"
+    return header + "\n" + core + "\n"
+
+
+def _shared_addsub(text, ir, plan, work, cfg):
+    w = int(ir["width"])
+    w_expr = ir["width_expr"]
+    a_expr = ir["a_expr"]
+    b_expr = ir["b_expr"]
+    sub_cond = ir["sub_cond"]
+    use_parz = plan == "shared_addsub_csa2_parz" and bool(ir.get("zero_lhs"))
+    cmp_op = str(ir.get("cmp_op") or "") if plan == "shared_addsub_csa2_parz" else ""
+    work.mkdir(parents=True, exist_ok=True)
+    extra_checks = ["wire bad_as = (rtlo_addsub != ref_res);"]
+    bad_terms = ["bad_as"]
+    if use_parz:
+        extra_checks.append("wire bad_z = (rtlo_sum_zero != (ref_res == 0));")
+        bad_terms.append("bad_z")
+    if cmp_op in {">", "<"}:
+        extra_checks.append(f"wire bad_c = (rtlo_cmp != (a {cmp_op} b));")
+        bad_terms.append("bad_c")
+    (work / "stage.sv").write_text(
+        f"""module stage(input [{w-1}:0] a, input [{w-1}:0] b, input do_sub, output bad);
+{_shared_addsub_body(str(w), "a", "b", "do_sub", plan, cmp_op=cmp_op, use_parz=use_parz)}
+    wire [{w-1}:0] ref_res = do_sub ? (a - b) : (a + b);
+    {"\n    ".join(extra_checks)}
+    assign bad = {" | ".join(bad_terms)};
+endmodule
+""",
+        encoding="utf-8",
+        newline="\n",
+    )
+    check = _run_yosys_sat_script(
+        "read_verilog -sv stage.sv\nprep -top stage\nsat -verify -prove bad 0 -show-inputs stage\n",
+        work, "unit_sat", "2state_shared_addsub", "PROVEN",
+        min(10, cfg.l1_formal_timeout_s), cfg.yosys_bin,
+    )
+    (work / "proof.json").write_text(json.dumps(check.to_dict(), indent=2), encoding="utf-8")
+    if check.status != "PROVEN":
+        raise ValueError("local shared_addsub SAT: " + check.status)
+
+    clean = strip_comments(text)
+    stmt_start, stmt_end, _, body_start, body_end = _extract_single_comb_always(clean)
+    a_norm = _norm_expr_ws(a_expr)
+    b_norm = _norm_expr_ws(b_expr)
+
+    # Upgrade explicit sensitivity list to always @(*) so hoisted rtlo_addsub triggers simulation
+    always_hdr = "always @(*) begin"
+    body = clean[body_start:body_end]
+    op_re = re.compile(
+        r"(?<![A-Za-z0-9_])([A-Za-z_]\w*(?:\s*\[[^\[\]]+\])?)\s*([+-])\s*([A-Za-z_]\w*(?:\s*\[[^\[\]]+\])?)"
+    )
+    replaced_sub = 0
+    replaced_add = 0
+
+    def _repl(m: re.Match) -> str:
+        nonlocal replaced_sub, replaced_add
+        x_n = _norm_expr_ws(m.group(1))
+        op = m.group(2)
+        y_n = _norm_expr_ws(m.group(3))
+        if op == "-" and x_n == a_norm and y_n == b_norm:
+            replaced_sub += 1
+            return "rtlo_addsub"
+        if op == "+" and {x_n, y_n} == {a_norm, b_norm}:
+            replaced_add += 1
+            return "rtlo_addsub"
+        return m.group(0)
+
+    new_body = op_re.sub(_repl, body)
+    if replaced_sub < 1 or replaced_add < 1:
+        raise ValueError("shared_addsub replacement incomplete")
+
+    if use_parz:
+        zl_norm = _norm_expr_ws(ir["zero_lhs"])
+        zl_pat = re.compile(
+            rf"(?<![A-Za-z0-9_]){re.escape(zl_norm).replace(r'\[', r'\s*\[').replace(r'\]', r'\s*\]')}\s*==\s*(?:\d*'d0|1'b0|0)\b"
+        )
+        m_else = re.search(r"\belse\b", new_body)
+        if not m_else:
+            raise ValueError("shared_addsub missing else for zero_lhs")
+        else_part = new_body[m_else.start() :]
+        else_part, z_cnt = zl_pat.subn("rtlo_sum_zero", else_part)
+        if z_cnt < 1:
+            raise ValueError("shared_addsub zero_lhs replacement incomplete")
+        new_body = new_body[: m_else.start()] + else_part
+
+    if cmp_op in {">", "<"}:
+        cmp_re = re.compile(
+            r"(?<![A-Za-z0-9_])([A-Za-z_]\w*(?:\s*\[[^\[\]]+\])?)\s*([><])(?!=)\s*([A-Za-z_]\w*(?:\s*\[[^\[\]]+\])?)"
+        )
+        c_cnt = 0
+
+        def _repl_c(m: re.Match) -> str:
+            nonlocal c_cnt
+            if (m.group(2) == cmp_op
+                    and _norm_expr_ws(m.group(1)) == a_norm
+                    and _norm_expr_ws(m.group(3)) == b_norm):
+                c_cnt += 1
+                return "rtlo_cmp"
+            return m.group(0)
+
+        new_body = cmp_re.sub(_repl_c, new_body)
+        if c_cnt < 1:
+            raise ValueError("shared_addsub cmp_op replacement incomplete")
+
+    hoist = _shared_addsub_body(w_expr, a_expr, b_expr, sub_cond, plan, cmp_op=cmp_op, use_parz=use_parz)
+    return (
+        clean[:stmt_start]
+        + hoist
+        + "\n    "
+        + always_hdr
+        + new_body
+        + "end"
+        + clean[stmt_end:]
+    )
+
+
+def _shift_stack(text, ir, plan, work, cfg):
+    mem = ir["mem"]
+    sp = ir["sp"]
+    din = ir["din"]
+    dout = ir["dout"]
+    w = int(ir["width"])
+    d = int(ir["depth"])
+    sp_w = int(ir["sp_width"])
+    lv = ir["loop_var"]
+    if plan == "shift_stack_therm" and not ir.get("can_therm"):
+        raise ValueError("shift_stack_therm not allowed when sp has extra references")
+
+    out = strip_comments(text)
+    regs_decl = ", ".join(f"rtlo_s_{i}" for i in range(d))
+    out, n = re.subn(
+        rf"\breg\s*\[\s*{w - 1}\s*:\s*0\s*\]\s*{re.escape(mem)}\s*\[\s*0\s*:\s*{d - 1}\s*\]\s*;",
+        f"reg [{w - 1}:0] {regs_decl};",
+        out,
+    )
+    if n != 1:
+        raise ValueError("non-unique mem declaration")
+
+    rst_assigns = " ".join(f"rtlo_s_{i} = 0;" for i in range(d))
+    out, n = re.subn(
+        rf"\bfor\s*\(\s*{re.escape(lv)}\s*=\s*0\s*;\s*{re.escape(lv)}\s*<\s*{d}\s*;\s*{re.escape(lv)}\s*=\s*{re.escape(lv)}\s*\+\s*1\s*\)\s*begin\s*"
+        rf"{re.escape(mem)}\s*\[\s*{re.escape(lv)}\s*\]\s*=\s*(?:0|\d*'d0|\d*'h0)\s*;\s*end",
+        rst_assigns,
+        out,
+    )
+    if n != 1:
+        raise ValueError("non-unique reset loop")
+
+    # Drop unused integer loop variable declaration
+    int_decl_re = re.compile(rf"\binteger\s+{re.escape(lv)}\s*;\s*")
+    scrub_lv = int_decl_re.sub("", out)
+    if not re.search(rf"\b{re.escape(lv)}\b", scrub_lv):
+        out = scrub_lv
+
+    # Push: shift s_{d-1} <= s_{d-2} <= ... <= s_0 <= din
+    push_shift = " ".join(
+        [f"rtlo_s_{i} = rtlo_s_{i - 1};" for i in range(d - 1, 0, -1)]
+        + [f"rtlo_s_0 = {din};"]
+    )
+    out, n = re.subn(
+        rf"\b{re.escape(mem)}\s*\[\s*{re.escape(sp)}\s*\]\s*=\s*{re.escape(din)}\s*;",
+        push_shift,
+        out,
+    )
+    if n != 1:
+        raise ValueError("non-unique push write")
+
+    # Pop: dout = s_0; shift s_0 <= s_1 <= ... <= s_{d-1} = 0
+    pop_shift = " ".join(
+        [f"{dout} = rtlo_s_0;"]
+        + [f"rtlo_s_{i} = rtlo_s_{i + 1};" for i in range(d - 1)]
+        + [f"rtlo_s_{d - 1} = 0;"]
+    )
+    out, n = re.subn(
+        rf"\b{re.escape(dout)}\s*=\s*{re.escape(mem)}\s*\[\s*{re.escape(sp)}\s*\]\s*;\s*"
+        rf"{re.escape(mem)}\s*\[\s*{re.escape(sp)}\s*\]\s*=\s*(?:0|\d*'d0|\d*'h0)\s*;",
+        pop_shift,
+        out,
+    )
+    if n != 1:
+        raise ValueError("non-unique pop sequence")
+
+    if re.search(rf"\b{re.escape(mem)}\b", out):
+        raise ValueError("residual mem reference")
+
+    if plan == "shift_stack_therm":
+        out, n = re.subn(
+            rf"\breg\s*\[\s*{sp_w - 1}\s*:\s*0\s*\]\s*{re.escape(sp)}\s*;",
+            f"reg [{d - 1}:0] rtlo_occ;",
+            out,
+        )
+        if n != 1:
+            raise ValueError("non-unique sp declaration")
+        out, n = re.subn(
+            rf"\b{re.escape(sp)}\s*=\s*\d*(?:'[dDbBhH][0-9a-fA-F_]+)?\s*;",
+            f"rtlo_occ = {d}'b{'0' * d};",
+            out,
+        )
+        if n != 1:
+            raise ValueError("non-unique sp reset")
+        out, n = re.subn(
+            rf"\b{re.escape(sp)}\s*=\s*{re.escape(sp)}\s*-\s*(?:1'b1|\d*'d1|1)\s*;",
+            f"rtlo_occ = {{rtlo_occ[{d - 2}:0], 1'b1}};",
+            out,
+        )
+        if n != 1:
+            raise ValueError("non-unique sp push update")
+        out, n = re.subn(
+            rf"\b{re.escape(sp)}\s*=\s*{re.escape(sp)}\s*\+\s*(?:1'b1|\d*'d1|1)\s*;",
+            f"rtlo_occ = {{1'b0, rtlo_occ[{d - 1}:1]}};",
+            out,
+        )
+        if n != 1:
+            raise ValueError("non-unique sp pop update")
+        out = re.sub(rf"\b{re.escape(sp)}\s*\[\s*{sp_w - 1}\s*\]", "~rtlo_occ[0]", out)
+        out = re.sub(rf"\b{re.escape(sp)}\s*\?\s*(?:1'b)?0\s*:\s*(?:1'b)?1", f"rtlo_occ[{d - 1}]", out)
+        if re.search(rf"\b{re.escape(sp)}\b", out):
+            raise ValueError("residual sp reference")
+
+    return out
+
+
 def emit_structure(text: str, profile, plan: str, work: Path, cfg) -> str:
     ir = profile.arithmetic
     if ir.get("kind") == "restore" and plan in {"shared_mux", "shared_xor"}:
@@ -373,4 +807,10 @@ def emit_structure(text: str, profile, plan: str, work: Path, cfg) -> str:
         return _cmp_sub_pair(text, ir, plan, work, cfg)
     if ir.get("kind") == "reset_trim" and plan in {"reset_trim", "reset_trim_noclr"}:
         return _reset_trim(text, profile, ir, plan)
+    if ir.get("kind") == "scalar_inc" and plan in {"inc_split3", "inc_latemux"}:
+        return _scalar_inc(text, ir, plan, work, cfg)
+    if ir.get("kind") == "shared_addsub" and plan in {"shared_addsub_csa2_parz", "shared_addsub_csa2", "shared_addsub_ripple"}:
+        return _shared_addsub(text, ir, plan, work, cfg)
+    if ir.get("kind") == "shift_stack" and plan in {"shift_stack_therm", "shift_stack_sp"}:
+        return _shift_stack(text, ir, plan, work, cfg)
     raise ValueError("unsupported structure")

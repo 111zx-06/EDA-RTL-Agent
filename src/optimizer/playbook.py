@@ -79,6 +79,15 @@ PLAYBOOK_CARDS: dict[str, PlaybookCard] = {
             "2's-complement (en ? -x : x) via prefix-OR XOR mask to cut adder+MUX2 area."
         ),
     ),
+    "xprop_safe_arith": PlaybookCard(
+        card_id="xprop_safe_arith",
+        title="3-State X-Prop Safe Arithmetic",
+        body=(
+            "When refactoring wide + or - into mux/carry-select under 4-state X-prop, never rely on "
+            "2-state mode muxes alone. Preserve exact all-X propagation via "
+            "wire p=^{a,c}; wire xp=p^p; out=fast^{W{xp}}; (zero 2-state area overhead)."
+        ),
+    ),
 }
 
 
@@ -109,6 +118,12 @@ def select_playbook_cards(
         scored.append((100, "wide_pipeline_ff_opt"))
     if "late_control_into_wide_inc_chain" in pat_joined:
         scored.append((98, "late_ctrl_wide_inc"))
+    if (
+        "gold_scalar_inc" in pat_joined
+        or "late_control_into_wide_inc_chain" in pat_joined
+        or (bottleneck.get("dup_ops_summary") and "wide_addsub_zero_detect" in pat_joined)
+    ):
+        scored.append((97, "xprop_safe_arith"))
     if "small_storage_array" in pat_joined:
         scored.append((96, "small_array_shift_stack"))
     if "cmp_sub_restore_chain" in pat_joined:

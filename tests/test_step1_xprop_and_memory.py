@@ -382,7 +382,7 @@ def test_in_task_negative_constraint_persists_to_round2_and_summary(tmp_path: Pa
         max_rounds=2,
         init_beam_k=2,
         llm_client=mock,
-        config=AppConfig(use_cache=False),
+        config=AppConfig(use_cache=False, agent_variant="B"),
     )
     # Call 0: Round 1 gen; Call 1: Round 1 patch1; Call 2: Round 2 gen
     assert len(mock.calls) >= 3

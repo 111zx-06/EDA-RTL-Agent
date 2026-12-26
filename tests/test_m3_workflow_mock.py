@@ -13,6 +13,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.optimizer.llm_client import LLMResponse, MockLLMClient
+from src.utils.config import AppConfig
 from src.utils.schemas import EliteCandidate, VerificationStatus
 from src.workflow.elite_pool import ElitePool
 from src.workflow.final_verifier import run_final_verification
@@ -61,6 +62,7 @@ class TestM3WorkflowMock(unittest.TestCase):
                 is_public_case=True,
                 max_rounds=1,
                 llm_client=mock,
+                config=AppConfig(agent_variant="B"),
             )
             verdict = res["final_verdict"]
             self.assertEqual(verdict["overall_status"], "PASS", msg=verdict)

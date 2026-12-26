@@ -636,16 +636,526 @@ def _reset_trim(mod, text, profile):
     )
 
 
+def _strip_outer_parens(expr: str) -> str:
+    s = expr.strip()
+    while s.startswith("(") and s.endswith(")"):
+        depth = 0
+        wraps = True
+        for idx, ch in enumerate(s):
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0 and idx < len(s) - 1:
+                    wraps = False
+                    break
+        if wraps and depth == 0:
+            s = s[1:-1].strip()
+        else:
+            break
+    return s
+
+
+def _balanced_parens(expr: str) -> bool:
+    depth = 0
+    for ch in expr:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth < 0:
+                return False
+    return depth == 0
+
+
+def _width_expr_from_hi(hi_raw: str) -> str:
+    hi = hi_raw.strip()
+    if any(ch in hi for ch in ";,:"):
+        raise Unsupported
+    if not _balanced_parens(hi):
+        raise Unsupported
+    m = re.fullmatch(r"([A-Za-z_]\w*)\s*-\s*1", hi)
+    if m:
+        return m.group(1)
+    m = re.fullmatch(r"([A-Za-z_]\w*)\s*-\s*2", hi)
+    if m:
+        return f"{m.group(1)} - 1"
+    if re.fullmatch(r"\d+", hi):
+        val = int(hi)
+        require(val > 0)
+        return str(val + 1)
+    return f"({hi}) + 1"
+
+
+def _extract_decl_width_expr(text: str, sig_name: str) -> str:
+    esc = re.escape(sig_name)
+    for m in re.finditer(
+        r"\b(?:input|output|wire|reg|logic)\s+(?:(?:wire|reg|logic)\s+)?\[([^\[\]]+?)\s*:\s*0\]\s*([^;\n)]+)",
+        text,
+    ):
+        hi_raw, decl_list = m.group(1), m.group(2)
+        for item in decl_list.split(","):
+            if re.fullmatch(rf"\s*{esc}\s*", item):
+                return _width_expr_from_hi(hi_raw)
+    raise Unsupported
+
+
+def _strip_msb_zero_ext(bits: list) -> list:
+    out = list(bits)
+    while len(out) > 1 and out[-1] == "0":
+        out.pop()
+    return out
+
+
+def _param_int(cell: dict, key: str) -> int:
+    raw = cell.get("parameters", {}).get(key, 0)
+    if isinstance(raw, int):
+        return raw
+    s = str(raw).strip()
+    if re.fullmatch(r"[01]+", s):
+        return int(s, 2)
+    return int(s)
+
+
+def _match_paren_block(text: str, open_idx: int) -> int:
+    depth = 0
+    for i in range(open_idx, len(text)):
+        ch = text[i]
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                return i
+    raise Unsupported
+
+
+def _match_begin_end(text: str, begin_idx: int) -> int:
+    depth = 0
+    for m in re.finditer(r"\b(?:begin|end)\b", text[begin_idx:]):
+        tok = m.group(0)
+        if tok == "begin":
+            depth += 1
+        else:
+            depth -= 1
+            if depth == 0:
+                return begin_idx + m.end()
+    raise Unsupported
+
+
+def _extract_single_comb_always(text: str) -> tuple[int, int, str, int, int]:
+    """Return (stmt_start, stmt_end, sens_text, body_start, body_end) for unique combinational always."""
+    headers = list(re.finditer(r"\balways\s*@", text))
+    require(len(headers) == 1)
+    hm = headers[0]
+    pos = hm.end()
+    while pos < len(text) and text[pos].isspace():
+        pos += 1
+    if pos < len(text) and text[pos] == "(":
+        close = _match_paren_block(text, pos)
+        sens = text[pos + 1 : close].strip()
+        after = close + 1
+    else:
+        m_tok = re.match(r"(\*|[A-Za-z_]\w*)", text[pos:])
+        require(m_tok is not None)
+        sens = m_tok.group(1)
+        after = pos + m_tok.end()
+    require(not re.search(r"\b(?:posedge|negedge)\b", sens))
+    while after < len(text) and text[after].isspace():
+        after += 1
+    if text[after:].startswith("begin"):
+        b_start = after + len("begin")
+        b_end_full = _match_begin_end(text, after)
+        return hm.start(), b_end_full, sens, b_start, b_end_full - len("end")
+    raise Unsupported
+
+
+def _scalar_inc(mod, text, profile):
+    require(not profile.is_sequential)
+    names = _names(mod)
+    cands = []
+    for cell in mod.get("cells", {}).values():
+        if cell.get("type") != "$add" or not _unsigned(cell):
+            continue
+        yw = _param_int(cell, "Y_WIDTH")
+        if yw < 8:
+            continue
+        conns = cell.get("connections", {})
+        a_eff = _strip_msb_zero_ext(conns.get("A", []))
+        b_eff = _strip_msb_zero_ext(conns.get("B", []))
+        if len(a_eff) == yw and len(b_eff) == 1:
+            vec_bits, cin_bits = a_eff, b_eff
+        elif len(b_eff) == yw and len(a_eff) == 1:
+            vec_bits, cin_bits = b_eff, a_eff
+        else:
+            continue
+        if not isinstance(cin_bits[0], int):
+            continue
+        y_bits = conns.get("Y", [])
+        if (tuple(y_bits) not in names or tuple(vec_bits) not in names
+                or tuple(cin_bits) not in names):
+            continue
+        lhs = names[tuple(y_bits)]
+        vec = names[tuple(vec_bits)]
+        cin = names[tuple(cin_bits)]
+        if lhs in {vec, cin} or vec == cin:
+            continue
+        cands.append((lhs, vec, cin, yw))
+
+    require(len(cands) == 1)
+    lhs, vec, cin, yw = cands[0]
+    assigns = list(re.finditer(rf"\bassign\s+{re.escape(lhs)}\s*=\s*([^;]+);", text))
+    require(len(assigns) == 1)
+    rhs = _strip_outer_parens(assigns[0].group(1))
+    add_match = re.fullmatch(
+        r"([A-Za-z_]\w*)\s*\+\s*([A-Za-z_]\w*)", rhs
+    )
+    require(add_match is not None)
+    op1, op2 = add_match.group(1), add_match.group(2)
+    require({op1, op2} == {vec, cin})
+    try:
+        width_expr = _extract_decl_width_expr(text, lhs)
+    except Unsupported:
+        width_expr = _extract_decl_width_expr(text, vec)
+    return dict(
+        kind="scalar_inc",
+        lhs=lhs,
+        vec=vec,
+        cin=cin,
+        width=yw,
+        width_expr=width_expr,
+        needs_xprop=bool(profile.has_4state_literals),
+    )
+
+
+def _norm_expr_ws(expr: str) -> str:
+    return re.sub(r"\s+", "", expr.strip())
+
+
+def _bits_match_expr(mod: dict, bits: list, expr: str) -> bool:
+    m = re.fullmatch(r"([A-Za-z_]\w*)(?:\[[^\[\]]+\])?", expr.strip())
+    if not m:
+        return False
+    base = m.group(1)
+    net = mod.get("netnames", {}).get(base)
+    if not net:
+        return False
+    nbits = set(net.get("bits", []))
+    return bool(bits) and all(b in nbits for b in bits if isinstance(b, int))
+
+
+def _shared_addsub(mod, text, profile):
+    require(not profile.is_sequential and not profile.has_4state_literals)
+    groups: dict[frozenset, dict[str, list[dict]]] = {}
+    for cell in mod.get("cells", {}).values():
+        ctype = cell.get("type")
+        if ctype not in {"$add", "$sub"} or not _unsigned(cell):
+            continue
+        aw = _param_int(cell, "A_WIDTH")
+        bw = _param_int(cell, "B_WIDTH")
+        yw = _param_int(cell, "Y_WIDTH")
+        if not (aw == bw == yw and yw >= 8):
+            continue
+        conns = cell.get("connections", {})
+        a_bits = tuple(conns.get("A", []))
+        b_bits = tuple(conns.get("B", []))
+        if len(a_bits) != yw or len(b_bits) != yw:
+            continue
+        key = frozenset((a_bits, b_bits))
+        groups.setdefault(key, {"$add": [], "$sub": []})[ctype].append(cell)
+
+    matched = [
+        grp for grp in groups.values()
+        if grp["$sub"] and grp["$add"]
+    ]
+    require(len(matched) == 1)
+    grp = matched[0]
+    sub_cell = grp["$sub"][0]
+    a_bits = list(sub_cell["connections"]["A"])
+    b_bits = list(sub_cell["connections"]["B"])
+    w = len(a_bits)
+
+    _, _, _, body_start, body_end = _extract_single_comb_always(text)
+    body = text[body_start:body_end]
+
+    # Match unique top-level if (<sub_cond>) begin ... end else ...
+    m_if = re.search(r"\bif\s*\(", body)
+    require(m_if is not None)
+    cond_open = m_if.end() - 1
+    cond_close = _match_paren_block(body, cond_open)
+    sub_cond = body[cond_open + 1 : cond_close].strip()
+    require(sub_cond)
+
+    pos = cond_close + 1
+    while pos < len(body) and body[pos].isspace():
+        pos += 1
+    if body[pos:].startswith("begin"):
+        then_start = pos + len("begin")
+        then_end_full = _match_begin_end(body, pos)
+        then_body = body[then_start : then_end_full - len("end")]
+        after_then = then_end_full
+    else:
+        semi = body.find(";", pos)
+        require(semi > pos)
+        then_body = body[pos : semi + 1]
+        after_then = semi + 1
+
+    while after_then < len(body) and body[after_then].isspace():
+        after_then += 1
+    m_else = re.match(r"else\b", body[after_then:])
+    require(m_else is not None)
+    else_body = body[after_then + m_else.end() :]
+
+    op_re = re.compile(
+        r"(?<![A-Za-z0-9_])([A-Za-z_]\w*(?:\s*\[[^\[\]]+\])?)\s*([+-])\s*([A-Za-z_]\w*(?:\s*\[[^\[\]]+\])?)"
+    )
+    then_subs = [
+        (m.group(1).strip(), m.group(3).strip())
+        for m in op_re.finditer(then_body) if m.group(2) == "-"
+    ]
+    require(len(then_subs) >= 1)
+    norm_sub_pairs = {(_norm_expr_ws(x), _norm_expr_ws(y)) for x, y in then_subs}
+    require(len(norm_sub_pairs) == 1)
+    a_expr, b_expr = then_subs[0]
+    a_norm, b_norm = _norm_expr_ws(a_expr), _norm_expr_ws(b_expr)
+    require(_bits_match_expr(mod, a_bits, a_expr) and _bits_match_expr(mod, b_bits, b_expr))
+
+    # Ensure then_body has no + on the same operand pair, and else_body has >=1 + and no -
+    pair_set = {a_norm, b_norm}
+    for m in op_re.finditer(then_body):
+        if m.group(2) == "+" and {_norm_expr_ws(m.group(1)), _norm_expr_ws(m.group(3))} == pair_set:
+            raise Unsupported
+    else_adds = 0
+    for m in op_re.finditer(else_body):
+        x_n, y_n = _norm_expr_ws(m.group(1)), _norm_expr_ws(m.group(3))
+        if m.group(2) == "-" and (x_n, y_n) == (a_norm, b_norm):
+            raise Unsupported
+        if m.group(2) == "+" and {x_n, y_n} == pair_set:
+            else_adds += 1
+    require(else_adds >= 1)
+
+    # Ensure sub_cond, a_expr, b_expr do not reference variables assigned inside the always block
+    lhs_vars = set(re.findall(r"(?<![A-Za-z0-9_])([A-Za-z_]\w*)\s*(?:\[[^\[\]]+\])?\s*(?:<=|=(?!=))", body))
+    read_idents = set(re.findall(r"\b[A-Za-z_]\w*\b", f"{sub_cond} {a_expr} {b_expr}"))
+    require(not (lhs_vars & read_idents))
+
+    m_slice = re.fullmatch(r"([A-Za-z_]\w*)\s*\[([^\[\]]+?)\s*:\s*0\]", a_expr)
+    if m_slice:
+        width_expr = _width_expr_from_hi(m_slice.group(2))
+    elif re.fullmatch(r"[A-Za-z_]\w*", a_expr):
+        width_expr = _extract_decl_width_expr(text, a_expr)
+    else:
+        raise Unsupported
+
+    # Optional general sub-features inside else_body (fail-closed)
+    cmp_op = ""
+    zero_lhs = ""
+    if w >= 12:
+        cmp_re = re.compile(
+            r"(?<![A-Za-z0-9_])([A-Za-z_]\w*(?:\s*\[[^\[\]]+\])?)\s*([><])(?!=)\s*([A-Za-z_]\w*(?:\s*\[[^\[\]]+\])?)"
+        )
+        found_cmps = {
+            m.group(2)
+            for m in cmp_re.finditer(else_body)
+            if _norm_expr_ws(m.group(1)) == a_norm and _norm_expr_ws(m.group(3)) == b_norm
+        }
+        if len(found_cmps) == 1:
+            cmp_op = next(iter(found_cmps))
+
+        add_assign_re = re.compile(
+            r"(?<![A-Za-z0-9_])([A-Za-z_]\w*(?:\s*\[[^\[\]]+\])?)\s*=\s*"
+            r"([A-Za-z_]\w*(?:\s*\[[^\[\]]+\])?)\s*\+\s*([A-Za-z_]\w*(?:\s*\[[^\[\]]+\])?)\s*;"
+        )
+        lhs_mags = {
+            _norm_expr_ws(m.group(1)): m.group(1).strip()
+            for m in add_assign_re.finditer(else_body)
+            if {_norm_expr_ws(m.group(2)), _norm_expr_ws(m.group(3))} == pair_set
+        }
+        if len(lhs_mags) == 1:
+            cand_norm, cand_raw = next(iter(lhs_mags.items()))
+            # Ensure every assignment to cand_raw in else_body is that exact addition
+            all_cand_assigns = list(re.finditer(
+                rf"(?<![A-Za-z0-9_]){re.escape(cand_raw).replace(r'\ ', r'\s*')}\s*=(?!=)\s*([^;]+);",
+                re.sub(r"\s+", " ", else_body),
+            ))
+            ok_all = True
+            for am in all_cand_assigns:
+                rhs_m = re.fullmatch(
+                    r"([A-Za-z_]\w*(?:\s*\[[^\[\]]+\])?)\s*\+\s*([A-Za-z_]\w*(?:\s*\[[^\[\]]+\])?)",
+                    am.group(1).strip(),
+                )
+                if not rhs_m or {_norm_expr_ws(rhs_m.group(1)), _norm_expr_ws(rhs_m.group(2))} != pair_set:
+                    ok_all = False
+                    break
+            if ok_all:
+                zero_pat = re.compile(
+                    rf"(?<![A-Za-z0-9_]){re.escape(cand_norm).replace(r'\[', r'\s*\[').replace(r'\]', r'\s*\]')}\s*==\s*(?:\d*'d0|1'b0|0)\b"
+                )
+                if zero_pat.search(else_body):
+                    zero_lhs = cand_raw
+
+    return dict(
+        kind="shared_addsub",
+        width=w,
+        width_expr=width_expr,
+        a_expr=a_expr,
+        b_expr=b_expr,
+        sub_cond=sub_cond,
+        add_count=len(grp["$add"]),
+        sub_count=len(grp["$sub"]),
+        cmp_op=cmp_op,
+        zero_lhs=zero_lhs,
+    )
+
+
+def _lit_to_int(lit: str) -> int | None:
+    s = lit.strip()
+    if re.fullmatch(r"\d+", s):
+        return int(s)
+    m = re.fullmatch(r"\d*'([dDbBhH])([0-9a-fA-F_]+)", s)
+    if not m:
+        return None
+    base = {"d": 10, "b": 2, "h": 16}[m.group(1).lower()]
+    try:
+        return int(m.group(2).replace("_", ""), base)
+    except ValueError:
+        return None
+
+
+def _shift_stack(mod, text, profile):
+    require(profile.is_sequential and len(profile.clocks) == 1 and not profile.params)
+    ports = set(mod.get("ports", {}).keys())
+
+    mem_decls = list(re.finditer(
+        r"\breg\s*\[\s*(\d+)\s*:\s*0\s*\]\s*([A-Za-z_]\w*)\s*\[\s*0\s*:\s*(\d+)\s*\]\s*;",
+        text,
+    ))
+    require(len(mem_decls) == 1)
+    md = mem_decls[0]
+    w_hi, mem, d_hi = int(md.group(1)), md.group(2), int(md.group(3))
+    width, depth = w_hi + 1, d_hi + 1
+    require(2 <= width <= 16 and depth in {2, 4, 8} and mem not in ports)
+
+    # Require single edge-triggered always block on the single clock
+    always_hdrs = list(re.finditer(r"\balways\s*@\s*\(([^)]*)\)\s*begin\b", text))
+    require(len(always_hdrs) == 1)
+    ah = always_hdrs[0]
+    require(re.search(r"\b(?:posedge|negedge)\s+" + re.escape(profile.clocks[0].name) + r"\b", ah.group(1)))
+    begin_idx = ah.end() - len("begin")
+    always_end = _match_begin_end(text, begin_idx)
+    always_body = text[ah.end() : always_end - len("end")]
+
+    # Ensure mem appears ONLY inside its declaration and exactly 4 times inside always_body
+    outside = text[: md.start()] + text[md.end() : ah.end()] + text[always_end:]
+    require(not re.search(rf"\b{re.escape(mem)}\b", outside))
+    require(len(re.findall(rf"\b{re.escape(mem)}\b", always_body)) == 4)
+
+    # Match non-port stack pointer reg [SP_HI:0] <sp>; with (1 << (SP_W - 1)) == depth
+    sp_cands = []
+    for sd in re.finditer(r"\breg\s*\[\s*(\d+)\s*:\s*0\s*\]\s*([A-Za-z_]\w*)\s*;", text):
+        sp_w = int(sd.group(1)) + 1
+        sp_n = sd.group(2)
+        if sp_n in ports or sp_n == mem:
+            continue
+        if (1 << (sp_w - 1)) == depth:
+            sp_cands.append((sd, sp_w, sp_n))
+    require(sp_cands)
+
+    matched = None
+    for sd, sp_w, sp in sp_cands:
+        # Reset clear loop + pointer init
+        loop_m = re.search(
+            rf"\bfor\s*\(\s*([A-Za-z_]\w*)\s*=\s*0\s*;\s*\1\s*<\s*{depth}\s*;\s*\1\s*=\s*\1\s*\+\s*1\s*\)\s*begin\s*"
+            rf"{re.escape(mem)}\s*\[\s*\1\s*\]\s*=\s*(?:0|\d*'d0|\d*'h0)\s*;\s*end",
+            always_body,
+        )
+        if not loop_m:
+            continue
+        loop_var = loop_m.group(1)
+        rst_sp_m = re.search(
+            rf"\b{re.escape(sp)}\s*=\s*(\d*(?:'[dDbBhH][0-9a-fA-F_]+)?)\s*;",
+            always_body,
+        )
+        if not rst_sp_m or _lit_to_int(rst_sp_m.group(1)) != depth:
+            continue
+        # Push: sp = sp - 1; ... mem[sp] = din;
+        dec_m = re.search(
+            rf"\b{re.escape(sp)}\s*=\s*{re.escape(sp)}\s*-\s*(?:1'b1|\d*'d1|1)\s*;",
+            always_body,
+        )
+        push_m = re.search(
+            rf"\b{re.escape(mem)}\s*\[\s*{re.escape(sp)}\s*\]\s*=\s*([A-Za-z_]\w*)\s*;",
+            always_body,
+        )
+        if not dec_m or not push_m or dec_m.end() > push_m.start():
+            continue
+        din = push_m.group(1)
+        if din in {mem, sp, loop_var}:
+            continue
+        # Pop: dout = mem[sp]; mem[sp] = 0; sp = sp + 1;
+        pop_m = re.search(
+            rf"\b([A-Za-z_]\w*)\s*=\s*{re.escape(mem)}\s*\[\s*{re.escape(sp)}\s*\]\s*;\s*"
+            rf"{re.escape(mem)}\s*\[\s*{re.escape(sp)}\s*\]\s*=\s*(?:0|\d*'d0|\d*'h0)\s*;",
+            always_body,
+        )
+        inc_m = re.search(
+            rf"\b{re.escape(sp)}\s*=\s*{re.escape(sp)}\s*\+\s*(?:1'b1|\d*'d1|1)\s*;",
+            always_body,
+        )
+        if not pop_m or not inc_m or pop_m.end() > inc_m.start():
+            continue
+        dout = pop_m.group(1)
+        if dout in {mem, sp, din, loop_var}:
+            continue
+        # Ensure push and pop are disjoint and no extra mem[sp] exists
+        if push_m.start() < pop_m.end() and pop_m.start() < push_m.end():
+            continue
+
+        # Check whether sp can be completely replaced by thermometer occupancy register
+        scrub = text[: sd.start()] + text[sd.end() :]
+        scrub = re.sub(
+            rf"\b{re.escape(sp)}\s*=\s*(?:{re.escape(rst_sp_m.group(1))}|{re.escape(sp)}\s*[-+]\s*(?:1'b1|\d*'d1|1))\s*;",
+            "",
+            scrub,
+        )
+        scrub = re.sub(rf"\b{re.escape(mem)}\s*\[\s*{re.escape(sp)}\s*\]", mem, scrub)
+        scrub = re.sub(rf"\b{re.escape(sp)}\s*\[\s*{sp_w - 1}\s*\]", "", scrub)
+        scrub = re.sub(rf"\b{re.escape(sp)}\s*\?\s*(?:1'b)?0\s*:\s*(?:1'b)?1", "", scrub)
+        can_therm = not re.search(rf"\b{re.escape(sp)}\b", scrub)
+        matched = dict(
+            kind="shift_stack",
+            mem=mem,
+            sp=sp,
+            din=din,
+            dout=dout,
+            width=width,
+            depth=depth,
+            sp_width=sp_w,
+            loop_var=loop_var,
+            can_therm=can_therm,
+        )
+        break
+
+    require(matched is not None)
+    return matched
+
+
 def recognize_arithmetic(mod, rtl, profile):
     text = strip_comments(rtl)
-    if (profile.has_4state_literals or profile.has_latches or profile.has_signed_ops
+    if (profile.has_latches or profile.has_signed_ops
             or any(p.signed or p.direction == "inout" for p in profile.ports)
             or len(re.findall(r"\bmodule\b", text)) != 1 or re.search(r"\brtlo_", text)):
         return {}
+    if profile.has_4state_literals:
+        fn = _shift_stack if profile.is_sequential else _scalar_inc
+        try:
+            return fn(mod, text, profile)
+        except (Unsupported, KeyError, ValueError, IndexError, TypeError):
+            return {}
     if profile.is_sequential:
         recognizers = [_presum]
         if not profile.params:
-            recognizers.append(_cmp_sub_pair)
+            recognizers.extend([_cmp_sub_pair, _shift_stack])
         recognizers.append(_reset_trim)
         for fn in recognizers:
             try:
@@ -659,4 +1169,9 @@ def recognize_arithmetic(mod, rtl, profile):
                 return fn(mod, text) if fn is _restore else fn(mod, text, profile)
             except (Unsupported, KeyError, ValueError, IndexError, TypeError):
                 continue
+    for fn in (_shared_addsub, _scalar_inc):
+        try:
+            return fn(mod, text, profile)
+        except (Unsupported, KeyError, ValueError, IndexError, TypeError):
+            continue
     return {}

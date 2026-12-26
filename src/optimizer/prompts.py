@@ -116,7 +116,7 @@ PLAN:
 - FF_Change: <internal register count/width/reset restructuring, or none>
 - CritPath_Cut: <exact logic/carry/mux restructuring targeting critical path or dominant cells>
 - Est_Delta_Area_Delay_J: <estimated % change in Area, Delay, and J>
-2. Immediately follow with one or more exact `SEARCH/REPLACE` blocks modifying ONLY the target datapath/logic blocks (you MAY add local wire/reg/localparam declarations and rewrite multi-line always/assign blocks; leave unchanged ports, resets, and unrelated control blocks verbatim):
+2. Immediately follow with one or more exact `SEARCH/REPLACE` blocks modifying ONLY the target datapath/logic blocks (you MAY add local wire/reg/localparam declarations and rewrite multi-line always/assign blocks; leave unchanged ports, resets, and unrelated control blocks verbatim). Emit AT MOST 3 minimal SEARCH/REPLACE blocks covering ONLY lines that ACTUALLY CHANGE (never emit identical no-op blocks):
 
 <<<<<<< SEARCH
 exact lines from Current Parent RTL
@@ -197,7 +197,8 @@ Failure class: `{failure_class}`
 
 INSTRUCTIONS (STRICT):
 - Compare the Failing Candidate RTL directly against the Immutable Gold RTL using the counterexample above.
-- Fix the bug minimally while KEEPING the candidate's micro-architectural optimization (e.g. for 4-state `'x` mismatches on a mux/carry-select datapath, explicitly gate the invalid condition with `is_invalid ? {{W{{1'bx}}}} : fast_result` instead of reverting to a slow ripple adder; derive is_invalid from synthesizable 2-state input/mode predicates; NEVER use ===, !==, or $isunknown).
+- Fix the bug minimally while KEEPING the candidate's micro-architectural optimization (e.g. for 4-state 'x mismatches on a mux/carry-select arithmetic datapath, preserve exact operand X-propagation via `wire p=^{{a,c}}; wire xp=p^p; assign out = fast_result ^ {{W{{xp}}}};` instead of reverting to a slow ripple adder; NEVER use ===, !==, or $isunknown).
+- Emit AT MOST 3 minimal SEARCH/REPLACE blocks covering ONLY lines that ACTUALLY CHANGE (NEVER emit identical no-op SEARCH==REPLACE blocks).
 - Do NOT write lengthy analysis, guesses, or trial derivations.
 - Output AT MOST 1 short sentence naming the exact root cause, followed immediately by one or more exact SEARCH/REPLACE blocks (do NOT rewrite unchanged code):
 

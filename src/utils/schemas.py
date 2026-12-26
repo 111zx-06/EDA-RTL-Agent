@@ -181,6 +181,7 @@ class BottleneckReport:
     reset_ff_overhead: str = ""
     j_sensitivity: str = ""
     dead_registers: list[str] = field(default_factory=list)
+    dup_ops_summary: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
@@ -190,6 +191,8 @@ class BottleneckReport:
             d.pop("j_sensitivity", None)
         if not d.get("dead_registers"):
             d.pop("dead_registers", None)
+        if not d.get("dup_ops_summary"):
+            d.pop("dup_ops_summary", None)
         return d
 
 

@@ -732,7 +732,86 @@ def _mine_rtlil_patterns(
         patterns.insert(0, f"gold_cmp_sub({len(ir['pairs'])}x{ir['width']})")
     elif ir.get("kind") == "reset_trim":
         patterns.insert(0, f"gold_reset_trim({len(ir['trim_regs'])}regs,{ir['total_bits']}b)")
-    return patterns[:6], dedup_strats[:5]
+    elif ir.get("kind") == "scalar_inc":
+        tag = f"gold_scalar_inc({ir['width']}b" + (",xprop)" if ir.get("needs_xprop") else ")")
+        patterns.insert(0, tag)
+    elif ir.get("kind") == "shared_addsub":
+        patterns.insert(0, f"gold_shared_addsub({ir['width']}b,a={ir['add_count']},s={ir['sub_count']})")
+    elif ir.get("kind") == "shift_stack":
+        patterns.insert(0, f"gold_shift_stack({ir['depth']}x{ir['width']}b)")
+
+    kept = patterns[:6]
+    for must_keep in ("wide_addsub_zero_detect", "small_storage_array"):
+        if not any(must_keep in p for p in kept):
+            for p in patterns[6:]:
+                if must_keep in p:
+                    kept[-1] = p
+                    break
+    return kept, dedup_strats[:5]
+
+
+def _detect_duplicate_rtlil_ops(
+    pre_techmap_json_path: str | Path | None,
+    top: str,
+) -> str:
+    """Detect duplicate pre-techmap arithmetic/comparison ops with exact bit/signed keys."""
+    if not pre_techmap_json_path:
+        return ""
+    jp = Path(pre_techmap_json_path)
+    if not jp.is_file():
+        return ""
+    try:
+        data = json.loads(jp.read_text(encoding="utf-8"))
+        cells = data.get("modules", {}).get(top, {}).get("cells", {})
+    except (OSError, json.JSONDecodeError, KeyError, TypeError):
+        return ""
+
+    target_ops = {"$add", "$sub", "$mul", "$gt", "$ge", "$lt", "$le"}
+    comm_ops = {"$add", "$mul"}
+
+    def _p_int(raw: Any) -> int:
+        if isinstance(raw, int):
+            return raw
+        s = str(raw).strip()
+        if re.fullmatch(r"[01]+", s):
+            return int(s, 2)
+        return int(s)
+
+    counts: dict[tuple[Any, ...], int] = {}
+    for cell in cells.values():
+        ctype = cell.get("type", "")
+        if ctype not in target_ops:
+            continue
+        params = cell.get("parameters", {})
+        try:
+            aw = _p_int(params.get("A_WIDTH", 0))
+            bw = _p_int(params.get("B_WIDTH", 0))
+            yw = _p_int(params.get("Y_WIDTH", 0))
+            a_sgn = _p_int(params.get("A_SIGNED", 0))
+            b_sgn = _p_int(params.get("B_SIGNED", 0))
+        except (TypeError, ValueError):
+            continue
+        max_w = max(aw, bw, yw)
+        if max_w < 4:
+            continue
+        conns = cell.get("connections", {})
+        a_bits = tuple(str(b) for b in conns.get("A", []))
+        b_bits = tuple(str(b) for b in conns.get("B", []))
+        op_key = tuple(sorted((a_bits, b_bits))) if ctype in comm_ops else (a_bits, b_bits)
+        key = (ctype, aw, bw, yw, a_sgn, b_sgn, op_key)
+        counts[key] = counts.get(key, 0) + 1
+
+    dups = [
+        (cnt, max(k[1], k[2], k[3]), k[0])
+        for k, cnt in counts.items()
+        if cnt >= 2
+    ]
+    if not dups:
+        return ""
+    dups.sort(key=lambda x: (-x[0], -x[1], x[2]))
+    parts = [f"{cnt}x{ctype}({mw}b)" for cnt, mw, ctype in dups[:2]]
+    out = ",".join(parts)
+    return out[:45]
 
 
 def _format_compact_path_stats(ps: dict[str, Any]) -> str:
@@ -782,6 +861,9 @@ def diagnose_bottleneck(
     reset_overhead = _compute_reset_ff_overhead(
         log_text, artifacts.get("mapped_json_path"), profile.top, metrics.area_um2
     )
+    dup_ops_summary = _detect_duplicate_rtlil_ops(
+        artifacts.get("pre_techmap_json_path"), profile.top
+    )
     j_sens = "Area -10%=>dJ-0.050; Delay -10%=>dJ-0.030"
     crit_compact = {
         "start": crit["start"],
@@ -809,4 +891,5 @@ def diagnose_bottleneck(
         reset_ff_overhead=reset_overhead,
         j_sensitivity=j_sens,
         dead_registers=dead_regs,
+        dup_ops_summary=dup_ops_summary,
     )
