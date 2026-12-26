@@ -196,7 +196,7 @@ def control_update(state: dict, profile: RTLProfile, digest: str,
                    cex: CounterexampleSummary | None) -> dict:
     """Count different failing RTL versions, not repeated reports of one failure."""
     ports = sorted(set(profile.control_output_candidates).intersection(cex.diff_ports)
-                   if cex and cex.failure_class == "SEQ_NEQ" else ())
+                   if cex and cex.failure_class in {"SEQ_NEQ", "X_STATE_MISMATCH"} else ())
     if not ports:
         return dict(control_streak=0, control_hash="")
     if digest and digest == state.get("control_hash"):

@@ -42,9 +42,9 @@ def test_beam_under_control_lock(tmp_path):
     old,new = next((x,y) for x,y in zip(before,after) if x!=y)
     responses.append(f"<<<<<<< SEARCH\n{old}\n=======\n{new}\n>>>>>>> REPLACE")
     llm = MockLLMClient([LLMResponse(t,0,0,0,"mock") for t in responses])
-    # Round 1 is the 0-Token reset_trim pre-pass on sim_h1.v; Round 2 triggers control_streak=2; Round 3 tests LOCAL ARITHMETIC.
-    r = run_optimization_case(GOLD, tmp_path, max_rounds=3, llm_client=llm,config=AppConfig(use_cache=False))
-    assert "LOCAL ARITHMETIC" in llm.calls[2][0]["content"]
+    # Variant B exercises the Round-2/3 control-lock LLM fallback directly on sim_h1.v.
+    r = run_optimization_case(GOLD, tmp_path, max_rounds=3, llm_client=llm,config=AppConfig(use_cache=False, agent_variant="B", max_repairs_per_round=1))
+    assert "LOCKED-CONTROL DATAPATH" in llm.calls[2][0]["content"]
     assert not r["final_verdict"]["delivered_is_gold"]
     assert r["final_verdict"]["score_j"] < .76
 

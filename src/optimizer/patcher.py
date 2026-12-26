@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import difflib
 import json
 from pathlib import Path
 import re
@@ -11,7 +12,13 @@ import tempfile
 from typing import Any
 
 from src.utils.schemas import FailureClass
-from src.utils.verilog_utils import NON_SYNTH_4STATE_OP_RE, raw_bytes_sha256, restore_module_header
+from src.utils.verilog_utils import (
+    NON_SYNTH_4STATE_OP_RE,
+    extract_module_header,
+    raw_bytes_sha256,
+    restore_module_header,
+    strip_comments,
+)
 
 VERILOG_FENCE_RE = re.compile(r"```(?:systemverilog|verilog|sv|v)?\s*\n(.*?)```", re.S | re.I)
 PATCH_MARKER = re.compile(r"<{7}|>{7}|(?m:^[ \t]*={7}[ \t]*\r?$)")
@@ -556,6 +563,327 @@ def decide_repair_action(
         return "llm_patch"
     # NETLIST_REDLINE, VERIFY_TIMEOUT, PPA_REGRESSION, TOOL_ERROR -> never blindly patch via LLM
     return "abandon"
+
+
+_CTRL_LINE_RE = re.compile(r"\b(?:always|always_ff|always_comb|if|else|case|casex|casez|endcase|default)\b")
+_DECL_LINE_RE = re.compile(r"^\s*(?:wire|reg|logic|localparam)\b[^;]*;\s*$")
+_CONT_ASSIGN_LINE_RE = re.compile(r"^\s*assign\s+([A-Za-z_][A-Za-z0-9_$]*)\s*=\s*(.+?)\s*;\s*$")
+_NB_ASSIGN_LINE_RE = re.compile(r"^(\s*([A-Za-z_][A-Za-z0-9_$]*)\s*<=)\s*(.+?)\s*;\s*$")
+_BLK_ASSIGN_LINE_RE = re.compile(r"^(\s*([A-Za-z_][A-Za-z0-9_$]*)\s*(?<![<>=!])=(?!=))\s*(.+?)\s*;\s*$")
+_FF_CELL_TYPES = {
+    "$dff", "$dffe", "$adff", "$adffe", "$sdff", "$sdffe",
+    "$sdffce", "$aldff", "$aldffe", "$dffsr", "$dffsre",
+}
+
+
+def _classify_parent_lines(lines: list[str], reset_names: set[str]) -> tuple[list[bool], list[bool]]:
+    """Return (in_reset_branch, in_comb_always) per line via conservative brace/begin-end tracking."""
+    n = len(lines)
+    in_rst = [False] * n
+    in_comb = [False] * n
+    mode_stack: list[tuple[str, int]] = []  # (kind, depth_at_entry)
+    depth = 0
+    pending_comb = False
+    pending_rst = False
+    rst_pats = [re.compile(rf"\bif\s*\(\s*[!~]?\s*{re.escape(r)}\b") for r in reset_names if r]
+    for i, raw in enumerate(lines):
+        s = raw.strip()
+        is_always = bool(re.search(r"\balways(?:_comb|_ff|\s*@)", s))
+        if is_always:
+            is_seq = bool(re.search(r"\b(?:posedge|negedge)\b", s)) or "always_ff" in s
+            pending_comb = not is_seq
+            pending_rst = False
+        if any(p.search(s) for p in rst_pats):
+            pending_rst = True
+            in_rst[i] = True
+        in_comb[i] = pending_comb or any(k == "comb" for k, _ in mode_stack)
+        if any(k == "rst" for k, _ in mode_stack):
+            in_rst[i] = True
+
+        for m in re.finditer(r"\b(begin|end)\b", s):
+            tok = m.group(1)
+            if tok == "begin":
+                if pending_comb:
+                    mode_stack.append(("comb", depth))
+                    pending_comb = False
+                    in_comb[i] = True
+                elif pending_rst:
+                    mode_stack.append(("rst", depth))
+                    pending_rst = False
+                    in_rst[i] = True
+                depth += 1
+            else:
+                depth = max(0, depth - 1)
+                while mode_stack and mode_stack[-1][1] >= depth:
+                    mode_stack.pop()
+        if pending_rst and ";" in s and "begin" not in s:
+            in_rst[i] = True
+            pending_rst = False
+        if pending_comb and ";" in s and "begin" not in s:
+            in_comb[i] = True
+            pending_comb = False
+    return in_rst, in_comb
+
+
+def _control_port_ff_types(mod: dict[str, Any], ctrl_ports: set[str]) -> dict[str, str | None]:
+    out: dict[str, str | None] = {}
+    ports = mod.get("ports") or {}
+    cells = (mod.get("cells") or {}).values()
+    for pname in sorted(ctrl_ports):
+        pinfo = ports.get(pname)
+        if not pinfo:
+            continue
+        pbits = set(b for b in pinfo.get("bits", []) if isinstance(b, int))
+        ff_t: str | None = None
+        for c in cells:
+            ct = str(c.get("type", ""))
+            if ct not in _FF_CELL_TYPES:
+                continue
+            qbits = set(b for b in (c.get("connections") or {}).get("Q", []) if isinstance(b, int))
+            if qbits & pbits:
+                ff_t = ct
+                break
+        out[pname] = ff_t
+    return out
+
+
+def validate_locked_control_edit(
+    parent_text: str,
+    candidate_text: str,
+    profile: Any,
+    yosys_bin: str = "yosys",
+    work_dir: Path | None = None,
+) -> tuple[bool, str]:
+    """Validate a datapath-only edit while locking control skeleton, resets, headers, and FF types."""
+    if not candidate_text or candidate_text == parent_text:
+        return False, "empty_or_unchanged"
+    if NON_SYNTH_4STATE_OP_RE.search(candidate_text):
+        return False, "nonsynth_4state_op"
+    if re.search(r"\b(?:casex|casez)\b", strip_comments(candidate_text)):
+        return False, "casex_casez_forbidden"
+
+    p_hdr = extract_module_header(parent_text, profile.top)
+    c_hdr = extract_module_header(candidate_text, profile.top)
+    if not p_hdr or not c_hdr or p_hdr != c_hdr:
+        return False, "module_header_modified"
+
+    p_clean = strip_comments(parent_text)
+    c_clean = strip_comments(candidate_text)
+    p_lines = p_clean.splitlines()
+    c_lines = c_clean.splitlines()
+
+    reset_names = {r.name for r in getattr(profile, "resets", [])}
+    clock_names = {c.name for c in getattr(profile, "clocks", [])}
+    ctrl_ports = set(getattr(profile, "control_output_candidates", []))
+    locked_lhs = reset_names | clock_names | ctrl_ports
+    in_rst, in_comb = _classify_parent_lines(p_lines, reset_names)
+
+    matcher = difflib.SequenceMatcher(a=p_lines, b=c_lines, autojunk=False)
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            continue
+        if tag == "insert":
+            for raw in c_lines[j1:j2]:
+                s = raw.strip()
+                if not s:
+                    continue
+                if _DECL_LINE_RE.fullmatch(s) or _CONT_ASSIGN_LINE_RE.fullmatch(s):
+                    if _CONT_ASSIGN_LINE_RE.fullmatch(s):
+                        if _CONT_ASSIGN_LINE_RE.fullmatch(s).group(1) in locked_lhs:
+                            return False, "inserted_locked_signal_assign"
+                    continue
+                return False, f"disallowed_insert:{s[:48]}"
+            continue
+
+        if tag == "delete":
+            for idx in range(i1, i2):
+                s = p_lines[idx].strip()
+                if not s:
+                    continue
+                if _CTRL_LINE_RE.search(s) or in_rst[idx]:
+                    return False, f"deleted_control_or_reset:{s[:48]}"
+                m_c = _CONT_ASSIGN_LINE_RE.fullmatch(s)
+                if m_c and m_c.group(1) not in locked_lhs:
+                    continue
+                if in_comb[idx]:
+                    m_b = _BLK_ASSIGN_LINE_RE.fullmatch(p_lines[idx])
+                    if m_b and m_b.group(2) not in locked_lhs:
+                        continue
+                return False, f"disallowed_delete:{s[:48]}"
+            continue
+
+        # tag == "replace"
+        if i2 - i1 != j2 - j1:
+            # Allow multi-line replacement only for non-control/non-reset lines where all old lines are
+            # combinational datapath assigns and all new lines are declarations or combinational assigns.
+            for idx in range(i1, i2):
+                s = p_lines[idx].strip()
+                if not s:
+                    continue
+                if _CTRL_LINE_RE.search(s) or in_rst[idx]:
+                    return False, f"modified_control_or_reset:{s[:48]}"
+                m_c = _CONT_ASSIGN_LINE_RE.fullmatch(s)
+                if m_c and m_c.group(1) not in locked_lhs:
+                    continue
+                if in_comb[idx]:
+                    m_b = _BLK_ASSIGN_LINE_RE.fullmatch(p_lines[idx])
+                    if m_b and m_b.group(2) not in locked_lhs:
+                        continue
+                return False, f"disallowed_multiline_replace_old:{s[:48]}"
+            for raw in c_lines[j1:j2]:
+                s = raw.strip()
+                if not s:
+                    continue
+                if _CTRL_LINE_RE.search(s):
+                    return False, f"inserted_control_stmt:{s[:48]}"
+                if _DECL_LINE_RE.fullmatch(s):
+                    continue
+                m_c = _CONT_ASSIGN_LINE_RE.fullmatch(s)
+                if m_c and m_c.group(1) not in locked_lhs:
+                    continue
+                if all(in_comb[idx] for idx in range(i1, i2)):
+                    m_b = _BLK_ASSIGN_LINE_RE.fullmatch(raw)
+                    if m_b and m_b.group(2) not in locked_lhs:
+                        continue
+                return False, f"disallowed_multiline_replace_new:{s[:48]}"
+            continue
+
+        for offset in range(i2 - i1):
+            idx = i1 + offset
+            old_line = p_lines[idx]
+            new_line = c_lines[j1 + offset]
+            if old_line == new_line:
+                continue
+            os_s = old_line.strip()
+            ns_s = new_line.strip()
+            if _CTRL_LINE_RE.search(os_s) or _CTRL_LINE_RE.search(ns_s) or in_rst[idx]:
+                return False, f"modified_control_or_reset:{os_s[:48]}"
+            # Case (b): continuous assign or wire declaration RHS
+            mc_old = _CONT_ASSIGN_LINE_RE.fullmatch(os_s)
+            mc_new = _CONT_ASSIGN_LINE_RE.fullmatch(ns_s)
+            if mc_old and mc_new and mc_old.group(1) == mc_new.group(1) and mc_old.group(1) not in locked_lhs:
+                continue
+            # Case (c): combinational blocking assignment inside always @(*) (optionally with unchanged case label)
+            if in_comb[idx]:
+                mb_old = _BLK_ASSIGN_LINE_RE.fullmatch(old_line)
+                mb_new = _BLK_ASSIGN_LINE_RE.fullmatch(new_line)
+                if mb_old and mb_new and mb_old.group(2) == mb_new.group(2) and mb_old.group(2) not in locked_lhs:
+                    continue
+                ml_old = re.fullmatch(
+                    r"^(\s*(?:[^:;]+:\s*)?([A-Za-z_][A-Za-z0-9_$]*)\s*(?<![<>=!])=(?!=))\s*(.+?)\s*;\s*$",
+                    old_line,
+                )
+                ml_new = re.fullmatch(
+                    r"^(\s*(?:[^:;]+:\s*)?([A-Za-z_][A-Za-z0-9_$]*)\s*(?<![<>=!])=(?!=))\s*(.+?)\s*;\s*$",
+                    new_line,
+                )
+                if (
+                    ml_old
+                    and ml_new
+                    and ml_old.group(1).strip() == ml_new.group(1).strip()
+                    and ml_old.group(2) not in locked_lhs
+                ):
+                    continue
+            # Case (d): non-blocking datapath RHS keeping exact `lhs <=` prefix
+            mn_old = _NB_ASSIGN_LINE_RE.fullmatch(old_line)
+            mn_new = _NB_ASSIGN_LINE_RE.fullmatch(new_line)
+            if (
+                mn_old
+                and mn_new
+                and mn_old.group(1).strip() == mn_new.group(1).strip()
+                and mn_old.group(2) not in locked_lhs
+            ):
+                continue
+            # Inline wire declaration RHS edit: `wire [...] x = ...;`
+            mw_old = re.fullmatch(r"((?:wire|logic)\s+(?:\[[^\]]+\]\s*)?([A-Za-z_][A-Za-z0-9_$]*)\s*=)\s*(.+?)\s*;", os_s)
+            mw_new = re.fullmatch(r"((?:wire|logic)\s+(?:\[[^\]]+\]\s*)?([A-Za-z_][A-Za-z0-9_$]*)\s*=)\s*(.+?)\s*;", ns_s)
+            if mw_old and mw_new and mw_old.group(1) == mw_new.group(1) and mw_old.group(2) not in locked_lhs:
+                continue
+            return False, f"disallowed_line_edit:{os_s[:48]}"
+
+    def _elab_check(td: Path) -> tuple[bool, str]:
+        p_mod, p_err = _elaborate_rtl_json(parent_text.encode("utf-8"), profile.top, None, yosys_bin, td, "lc_parent")
+        if p_mod is None:
+            return False, p_err
+        c_mod, c_err = _elaborate_rtl_json(candidate_text.encode("utf-8"), profile.top, None, yosys_bin, td, "lc_cand")
+        if c_mod is None:
+            return False, c_err
+        if _top_port_signature(p_mod) != _top_port_signature(c_mod):
+            return False, "elaborated_port_signature_changed"
+        if ctrl_ports:
+            p_ff = _control_port_ff_types(p_mod, ctrl_ports)
+            c_ff = _control_port_ff_types(c_mod, ctrl_ports)
+            if p_ff != c_ff:
+                return False, f"control_ff_type_changed:{p_ff}->{c_ff}"
+        return True, "validated_locked_control_edit"
+
+    if work_dir is not None:
+        work_dir.mkdir(parents=True, exist_ok=True)
+        return _elab_check(work_dir)
+    with tempfile.TemporaryDirectory() as td:
+        return _elab_check(Path(td))
+
+
+def validate_local_mode_candidate(
+    parent_text: str,
+    candidate_text: str,
+    profile: Any,
+    yosys_bin: str = "yosys",
+    work_dir: Path | None = None,
+) -> tuple[bool, str]:
+    """Unified validator for local-mode candidates: strict RHS -> bounded scalar-carry -> locked-control."""
+    if valid_local_change(parent_text, candidate_text):
+        return True, "valid_local_change"
+
+    # Try explicit-boundary bounded RHS validator on single-line continuous assign edits.
+    p_lines = parent_text.splitlines(keepends=True)
+    c_lines = candidate_text.splitlines(keepends=True)
+    if len(p_lines) == len(c_lines):
+        diffs = [i for i, (a, b) in enumerate(zip(p_lines, c_lines)) if a != b]
+        if len(diffs) == 1:
+            di = diffs[0]
+            mp = _CONTINUOUS_ASSIGN_RE.fullmatch(p_lines[di].rstrip("\r\n"))
+            mc = _CONTINUOUS_ASSIGN_RE.fullmatch(c_lines[di].rstrip("\r\n"))
+            if mp and mc and mp.group("lhs") == mc.group("lhs"):
+                parent_bytes = parent_text.encode("utf-8")
+                line_byte_offset = len("".join(p_lines[:di]).encode("utf-8"))
+                rhs_lo = line_byte_offset + len(p_lines[di][: mp.start("rhs")].encode("utf-8"))
+                rhs_hi = line_byte_offset + len(p_lines[di][: mp.end("rhs")].encode("utf-8"))
+                lhs_name = mp.group("lhs")
+                td_ctx = None
+                try:
+                    if work_dir is not None:
+                        work_dir.mkdir(parents=True, exist_ok=True)
+                        td = work_dir
+                    else:
+                        td_ctx = tempfile.TemporaryDirectory()
+                        td = Path(td_ctx.name)
+                    p_mod, _ = _elaborate_rtl_json(parent_bytes, profile.top, None, yosys_bin, td, "br_probe")
+                    if p_mod is not None:
+                        net = (p_mod.get("netnames") or {}).get(lhs_name) or (p_mod.get("ports") or {}).get(lhs_name)
+                        if net and not net.get("signed"):
+                            lw = len(net.get("bits", []))
+                            br = validate_bounded_rhs_edit(
+                                parent_bytes=parent_bytes,
+                                parent_raw_sha256=raw_bytes_sha256(parent_bytes),
+                                top=profile.top,
+                                begin=rhs_lo,
+                                end=rhs_hi,
+                                lhs_width=lw,
+                                lhs_signed=False,
+                                new_rhs=mc.group("rhs").strip(),
+                                yosys_bin=yosys_bin,
+                                work_dir=td,
+                            )
+                            if br.ok:
+                                return True, br.reason
+                finally:
+                    if td_ctx is not None:
+                        td_ctx.cleanup()
+
+    return validate_locked_control_edit(
+        parent_text, candidate_text, profile, yosys_bin=yosys_bin, work_dir=work_dir
+    )
 
 
 def try_deterministic_header_fix(gold_text: str, cand_text: str, top: str) -> tuple[bool, str]:

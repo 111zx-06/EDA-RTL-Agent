@@ -110,8 +110,12 @@ def settle_round(state, *, improved: bool, gain: float) -> dict:
                 low_gain_streak=state.get("low_gain_streak", 0) + 1 if small else 0)
 
 
-def qualifies_for_polish(candidate, gold) -> bool:
-    if candidate.is_gold or candidate.verify_status != "PROVEN":
+def qualifies_for_polish(candidate, gold, *, allow_bounded_4state: bool = False) -> bool:
+    if candidate.is_gold:
+        return False
+    if candidate.verify_status != "PROVEN" and not (
+        allow_bounded_4state and candidate.verify_status == "BOUNDED_PASS"
+    ):
         return False
     j = 0.5 * candidate.area_um2 / gold.area_um2 + 0.3 * candidate.delay_ps / gold.delay_ps
     return j <= gold.score_j * .90 + 1e-12

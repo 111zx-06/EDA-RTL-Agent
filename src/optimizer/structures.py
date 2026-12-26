@@ -5,7 +5,14 @@ import json
 import re
 from pathlib import Path
 
-from src.utils.arithmetic import _extract_single_comb_always, _norm_expr_ws
+from src.utils.arithmetic import (
+    _extract_comb_always_blocks,
+    _extract_single_comb_always,
+    _norm_expr_ws,
+    parse_comb_always_ast,
+    simplify_and_or_add,
+    split_top_addsub,
+)
 from src.utils.seq_splitter import rewrite_reset_trim
 from src.utils.verilog_utils import extract_module_header, strip_comments
 from src.verifier.l1_formal import _run_yosys_sat_script
@@ -18,6 +25,7 @@ STRUCTURAL_PLAN_NAMES = frozenset({
     "inc_latemux", "inc_split3",
     "shared_addsub_csa2_parz", "shared_addsub_csa2", "shared_addsub_ripple",
     "shift_stack_therm", "shift_stack_sp",
+    "mux_addsub", "mux_addsub_reset_trim",
 })
 
 
@@ -49,6 +57,15 @@ def available_plans(ir: dict, passed: set[str], tried: set[str]) -> list[str]:
             plans = ["shared_addsub_csa2", "shared_addsub_ripple"]
     if ir.get("kind") == "shift_stack":
         plans = ["shift_stack_therm", "shift_stack_sp"] if ir.get("can_therm") else ["shift_stack_sp"]
+    if ir.get("kind") == "mux_addsub":
+        plans = ["mux_addsub"]
+        rt_ir = ir.get("composed_reset_trim")
+        if rt_ir:
+            plans.append("reset_trim")
+            if {"mux_addsub", "reset_trim"} <= passed:
+                plans.append("mux_addsub_reset_trim")
+            elif "reset_trim" in passed and rt_ir.get("has_sync_clear"):
+                plans.append("reset_trim_noclr")
     return [name for name in plans if name not in tried]
 
 
@@ -797,6 +814,118 @@ def _shift_stack(text, ir, plan, work, cfg):
     return out
 
 
+def _mux_addsub_emit(text: str, ir: dict) -> str:
+    clean = strip_comments(text)
+    blocks = _extract_comb_always_blocks(clean)
+    b_idx = int(ir["block_index"])
+    if b_idx >= len(blocks):
+        raise ValueError("mux_addsub block_index out of range")
+    stmt_start, _, _, body_start, body_end = blocks[b_idx]
+    stmts = parse_comb_always_ast(clean, body_start, body_end)
+    if not stmts:
+        raise ValueError("mux_addsub failed to parse combinational block")
+
+    target = ir["target"]
+    decl_range = ir["decl_range"]
+    has_sub = bool(ir.get("has_sub", False))
+
+    lhs_all: set[str] = set()
+
+    def _collect_lhs(nodes: list[dict]) -> None:
+        for s in nodes:
+            if s["kind"] == "assign":
+                m_id = re.fullmatch(r"[A-Za-z_]\w*", s["lhs"])
+                if m_id:
+                    lhs_all.add(s["lhs"])
+            elif s["kind"] == "block":
+                _collect_lhs(s["stmts"])
+            elif s["kind"] == "if":
+                _collect_lhs([s["then"]])
+                if s["else"] is not None:
+                    _collect_lhs([s["else"]])
+            elif s["kind"] == "case":
+                for it in s["items"]:
+                    _collect_lhs([it["stmt"]])
+
+    _collect_lhs(stmts)
+    replacements: list[tuple[int, int, str]] = []
+
+    def _emit_skel(nodes: list[dict], in_branch: bool, indent: str) -> str:
+        parts: list[str] = []
+        for s in nodes:
+            k = s["kind"]
+            if k == "block":
+                inner = _emit_skel(s["stmts"], in_branch, indent)
+                if inner:
+                    parts.append(inner)
+            elif k == "assign":
+                if in_branch and s["lhs"] == target:
+                    sp = split_top_addsub(s["rhs"])
+                    if sp is not None:
+                        op, a_e, b_e = sp
+                        read_ids = set(re.findall(r"\b[A-Za-z_]\w*\b", f"{a_e} {b_e}"))
+                        if target not in read_ids and not (read_ids & lhs_all):
+                            a_e, b_e = simplify_and_or_add(op, a_e, b_e)
+                            replacements.append((s["start"], s["end"], f"{target} = rtlo_alu_res;"))
+                            lines = [f"{indent}rtlo_alu_a = {a_e};", f"{indent}rtlo_alu_b = {b_e};"]
+                            if has_sub:
+                                lines.append(f"{indent}rtlo_alu_sub = 1'b{'1' if op == '-' else '0'};")
+                            parts.append("\n".join(lines))
+            elif k == "if":
+                t_txt = _emit_skel([s["then"]], True, indent + "    ")
+                e_txt = _emit_skel([s["else"]], True, indent + "    ") if s["else"] is not None else ""
+                if t_txt or e_txt:
+                    chunk = f"{indent}if ({s['cond']}) begin\n{t_txt}\n{indent}end"
+                    if s["else"] is not None:
+                        chunk += f" else begin\n{e_txt}\n{indent}end"
+                    parts.append(chunk)
+            elif k == "case":
+                case_items = []
+                any_hit = False
+                for it in s["items"]:
+                    it_txt = _emit_skel([it["stmt"]], True, indent + "        ")
+                    if it_txt:
+                        any_hit = True
+                    case_items.append(f"{indent}    {it['label']}: begin\n{it_txt}\n{indent}    end")
+                if any_hit:
+                    parts.append(f"{indent}case ({s['expr']})\n" + "\n".join(case_items) + f"\n{indent}endcase")
+        return "\n".join(p for p in parts if p)
+
+    skel_body = _emit_skel(stmts, False, "        ")
+    if len(replacements) < 2:
+        raise ValueError("mux_addsub produced fewer than 2 replacements")
+
+    decls = [
+        f"reg [{decl_range}] rtlo_alu_a;",
+        f"    reg [{decl_range}] rtlo_alu_b;",
+    ]
+    inits = [
+        "        rtlo_alu_a = 0;",
+        "        rtlo_alu_b = 0;",
+    ]
+    if has_sub:
+        decls.append("    reg rtlo_alu_sub;")
+        inits.append("        rtlo_alu_sub = 1'b0;")
+        alu_expr = "rtlo_alu_a + (rtlo_alu_sub ? ~rtlo_alu_b : rtlo_alu_b) + rtlo_alu_sub"
+    else:
+        alu_expr = "rtlo_alu_a + rtlo_alu_b"
+
+    decls.append(f"    wire [{decl_range}] rtlo_alu_res = {alu_expr};")
+    block1 = (
+        "\n    ".join(decls)
+        + "\n    always @(*) begin\n"
+        + "\n".join(inits)
+        + "\n"
+        + skel_body
+        + "\n    end\n\n    "
+    )
+
+    out = clean
+    for s_pos, e_pos, rep in sorted(replacements, key=lambda x: x[0], reverse=True):
+        out = out[:s_pos] + rep + out[e_pos:]
+    return out[:stmt_start] + block1 + out[stmt_start:]
+
+
 def emit_structure(text: str, profile, plan: str, work: Path, cfg) -> str:
     ir = profile.arithmetic
     if ir.get("kind") == "restore" and plan in {"shared_mux", "shared_xor"}:
@@ -805,12 +934,19 @@ def emit_structure(text: str, profile, plan: str, work: Path, cfg) -> str:
         return _presum(text, profile, ir, plan)
     if ir.get("kind") == "cmp_sub_pair" and plan == "cmp_sub_fuse":
         return _cmp_sub_pair(text, ir, plan, work, cfg)
-    if ir.get("kind") == "reset_trim" and plan in {"reset_trim", "reset_trim_noclr"}:
-        return _reset_trim(text, profile, ir, plan)
+    if plan in {"reset_trim", "reset_trim_noclr"}:
+        rt_ir = ir.get("composed_reset_trim") if ir.get("kind") == "mux_addsub" else (ir if ir.get("kind") == "reset_trim" else None)
+        if rt_ir:
+            return _reset_trim(text, profile, rt_ir, plan)
     if ir.get("kind") == "scalar_inc" and plan in {"inc_split3", "inc_latemux"}:
         return _scalar_inc(text, ir, plan, work, cfg)
     if ir.get("kind") == "shared_addsub" and plan in {"shared_addsub_csa2_parz", "shared_addsub_csa2", "shared_addsub_ripple"}:
         return _shared_addsub(text, ir, plan, work, cfg)
     if ir.get("kind") == "shift_stack" and plan in {"shift_stack_therm", "shift_stack_sp"}:
         return _shift_stack(text, ir, plan, work, cfg)
+    if ir.get("kind") == "mux_addsub" and plan == "mux_addsub":
+        return _mux_addsub_emit(text, ir)
+    if ir.get("kind") == "mux_addsub" and plan == "mux_addsub_reset_trim" and ir.get("composed_reset_trim"):
+        step1 = _mux_addsub_emit(text, ir)
+        return _reset_trim(step1, profile, ir["composed_reset_trim"], "reset_trim")
     raise ValueError("unsupported structure")

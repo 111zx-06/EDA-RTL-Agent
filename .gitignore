@@ -38,6 +38,8 @@ output/v23p_frozen_*/
 output/v23p_mock*/
 output/v23p_smoke*/
 output/v23p_live*/
+output/v23p_step3_ab/
+output/v23p_step3_ab_mock/
 output/v24/
 output/case2_offline_demo/
 output/v23_fast.json

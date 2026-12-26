@@ -174,13 +174,14 @@ def test_reset_trim_real_cases_and_params(tmp_path, rel_path, must_include, must
     gold = REPO_ROOT / rel_path
     prof, _ = analyze_rtl(gold, config=CFG)
     ir = prof.arithmetic
-    assert ir.get("kind") == "reset_trim", f"{rel_path}: got {ir}"
-    trim_set = set(ir["trim_regs"])
+    rt_ir = ir.get("composed_reset_trim") if ir.get("kind") == "mux_addsub" else ir
+    assert rt_ir and rt_ir.get("kind") == "reset_trim", f"{rel_path}: got {ir}"
+    trim_set = set(rt_ir["trim_regs"])
     assert must_include <= trim_set, f"{rel_path}: missing {must_include - trim_set} in {trim_set}"
     assert not (must_exclude & trim_set), f"{rel_path}: unexpectedly trimmed {must_exclude & trim_set}"
 
     plans = ["reset_trim"]
-    if ir.get("has_sync_clear"):
+    if rt_ir.get("has_sync_clear"):
         plans.append("reset_trim_noclr")
     src = gold.read_text(encoding="utf-8-sig")
     for plan in plans:

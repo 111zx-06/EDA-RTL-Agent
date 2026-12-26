@@ -1,0 +1,337 @@
+{
+  "groups": {
+    "public": {
+      "n": 8,
+      "improved": 5,
+      "mean_j": 0.71933,
+      "j_opt_pct": 10.08
+    },
+    "hidden_sim": {
+      "n": 4,
+      "improved": 2,
+      "mean_j": 0.73836,
+      "j_opt_pct": 7.7
+    },
+    "blind": {
+      "n": 4,
+      "improved": 3,
+      "mean_j": 0.76743,
+      "j_opt_pct": 4.07
+    },
+    "total": {
+      "n": 16,
+      "improved": 10,
+      "mean_j": 0.73611,
+      "j_opt_pct": 7.99
+    }
+  },
+  "rows": [
+    {
+      "suite": "public",
+      "case": "case1",
+      "kind": "",
+      "proven_plans": [],
+      "strategies": [],
+      "delivered_is_gold": true,
+      "score_j": 0.8,
+      "area_base": 45.752,
+      "area_deliv": 45.752,
+      "delay_base": 213.25,
+      "delay_deliv": 213.25,
+      "verify_status": "PROVEN",
+      "overall_status": "PASS"
+    },
+    {
+      "suite": "public",
+      "case": "case2",
+      "kind": "scalar_inc",
+      "proven_plans": [
+        "inc_latemux",
+        "inc_split3"
+      ],
+      "strategies": [
+        "inc_latemux",
+        "inc_split3"
+      ],
+      "delivered_is_gold": false,
+      "score_j": 0.6318,
+      "area_base": 115.178,
+      "area_deliv": 104.272,
+      "delay_base": 781.59,
+      "delay_deliv": 466.73,
+      "verify_status": "PROVEN",
+      "overall_status": "PASS"
+    },
+    {
+      "suite": "public",
+      "case": "case3",
+      "kind": "shared_addsub",
+      "proven_plans": [
+        "shared_addsub_csa2_parz",
+        "shared_addsub_csa2",
+        "shared_addsub_ripple"
+      ],
+      "strategies": [
+        "shared_addsub_csa2_parz",
+        "shared_addsub_csa2",
+        "shared_addsub_ripple"
+      ],
+      "delivered_is_gold": false,
+      "score_j": 0.69738,
+      "area_base": 518.966,
+      "area_deliv": 449.008,
+      "delay_base": 995.16,
+      "delay_deliv": 878.32,
+      "verify_status": "PROVEN",
+      "overall_status": "PASS"
+    },
+    {
+      "suite": "public",
+      "case": "case4",
+      "kind": "restore",
+      "proven_plans": [
+        "shared_mux",
+        "shared_xor"
+      ],
+      "strategies": [
+        "shared_mux",
+        "shared_xor"
+      ],
+      "delivered_is_gold": false,
+      "score_j": 0.6981,
+      "area_base": 840.56,
+      "area_deliv": 689.738,
+      "delay_base": 2775.26,
+      "delay_deliv": 2662.54,
+      "verify_status": "PROVEN",
+      "overall_status": "PASS"
+    },
+    {
+      "suite": "public",
+      "case": "case5",
+      "kind": "",
+      "proven_plans": [],
+      "strategies": [],
+      "delivered_is_gold": true,
+      "score_j": 0.8,
+      "area_base": 172.634,
+      "area_deliv": 172.634,
+      "delay_base": 361.95,
+      "delay_deliv": 361.95,
+      "verify_status": "PROVEN",
+      "overall_status": "PASS"
+    },
+    {
+      "suite": "public",
+      "case": "case6",
+      "kind": "shift_stack",
+      "proven_plans": [],
+      "strategies": [
+        "shift_stack_therm",
+        "shift_stack_sp"
+      ],
+      "delivered_is_gold": false,
+      "score_j": 0.68906,
+      "area_base": 256.158,
+      "area_deliv": 244.72,
+      "delay_base": 304.14,
+      "delay_deliv": 214.3,
+      "verify_status": "PROVEN",
+      "overall_status": "PASS"
+    },
+    {
+      "suite": "public",
+      "case": "case7",
+      "kind": "presum",
+      "proven_plans": [
+        "presum_reset",
+        "presum_trim",
+        "presum_blocks",
+        "presum_blocks_trim"
+      ],
+      "strategies": [
+        "presum_reset",
+        "presum_trim",
+        "presum_blocks",
+        "presum_blocks_trim"
+      ],
+      "delivered_is_gold": false,
+      "score_j": 0.63831,
+      "area_base": 2498.804,
+      "area_deliv": 2058.84,
+      "delay_base": 581.7,
+      "delay_deliv": 438.89,
+      "verify_status": "PROVEN",
+      "overall_status": "PASS"
+    },
+    {
+      "suite": "public",
+      "case": "case8",
+      "kind": "",
+      "proven_plans": [],
+      "strategies": [],
+      "delivered_is_gold": true,
+      "score_j": 0.8,
+      "area_base": 445.018,
+      "area_deliv": 445.018,
+      "delay_base": 476.51,
+      "delay_deliv": 476.51,
+      "verify_status": "PROVEN",
+      "overall_status": "PASS"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h1",
+      "kind": "mux_addsub",
+      "proven_plans": [
+        "mux_addsub",
+        "reset_trim",
+        "mux_addsub_reset_trim"
+      ],
+      "strategies": [
+        "mux_addsub",
+        "reset_trim",
+        "mux_addsub_reset_trim"
+      ],
+      "delivered_is_gold": false,
+      "score_j": 0.64185,
+      "area_base": 997.5,
+      "area_deliv": 751.982,
+      "delay_base": 793.46,
+      "delay_deliv": 700.68,
+      "verify_status": "PROVEN",
+      "overall_status": "PASS"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h2",
+      "kind": "",
+      "proven_plans": [],
+      "strategies": [],
+      "delivered_is_gold": true,
+      "score_j": 0.8,
+      "area_base": 483.854,
+      "area_deliv": 483.854,
+      "delay_base": 519.76,
+      "delay_deliv": 519.76,
+      "verify_status": "PROVEN",
+      "overall_status": "PASS"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h3",
+      "kind": "",
+      "proven_plans": [],
+      "strategies": [],
+      "delivered_is_gold": true,
+      "score_j": 0.8,
+      "area_base": 331.968,
+      "area_deliv": 331.968,
+      "delay_base": 261.66,
+      "delay_deliv": 261.66,
+      "verify_status": "PROVEN",
+      "overall_status": "PASS"
+    },
+    {
+      "suite": "hidden_sim",
+      "case": "sim_h4",
+      "kind": "cmp_sub_pair",
+      "proven_plans": [
+        "cmp_sub_fuse"
+      ],
+      "strategies": [
+        "cmp_sub_fuse"
+      ],
+      "delivered_is_gold": false,
+      "score_j": 0.7116,
+      "area_base": 356.174,
+      "area_deliv": 327.18,
+      "delay_base": 554.39,
+      "delay_deliv": 466.25,
+      "verify_status": "PROVEN",
+      "overall_status": "PASS"
+    },
+    {
+      "suite": "blind",
+      "case": "bypass_queue",
+      "kind": "reset_trim",
+      "proven_plans": [
+        "reset_trim",
+        "reset_trim_noclr"
+      ],
+      "strategies": [
+        "reset_trim",
+        "reset_trim_noclr"
+      ],
+      "delivered_is_gold": false,
+      "score_j": 0.72415,
+      "area_base": 576.422,
+      "area_deliv": 484.12,
+      "delay_base": 341.95,
+      "delay_deliv": 346.75,
+      "verify_status": "PROVEN",
+      "overall_status": "PASS"
+    },
+    {
+      "suite": "blind",
+      "case": "opcode_mac",
+      "kind": "mux_addsub",
+      "proven_plans": [
+        "mux_addsub",
+        "reset_trim",
+        "mux_addsub_reset_trim"
+      ],
+      "strategies": [
+        "mux_addsub",
+        "reset_trim",
+        "mux_addsub_reset_trim"
+      ],
+      "delivered_is_gold": false,
+      "score_j": 0.74772,
+      "area_base": 935.256,
+      "area_deliv": 702.24,
+      "delay_base": 788.39,
+      "delay_deliv": 978.37,
+      "verify_status": "PROVEN",
+      "overall_status": "PASS"
+    },
+    {
+      "suite": "blind",
+      "case": "pipeline_arithmetic",
+      "kind": "mux_addsub",
+      "proven_plans": [
+        "mux_addsub",
+        "reset_trim",
+        "mux_addsub_reset_trim"
+      ],
+      "strategies": [
+        "mux_addsub",
+        "reset_trim",
+        "mux_addsub_reset_trim"
+      ],
+      "delivered_is_gold": false,
+      "score_j": 0.79785,
+      "area_base": 677.502,
+      "area_deliv": 616.854,
+      "delay_base": 626.69,
+      "delay_deliv": 715.7,
+      "verify_status": "PROVEN",
+      "overall_status": "PASS"
+    },
+    {
+      "suite": "blind",
+      "case": "protocol_arbiter",
+      "kind": "",
+      "proven_plans": [],
+      "strategies": [],
+      "delivered_is_gold": true,
+      "score_j": 0.8,
+      "area_base": 389.424,
+      "area_deliv": 389.424,
+      "delay_base": 383.98,
+      "delay_deliv": 383.98,
+      "verify_status": "PROVEN",
+      "overall_status": "PASS"
+    }
+  ]
+}

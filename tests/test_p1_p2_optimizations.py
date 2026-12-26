@@ -401,3 +401,58 @@ def test_mock_workflow_case2_case3_case6_structural_gains(tmp_path: Path) -> Non
     )
     assert res6["final_verdict"]["verify_status"] == VerificationStatus.PROVEN.value
     assert res6["final_verdict"]["score_j"] < 0.69, f"case6 workflow J={res6['final_verdict']['score_j']}"
+
+
+def test_tier2_polish_gate_and_case6_early_stop(tmp_path: Path) -> None:
+    from src.workflow.budget import qualifies_for_polish
+    from src.workflow.elite_pool import ElitePool
+
+    gold = EliteCandidate(
+        cand_id="gold", cand_hash="g", rtl_path="/tmp/g.v", parent_id="", strategy="gold",
+        round_idx=0, verify_status="PROVEN", proof_scope="gold", trust_tier=1,
+        area_um2=100.0, delay_ps=100.0, depth_ltp=1, score_j=0.80, is_gold=True,
+    )
+    bp_hi = EliteCandidate(
+        cand_id="bp_hi", cand_hash="b1", rtl_path="/tmp/b1.v", parent_id="gold", strategy="shift_stack_therm",
+        round_idx=1, verify_status="BOUNDED_PASS", proof_scope="bounded_4state_k10", trust_tier=2,
+        area_um2=90.0, delay_ps=75.0, depth_ltp=1, score_j=0.675,
+    )
+    bp_lo = EliteCandidate(
+        cand_id="bp_lo", cand_hash="b2", rtl_path="/tmp/b2.v", parent_id="gold", strategy="shift_stack_sp",
+        round_idx=2, verify_status="BOUNDED_PASS", proof_scope="bounded_4state_k10", trust_tier=2,
+        area_um2=95.0, delay_ps=95.0, depth_ltp=1, score_j=0.76,
+    )
+    sim_hi = EliteCandidate(
+        cand_id="sim_hi", cand_hash="s1", rtl_path="/tmp/s1.v", parent_id="gold", strategy="x",
+        round_idx=1, verify_status="SIM_PASS", proof_scope="sim", trust_tier=3,
+        area_um2=80.0, delay_ps=70.0, depth_ltp=1, score_j=0.61,
+    )
+
+    assert qualifies_for_polish(bp_hi, gold) is False
+    assert qualifies_for_polish(bp_hi, gold, allow_bounded_4state=True) is True
+    assert qualifies_for_polish(bp_lo, gold, allow_bounded_4state=True) is False
+    assert qualifies_for_polish(sim_hi, gold, allow_bounded_4state=True) is False
+    assert qualifies_for_polish(gold, gold, allow_bounded_4state=True) is False
+
+    gold_path = REPO_ROOT / "benchmarks/public/case6/rtl.v"
+    cfg = AppConfig(use_cache=False, agent_variant="D", max_cost_cny=1.0)
+    mock = MockLLMClient(responses=[gold_path.read_text(encoding="utf-8-sig")])
+    res = run_optimization_case(
+        gold_path=gold_path,
+        work_dir=tmp_path / "case6_polish_early_stop",
+        case_id="case6",
+        is_public_case=True,
+        llm_client=mock,
+        config=cfg,
+    )
+    assert res["llm_calls_used"] == 1
+    assert res["stop_reason"].startswith("polish_"), res["stop_reason"]
+    assert res["polish_used"] is True
+    assert res["structural_best_id"] != ""
+    assert res["proven_plans"] == []  # BOUNDED_PASS must never be recorded as PROVEN
+    pool = ElitePool.load(Path(res["pool_path"]))
+    struct_cand = pool.candidates[res["structural_best_id"]]
+    assert struct_cand.verify_status == VerificationStatus.BOUNDED_PASS.value
+    assert struct_cand.trust_tier == 2
+    assert res["final_verdict"]["score_j"] < 0.70
+    assert not res["final_verdict"]["delivered_is_gold"]

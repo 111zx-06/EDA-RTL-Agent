@@ -14,6 +14,7 @@ from langgraph.graph import END, StateGraph
 from src.optimizer.llm_client import BaseLLMClient, DeepSeekClient
 from src.optimizer.patcher import (
     valid_local_change,
+    validate_local_mode_candidate,
     apply_search_replace,
     decide_repair_action,
     extract_plan_block,
@@ -81,6 +82,14 @@ def _compute_drag_dim(d_area_pct: float, d_delay_pct: float) -> str:
         return "area"
     # Both improved or flat: identify which dimension has smaller weighted contribution
     return "delay" if (0.3 * (-d_delay_pct) < 0.5 * (-d_area_pct)) else "area"
+
+
+def _needs_4state_seq(profile: RTLProfile) -> bool:
+    out_names = {p.name for p in profile.output_ports}
+    return bool(
+        profile.is_sequential
+        and (profile.has_4state_literals or any(u in out_names for u in profile.unreset_registers))
+    )
 
 
 def _format_crit_summary(bottleneck: dict[str, Any] | None, depth_ltp: int | None) -> str:
@@ -196,6 +205,14 @@ def build_rtl_agent_graph(
                 guardrails.forbidden_actions.append(
                     "Preserve reset on all output, state, feedback, and hold-control registers."
                 )
+            elif ir["kind"] == "mux_addsub":
+                guardrails.forbidden_actions.append(
+                    "Preserve mutually exclusive add/sub widths, carry polarity, and downstream flag semantics."
+                )
+                if ir.get("composed_reset_trim"):
+                    guardrails.forbidden_actions.append(
+                        "Preserve reset on all output, state, feedback, and hold-control registers."
+                    )
         return {
             "events": [],
             "proven_plans": [],
@@ -353,7 +370,11 @@ def build_rtl_agent_graph(
         elif cfg.structures_only:
             return {"gate_allowed": False, "stop_reason": "structural_search_complete", "elapsed_seconds": elapsed}
         elif (structural and not state.get("polish_used")
-              and qualifies_for_polish(structural, pool.candidates[pool.gold_id])):
+              and qualifies_for_polish(
+                  structural,
+                  pool.candidates[pool.gold_id],
+                  allow_bounded_4state=_needs_4state_seq(profile),
+              )):
             kind = "polish"
             parent_id, strategy = structural.cand_id, "critical_path_polish"
         elif 0 <= beam_idx < beam_k and beam_idx < len(beam_strats):
@@ -621,8 +642,16 @@ def build_rtl_agent_graph(
                 p_ok, blocks, _ = parse_search_replace_strict(r_obj.content)
                 if p_ok and r_obj.finish_reason != "length":
                     applied, changed, _ = apply_search_replace(parent_rtl, blocks)
-                    if applied and valid_local_change(parent_rtl, changed):
-                        return changed
+                    if applied:
+                        loc_ok, _ = validate_local_mode_candidate(
+                            parent_rtl,
+                            changed,
+                            _profile_from_dict(state["rtl_profile"]),
+                            yosys_bin=cfg.yosys_bin,
+                            work_dir=work_dir / "local_validate" / f"r{state['round_idx']}",
+                        )
+                        if loc_ok:
+                            return changed
                 return None
             if use_block_patch:
                 p_ok, blocks, p_err = parse_search_replace_strict(r_obj.content)
@@ -1290,6 +1319,13 @@ def build_rtl_agent_graph(
 
         structural_id = state.get("structural_best_id", "")
         if state.get("structure_options") and refreshed and v_status == "PROVEN":
+            structural_id = cand.cand_id
+        elif (
+            state.get("structure_options")
+            and _needs_4state_seq(_profile_from_dict(state["rtl_profile"]))
+            and refreshed_tier2_active
+            and v_status == VerificationStatus.BOUNDED_PASS.value
+        ):
             structural_id = cand.cand_id
 
         tag = "BEST" if refreshed else ("BEST_T2" if refreshed_tier2_active else ("POOL" if accepted else "DROP"))

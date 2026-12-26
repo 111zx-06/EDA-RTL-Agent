@@ -17,12 +17,15 @@ Match Gold outputs every cycle including latency, holds, priorities, omitted res
 """
 
 
-LOCAL_SYSTEM = """LOCAL ARITHMETIC ONLY. Freeze reset including omissions, stage registers, enable,
-control, handshake, priority, output timing, overflow detection and all X/Z behavior.
-Only edit existing single-line combinational arithmetic RHSs. Preserve identical operand widths,
-signedness, extension, truncation and carry. Share equal expressions across branches.
-For equal unsigned operands explicitly zero extended to W+1, (A & B) + (A | B) can reuse A+B.
-Do not change the extension. Return exact SEARCH/REPLACE blocks only, one line for one line."""
+LOCAL_SYSTEM = """LOCKED-CONTROL DATAPATH EDIT ONLY. Freeze the module header, all `always @(...)` headers,
+all `if`/`else`/`case`/`default`/`endcase` conditions, all reset branches (including omitted resets),
+and all control-output/clock/reset assignments verbatim.
+You may: (1) add local `wire`/`reg`/`localparam` helper declarations; (2) rewrite combinational
+`assign`/`wire`/`always @(*)` datapath expressions; (3) rewrite non-blocking datapath RHS expressions
+keeping the exact `lhs <=` prefix. Preserve operand widths, signedness, carry, overflow, and 4-state
+X/Z behavior. Share equal arithmetic expressions across mutually exclusive branches.
+For equal unsigned operands zero-extended to W+1, (A & B) + (A | B) equals A + B.
+Return exact SEARCH/REPLACE blocks only."""
 
 
 def _format_negative_constraints(constraints: list[str] | None) -> str:

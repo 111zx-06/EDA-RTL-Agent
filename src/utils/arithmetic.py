@@ -743,6 +743,442 @@ def _match_begin_end(text: str, begin_idx: int) -> int:
     raise Unsupported
 
 
+_COMB_KW = {
+    "begin", "end", "if", "else", "case", "casex", "casez", "endcase", "default",
+    "for", "while", "repeat", "forever",
+}
+
+_COMB_TOK_RE = re.compile(
+    r"""
+      (?P<ws>\s+)
+    | (?P<num>\d*'[sS]?[bBoOdDhH][0-9a-fA-F_xXzZ?]+|\d+)
+    | (?P<id>[A-Za-z_][A-Za-z0-9_$]*)
+    | (?P<op><=|>=|==|!=|===|!==|&&|\|\||<<|>>|<<<|>>>|\+=|-=|[();:,{}\[\]=~!&|^+\-*/%<>?])
+    | (?P<other>.)
+    """,
+    re.VERBOSE,
+)
+
+
+def _extract_comb_always_blocks(text: str) -> list[tuple[int, int, str, int, int]]:
+    """Return list of (stmt_start, stmt_end, sens_text, body_start, body_end) for combinational always blocks."""
+    out: list[tuple[int, int, str, int, int]] = []
+    for hm in re.finditer(r"\balways(?:_comb|\s*@)", text):
+        matched = hm.group(0)
+        if matched == "always_comb":
+            sens = "*"
+            after = hm.end()
+        else:
+            pos = hm.end()
+            while pos < len(text) and text[pos].isspace():
+                pos += 1
+            if pos < len(text) and text[pos] == "(":
+                close = _match_paren_block(text, pos)
+                sens = text[pos + 1 : close].strip()
+                after = close + 1
+            else:
+                m_tok = re.match(r"(\*|[A-Za-z_]\w*)", text[pos:])
+                if m_tok is None:
+                    continue
+                sens = m_tok.group(1)
+                after = pos + m_tok.end()
+        if re.search(r"\b(?:posedge|negedge)\b", sens):
+            continue
+        while after < len(text) and text[after].isspace():
+            after += 1
+        if text[after:].startswith("begin"):
+            b_start = after + len("begin")
+            b_end_full = _match_begin_end(text, after)
+            out.append((hm.start(), b_end_full, sens, b_start, b_end_full - len("end")))
+    return out
+
+
+def _comb_tokenize(text: str, offset: int = 0) -> list[tuple[str, str, int, int]]:
+    toks: list[tuple[str, str, int, int]] = []
+    for m in _COMB_TOK_RE.finditer(text):
+        if m.group("ws") is not None:
+            continue
+        s, e = offset + m.start(), offset + m.end()
+        if m.group("num") is not None:
+            toks.append(("num", m.group("num"), s, e))
+        elif m.group("id") is not None:
+            v = m.group("id")
+            toks.append(("kw" if v in _COMB_KW else "id", v, s, e))
+        elif m.group("op") is not None:
+            toks.append(("op", m.group("op"), s, e))
+        else:
+            toks.append(("other", m.group("other"), s, e))
+    return toks
+
+
+def parse_comb_always_ast(text: str, body_start: int, body_end: int) -> list[dict] | None:
+    """Conservative recursive-descent parser for a combinational always block body."""
+    toks = _comb_tokenize(text[body_start:body_end], offset=body_start)
+    n = len(toks)
+    i = 0
+
+    def _match_delim(open_ch: str, close_ch: str) -> tuple[str, int] | None:
+        nonlocal i
+        if i >= n or toks[i][1] != open_ch:
+            return None
+        depth = 1
+        lo = toks[i][3]
+        j = i + 1
+        while j < n and depth > 0:
+            if toks[j][1] == open_ch:
+                depth += 1
+            elif toks[j][1] == close_ch:
+                depth -= 1
+                if depth == 0:
+                    expr = text[lo : toks[j][2]].strip()
+                    i = j + 1
+                    return expr, toks[j][3]
+            j += 1
+        return None
+
+    def _parse_stmt() -> dict | None:
+        nonlocal i
+        if i >= n:
+            return None
+        kind, val, s_pos, _ = toks[i]
+        if kind == "kw" and val == "begin":
+            i += 1
+            stmts: list[dict] = []
+            while i < n and not (toks[i][0] == "kw" and toks[i][1] == "end"):
+                st = _parse_stmt()
+                if st is None:
+                    return None
+                stmts.append(st)
+            if i >= n:
+                return None
+            i += 1
+            return {"kind": "block", "stmts": stmts}
+        if kind == "kw" and val == "if":
+            i += 1
+            dm = _match_delim("(", ")")
+            if dm is None:
+                return None
+            cond_expr = dm[0]
+            then_s = _parse_stmt()
+            if then_s is None:
+                return None
+            else_s = None
+            if i < n and toks[i][0] == "kw" and toks[i][1] == "else":
+                i += 1
+                else_s = _parse_stmt()
+                if else_s is None:
+                    return None
+            return {"kind": "if", "cond": cond_expr, "then": then_s, "else": else_s}
+        if kind == "kw" and val == "case":
+            i += 1
+            dm = _match_delim("(", ")")
+            if dm is None:
+                return None
+            case_expr = dm[0]
+            items: list[dict] = []
+            while i < n and not (toks[i][0] == "kw" and toks[i][1] == "endcase"):
+                is_default = toks[i][0] == "kw" and toks[i][1] == "default"
+                lbl_start = toks[i][2]
+                while i < n and toks[i][1] != ":":
+                    if toks[i][1] == ";":
+                        return None
+                    i += 1
+                if i >= n:
+                    return None
+                lbl_text = text[lbl_start : toks[i][2]].strip()
+                i += 1  # consume ':'
+                body_s = _parse_stmt()
+                if body_s is None:
+                    return None
+                items.append({"default": is_default, "label": lbl_text, "stmt": body_s})
+            if i >= n:
+                return None
+            i += 1
+            return {"kind": "case", "expr": case_expr, "items": items}
+        if kind == "kw":
+            return None  # reject casex/casez/for/while/repeat/forever
+        # Simple blocking assignment: lhs = rhs;
+        eq_idx = None
+        paren = brack = brace = 0
+        j = i
+        while j < n:
+            tv = toks[j][1]
+            if tv == "(":
+                paren += 1
+            elif tv == ")":
+                paren -= 1
+            elif tv == "[":
+                brack += 1
+            elif tv == "]":
+                brack -= 1
+            elif tv == "{":
+                brace += 1
+            elif tv == "}":
+                brace -= 1
+            elif tv == ";" and paren == brack == brace == 0:
+                break
+            elif tv == "<=" and paren == brack == brace == 0:
+                return None
+            elif tv == "=" and paren == brack == brace == 0 and eq_idx is None:
+                eq_idx = j
+            j += 1
+        if j >= n or eq_idx is None:
+            return None
+        lhs = text[toks[i][2] : toks[eq_idx][2]].strip()
+        rhs = text[toks[eq_idx][3] : toks[j][2]].strip()
+        end_pos = toks[j][3]
+        i = j + 1
+        return {"kind": "assign", "lhs": lhs, "rhs": rhs, "start": s_pos, "end": end_pos}
+
+    stmts: list[dict] = []
+    while i < n:
+        st = _parse_stmt()
+        if st is None:
+            return None
+        stmts.append(st)
+    return stmts
+
+
+def split_top_addsub(expr: str) -> tuple[str, str, str] | None:
+    """Split a top-level binary unsigned `A + B` or `A - B` at delimiter depth 0."""
+    s = _strip_outer_parens(expr)
+    if not s:
+        return None
+    paren = brack = brace = 0
+    ops: list[tuple[int, str]] = []
+    for idx, ch in enumerate(s):
+        if ch == "(":
+            paren += 1
+        elif ch == ")":
+            paren -= 1
+        elif ch == "[":
+            brack += 1
+        elif ch == "]":
+            brack -= 1
+        elif ch == "{":
+            brace += 1
+        elif ch == "}":
+            brace -= 1
+        elif paren == brack == brace == 0 and ch in "+-":
+            ops.append((idx, ch))
+    if len(ops) != 1:
+        return None
+    pos, op = ops[0]
+    lhs = s[:pos].strip()
+    rhs = s[pos + 1 :].strip()
+    if not lhs or not rhs:
+        return None
+    # Reject any lower-precedence operators outside parens (e.g. ternary, compare, bitwise)
+    if any(ch in s for ch in ("?", "<", ">", "=")):
+        return None
+    return op, lhs, rhs
+
+
+def simplify_and_or_add(op: str, a: str, b: str) -> tuple[str, str]:
+    """Provably 2-state & 4-state identical rewrite: (X & Y) + (X | Y) -> X + Y."""
+    if op != "+":
+        return a, b
+
+    def _unwrap_ext(e: str) -> tuple[str, str]:
+        s = _strip_outer_parens(e)
+        m = re.fullmatch(r"\{\s*(1'b0)\s*,\s*(.+)\s*\}", s)
+        if m and _balanced_parens(m.group(2)):
+            return m.group(1), _strip_outer_parens(m.group(2))
+        return "", s
+
+    def _split_bin(e: str, sym: str) -> tuple[str, str] | None:
+        s = _strip_outer_parens(e)
+        p = br = bc = 0
+        hits: list[int] = []
+        idx = 0
+        while idx < len(s):
+            ch = s[idx]
+            if ch == "(":
+                p += 1
+            elif ch == ")":
+                p -= 1
+            elif ch == "[":
+                br += 1
+            elif ch == "]":
+                br -= 1
+            elif ch == "{":
+                bc += 1
+            elif ch == "}":
+                bc -= 1
+            elif p == br == bc == 0 and ch == sym:
+                if idx + 1 < len(s) and s[idx + 1] == sym:
+                    idx += 2
+                    continue
+                if idx > 0 and s[idx - 1] == sym:
+                    idx += 1
+                    continue
+                hits.append(idx)
+            idx += 1
+        if len(hits) != 1:
+            return None
+        return _strip_outer_parens(s[: hits[0]]), _strip_outer_parens(s[hits[0] + 1 :])
+
+    ea, ia = _unwrap_ext(a)
+    eb, ib = _unwrap_ext(b)
+    if ea != eb:
+        return a, b
+    and_p = _split_bin(ia, "&")
+    or_p = _split_bin(ib, "|")
+    if and_p is None or or_p is None:
+        and_p = _split_bin(ib, "&")
+        or_p = _split_bin(ia, "|")
+    if and_p is None or or_p is None:
+        return a, b
+    if {_norm_expr_ws(and_p[0]), _norm_expr_ws(and_p[1])} == {
+        _norm_expr_ws(or_p[0]),
+        _norm_expr_ws(or_p[1]),
+    }:
+        x, y = and_p
+        if ea:
+            return f"{{{ea}, {x}}}", f"{{{ea}, {y}}}"
+        return x, y
+    return a, b
+
+
+def _mux_addsub(mod, text, profile):
+    """Detect a combinational always block computing one unsigned reg via >=2 mutually exclusive add/sub branches."""
+    require(not profile.has_4state_literals)
+    wide_ops = [
+        c for c in mod.get("cells", {}).values()
+        if c.get("type") in {"$add", "$sub"} and _unsigned(c) and _param_int(c, "Y_WIDTH") >= 6
+    ]
+    require(len(wide_ops) >= 2)
+    ports = {p.name for p in profile.ports}
+    blocks = _extract_comb_always_blocks(text)
+    require(blocks)
+
+    for b_idx, (_, _, _, body_start, body_end) in enumerate(blocks):
+        stmts = parse_comb_always_ast(text, body_start, body_end)
+        if not stmts:
+            continue
+        # Collect all LHS names and matched add/sub statements per simple identifier LHS
+        lhs_all: dict[str, int] = {}
+        lhs_partial: set[str] = set()
+        for node in _iter_comb_assigns(stmts):
+            m_id = re.fullmatch(r"[A-Za-z_]\w*", node["lhs"])
+            if m_id:
+                lhs_all[node["lhs"]] = lhs_all.get(node["lhs"], 0) + 1
+            else:
+                m_base = re.match(r"([A-Za-z_]\w*)", node["lhs"])
+                if m_base:
+                    lhs_partial.add(m_base.group(1))
+
+        # Check mutually exclusive branches per target candidate
+        for target in sorted(lhs_all):
+            if target in ports or target in lhs_partial:
+                continue
+            dm = re.search(
+                rf"\breg\s*(signed\s+)?\[([^\[\]]+)\]\s*{re.escape(target)}\s*;",
+                text,
+            )
+            if not dm or dm.group(1):
+                continue
+            decl_range = re.sub(r"\s+", "", dm.group(2))
+            if ":" not in decl_range:
+                continue
+            # Ensure target is never written twice in the same branch and only collect ops from
+            # top-level conditional branches (if/else/case), ignoring unconditional default init.
+            matched_ops: list[dict] = []
+            has_conflict = False
+
+            def _scan(stmt_list: list[dict], in_branch: bool) -> bool:
+                """Return True if any statement in stmt_list assigns `target`."""
+                nonlocal has_conflict
+                assigned_here = False
+                for s in stmt_list:
+                    if s["kind"] == "block":
+                        if _scan(s["stmts"], in_branch):
+                            if assigned_here:
+                                has_conflict = True
+                                return True
+                            assigned_here = True
+                    elif s["kind"] == "if":
+                        if assigned_here:
+                            has_conflict = True
+                            return True
+                        t_w = _scan([s["then"]], True)
+                        e_w = _scan([s["else"]], True) if s["else"] is not None else False
+                        if t_w or e_w:
+                            assigned_here = True
+                    elif s["kind"] == "case":
+                        if assigned_here:
+                            has_conflict = True
+                            return True
+                        any_w = False
+                        for it in s["items"]:
+                            if _scan([it["stmt"]], True):
+                                any_w = True
+                        if any_w:
+                            assigned_here = True
+                    elif s["kind"] == "assign" and s["lhs"] == target and in_branch:
+                        if assigned_here:
+                            has_conflict = True
+                            return True
+                        assigned_here = True
+                        sp = split_top_addsub(s["rhs"])
+                        if sp is not None:
+                            op, lhs_e, rhs_e = sp
+                            read_ids = set(re.findall(r"\b[A-Za-z_]\w*\b", f"{lhs_e} {rhs_e}"))
+                            if target in read_ids or (read_ids & set(lhs_all)):
+                                continue
+                            matched_ops.append({"op": op, "a": lhs_e, "b": rhs_e, "start": s["start"], "end": s["end"]})
+                return assigned_here
+
+            _scan(stmts, False)
+            if has_conflict or len(matched_ops) < 2:
+                continue
+            # Reject if condition expressions read variables assigned inside this block
+            cond_ids: set[str] = set()
+            for c_expr in _iter_comb_conds(stmts):
+                cond_ids.update(re.findall(r"\b[A-Za-z_]\w*\b", c_expr))
+            if cond_ids & set(lhs_all):
+                continue
+            return dict(
+                kind="mux_addsub",
+                target=target,
+                decl_range=decl_range,
+                block_index=b_idx,
+                has_sub=any(m["op"] == "-" for m in matched_ops),
+                op_count=len(matched_ops),
+            )
+    raise Unsupported
+
+
+def _iter_comb_assigns(stmts: list[dict]):
+    for s in stmts:
+        if s["kind"] == "assign":
+            yield s
+        elif s["kind"] == "block":
+            yield from _iter_comb_assigns(s["stmts"])
+        elif s["kind"] == "if":
+            yield from _iter_comb_assigns([s["then"]])
+            if s["else"] is not None:
+                yield from _iter_comb_assigns([s["else"]])
+        elif s["kind"] == "case":
+            for it in s["items"]:
+                yield from _iter_comb_assigns([it["stmt"]])
+
+
+def _iter_comb_conds(stmts: list[dict]):
+    for s in stmts:
+        if s["kind"] == "block":
+            yield from _iter_comb_conds(s["stmts"])
+        elif s["kind"] == "if":
+            yield s["cond"]
+            yield from _iter_comb_conds([s["then"]])
+            if s["else"] is not None:
+                yield from _iter_comb_conds([s["else"]])
+        elif s["kind"] == "case":
+            yield s["expr"]
+            for it in s["items"]:
+                yield from _iter_comb_conds([it["stmt"]])
+
+
 def _extract_single_comb_always(text: str) -> tuple[int, int, str, int, int]:
     """Return (stmt_start, stmt_end, sens_text, body_start, body_end) for unique combinational always."""
     headers = list(re.finditer(r"\balways\s*@", text))
@@ -1156,12 +1592,27 @@ def recognize_arithmetic(mod, rtl, profile):
         recognizers = [_presum]
         if not profile.params:
             recognizers.extend([_cmp_sub_pair, _shift_stack])
-        recognizers.append(_reset_trim)
         for fn in recognizers:
             try:
                 return fn(mod, text, profile)
             except (Unsupported, KeyError, ValueError, IndexError, TypeError):
                 continue
+        mux_ir = None
+        reset_ir = None
+        try:
+            mux_ir = _mux_addsub(mod, text, profile)
+        except (Unsupported, KeyError, ValueError, IndexError, TypeError):
+            pass
+        try:
+            reset_ir = _reset_trim(mod, text, profile)
+        except (Unsupported, KeyError, ValueError, IndexError, TypeError):
+            pass
+        if mux_ir and reset_ir:
+            return dict(mux_ir, composed_reset_trim=reset_ir)
+        if mux_ir:
+            return mux_ir
+        if reset_ir:
+            return reset_ir
         return {}
     if not profile.params:
         for fn in (_restore, _cmp_sub_pair):
@@ -1169,7 +1620,7 @@ def recognize_arithmetic(mod, rtl, profile):
                 return fn(mod, text) if fn is _restore else fn(mod, text, profile)
             except (Unsupported, KeyError, ValueError, IndexError, TypeError):
                 continue
-    for fn in (_shared_addsub, _scalar_inc):
+    for fn in (_shared_addsub, _scalar_inc, _mux_addsub):
         try:
             return fn(mod, text, profile)
         except (Unsupported, KeyError, ValueError, IndexError, TypeError):

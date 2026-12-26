@@ -1,0 +1,207 @@
+{
+  "complete": true,
+  "wall_s": 822.252,
+  "ledger": {
+    "settled": 176,
+    "pending": 0,
+    "halted": false,
+    "total_cny": 2.606514,
+    "cap_cny": 5.0
+  },
+  "groups": {
+    "public": {
+      "OFF": {
+        "n": 8,
+        "mean_j": 0.71405,
+        "j_opt_pct": 10.74,
+        "improved": 8,
+        "gold_fallback": 0,
+        "total_tokens": 79864,
+        "cost_cny": 0.289004,
+        "calls": 23,
+        "elapsed_s": 334.35,
+        "sampling_used": 0,
+        "sampling_fallback": 0,
+        "final_failed": 0
+      },
+      "ON": {
+        "n": 8,
+        "mean_j": 0.71405,
+        "j_opt_pct": 10.74,
+        "improved": 8,
+        "gold_fallback": 0,
+        "total_tokens": 84535,
+        "cost_cny": 0.324062,
+        "calls": 24,
+        "elapsed_s": 372.13,
+        "sampling_used": 2,
+        "sampling_fallback": 1,
+        "final_failed": 0
+      },
+      "delta_j_on_minus_off": 0.0,
+      "wtl": {
+        "on_win": 1,
+        "tie": 6,
+        "off_win": 1
+      }
+    },
+    "hidden_sim": {
+      "OFF": {
+        "n": 4,
+        "mean_j": 0.75285,
+        "j_opt_pct": 5.89,
+        "improved": 4,
+        "gold_fallback": 0,
+        "total_tokens": 84103,
+        "cost_cny": 0.295424,
+        "calls": 25,
+        "elapsed_s": 383.42,
+        "sampling_used": 0,
+        "sampling_fallback": 0,
+        "final_failed": 0
+      },
+      "ON": {
+        "n": 4,
+        "mean_j": 0.7571,
+        "j_opt_pct": 5.36,
+        "improved": 3,
+        "gold_fallback": 1,
+        "total_tokens": 73250,
+        "cost_cny": 0.248956,
+        "calls": 23,
+        "elapsed_s": 368.3,
+        "sampling_used": 2,
+        "sampling_fallback": 0,
+        "final_failed": 0
+      },
+      "delta_j_on_minus_off": 0.00425,
+      "wtl": {
+        "on_win": 1,
+        "tie": 1,
+        "off_win": 2
+      }
+    },
+    "blind": {
+      "OFF": {
+        "n": 4,
+        "mean_j": 0.76858,
+        "j_opt_pct": 3.93,
+        "improved": 3,
+        "gold_fallback": 1,
+        "total_tokens": 210807,
+        "cost_cny": 0.677646,
+        "calls": 38,
+        "elapsed_s": 419.16,
+        "sampling_used": 0,
+        "sampling_fallback": 0,
+        "final_failed": 1
+      },
+      "ON": {
+        "n": 4,
+        "mean_j": 0.76841,
+        "j_opt_pct": 3.95,
+        "improved": 3,
+        "gold_fallback": 1,
+        "total_tokens": 240958,
+        "cost_cny": 0.771422,
+        "calls": 43,
+        "elapsed_s": 468.0,
+        "sampling_used": 2,
+        "sampling_fallback": 3,
+        "final_failed": 1
+      },
+      "delta_j_on_minus_off": -0.00017,
+      "wtl": {
+        "on_win": 2,
+        "tie": 1,
+        "off_win": 1
+      }
+    },
+    "total": {
+      "OFF": {
+        "n": 16,
+        "mean_j": 0.73738,
+        "j_opt_pct": 7.83,
+        "improved": 15,
+        "gold_fallback": 1,
+        "total_tokens": 374774,
+        "cost_cny": 1.262074,
+        "calls": 86,
+        "elapsed_s": 1136.92,
+        "sampling_used": 0,
+        "sampling_fallback": 0,
+        "final_failed": 1
+      },
+      "ON": {
+        "n": 16,
+        "mean_j": 0.7384,
+        "j_opt_pct": 7.7,
+        "improved": 14,
+        "gold_fallback": 2,
+        "total_tokens": 398743,
+        "cost_cny": 1.34444,
+        "calls": 90,
+        "elapsed_s": 1208.43,
+        "sampling_used": 6,
+        "sampling_fallback": 4,
+        "final_failed": 1
+      },
+      "delta_j_on_minus_off": 0.00102,
+      "wtl": {
+        "on_win": 4,
+        "tie": 8,
+        "off_win": 4
+      }
+    }
+  },
+  "case6": {
+    "OFF": {
+      "suite": "public",
+      "case": "case6",
+      "variant": "OFF",
+      "gold": false,
+      "score_j": 0.68906,
+      "area_base": 256.158,
+      "area_deliv": 244.72,
+      "delay_base": 304.14,
+      "delay_deliv": 214.3,
+      "verify_status": "PROVEN",
+      "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)",
+      "prompt_tokens": 2009,
+      "completion_tokens": 670,
+      "total_tokens": 2679,
+      "calls": 1,
+      "elapsed_s": 40.374,
+      "stop_reason": "polish_failed",
+      "cost_cny": 0.009378,
+      "sampling_used": 0,
+      "sampling_fallback": 0,
+      "final_attempts": 1,
+      "final_failed": 0
+    },
+    "ON": {
+      "suite": "public",
+      "case": "case6",
+      "variant": "ON",
+      "gold": false,
+      "score_j": 0.68906,
+      "area_base": 256.158,
+      "area_deliv": 244.72,
+      "delay_base": 304.14,
+      "delay_deliv": 214.3,
+      "verify_status": "PROVEN",
+      "proof_scope": "unified_eval(sby:PASS, yosys_extra:PASS; unified:PASS, official:PASS)",
+      "prompt_tokens": 2009,
+      "completion_tokens": 680,
+      "total_tokens": 2689,
+      "calls": 1,
+      "elapsed_s": 41.357,
+      "stop_reason": "polish_failed",
+      "cost_cny": 0.009458,
+      "sampling_used": 0,
+      "sampling_fallback": 0,
+      "final_attempts": 1,
+      "final_failed": 0
+    }
+  }
+}
