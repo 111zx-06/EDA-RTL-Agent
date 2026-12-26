@@ -12,6 +12,20 @@ from src.utils.config import AppConfig, load_config
 from src.utils.schemas import RTLProfile, SignalConfidence, SubcheckResult, VerificationStatus
 
 
+def _safe_tb_ident(base: str, reserved: set[str]) -> str:
+    """Return a collision-safe `__rtlo_`-prefixed testbench identifier."""
+    cand = f"__rtlo_{base}"
+    if cand not in reserved:
+        reserved.add(cand)
+        return cand
+    idx = 1
+    while f"{cand}_{idx}" in reserved:
+        idx += 1
+    chosen = f"{cand}_{idx}"
+    reserved.add(chosen)
+    return chosen
+
+
 def parse_vcd_scope(
     vcd_path: Path, instance: str = "dut"
 ) -> tuple[dict[str, list[tuple[int, str]]], int]:
@@ -291,15 +305,19 @@ def compare_vcd_four_state_global(
 
     xz_inputs: list[str] = []
     xz_input_events: list[str] = []
-    for ts in sample_ts:
-        if ts > t_min:
-            continue
-        for ip in in_ports:
-            iv = val_at(gold_events.get(ip, []), ts) or ""
-            if any(ch in "xz" for ch in iv):
-                if ip not in xz_inputs:
-                    xz_inputs.append(ip)
-                xz_input_events.append(f"{ip}={iv}@t={ts}")
+    all_xz_events: list[tuple[int, str, str]] = []
+    for ip in in_ports:
+        for t_ev, v_ev in gold_events.get(ip, []):
+            if t_ev > t_min:
+                break
+            if any(ch in "xz" for ch in v_ev):
+                all_xz_events.append((t_ev, ip, v_ev))
+    all_xz_events.sort(key=lambda item: item[0], reverse=True)
+    for t_ev, ip, v_ev in all_xz_events:
+        if ip not in xz_inputs:
+            xz_inputs.append(ip)
+        if len(xz_input_events) < 6:
+            xz_input_events.append(f"{ip}={v_ev}@t={t_ev}")
 
     first_p = diff_ports[0]
     _, gv0, cv0 = port_first_diff[first_p]
@@ -348,14 +366,24 @@ def generate_auto_tb(
         ov_items = ", ".join(f".{k}({v})" for k, v in params.items())
         param_ov = f"#({ov_items}) "
 
+    reserved = {profile.top, *(p.name for p in profile.ports)}
+    tb_mod = _safe_tb_ident("auto_tb", reserved)
+    dut_inst = _safe_tb_ident("dut", reserved)
+    rnd_sig = _safe_tb_ident("rnd", reserved)
+    rng_fn = _safe_tb_ident("next_random", reserved)
+    rng_val = _safe_tb_ident("val", reserved)
+    rng_x = _safe_tb_ident("x", reserved)
+    tick_task = _safe_tb_ident("tick", reserved)
+    loop_k = _safe_tb_ident("k", reserved)
+
     def _rand_expr(width: int) -> str:
         if width <= 32:
-            return f"rnd[{width - 1}:0]"
+            return f"{rnd_sig}[{width - 1}:0]"
         chunks = []
         rem = width
         while rem > 0:
             take = min(32, rem)
-            chunks.append(f"rnd[{take - 1}:0]")
+            chunks.append(f"{rnd_sig}[{take - 1}:0]")
             rem -= take
         return "{" + ", ".join(chunks) + "}"
 
@@ -383,19 +411,19 @@ def generate_auto_tb(
 
     lines: list[str] = [
         "`timescale 1ps/1ps",
-        "module auto_tb;",
+        f"module {tb_mod};",
         *decls,
-        f"  {profile.top} {param_ov}dut (",
+        f"  {profile.top} {param_ov}{dut_inst} (",
         ",\n".join(conns),
         "  );",
         "",
-        "  reg [31:0] rnd;",
-        "  function [31:0] next_random(input [31:0] value);",
-        "    reg [31:0] x;",
+        f"  reg [31:0] {rnd_sig};",
+        f"  function [31:0] {rng_fn}(input [31:0] {rng_val});",
+        f"    reg [31:0] {rng_x};",
         "    begin",
-        "      x = value ^ (value << 13);",
-        "      x = x ^ (x >> 17);",
-        "      next_random = x ^ (x << 5);",
+        f"      {rng_x} = {rng_val} ^ ({rng_val} << 13);",
+        f"      {rng_x} = {rng_x} ^ ({rng_x} >> 17);",
+        f"      {rng_fn} = {rng_x} ^ ({rng_x} << 5);",
         "    end",
         "  endfunction",
         "",
@@ -403,11 +431,11 @@ def generate_auto_tb(
 
     if not profile.is_sequential:
         # Pure combinational 4-stage stimulus
-        lines.append("  integer k;")
+        lines.append(f"  integer {loop_k};")
         lines.append("  initial begin")
         lines.append('    $dumpfile("__VCD__");')
-        lines.append("    $dumpvars(1, dut);")
-        lines.append(f"    rnd = 32'h{seed & 0xFFFFFFFF:08X};")
+        lines.append(f"    $dumpvars(1, {dut_inst});")
+        lines.append(f"    {rnd_sig} = 32'h{seed & 0xFFFFFFFF:08X};")
         # Directed corners
         for cidx in range(9):
             for p in data_inputs:
@@ -422,9 +450,9 @@ def generate_auto_tb(
                 for b in sorted({0, 1, p.width // 2, p.width - 2, p.width - 1}):
                     lines.append(f"    {p.name} = ({p.width}'d1 << {b}); #10;")
         # Random xorshift32
-        lines.append(f"    for (k = 0; k < {random_cycles}; k = k + 1) begin")
+        lines.append(f"    for ({loop_k} = 0; {loop_k} < {random_cycles}; {loop_k} = {loop_k} + 1) begin")
         for p in data_inputs:
-            lines.append("      rnd = next_random(rnd);")
+            lines.append(f"      {rnd_sig} = {rng_fn}({rnd_sig});")
             lines.append(f"      {p.name} = {_rand_expr(p.width)};")
         lines.append("      #10;")
         lines.append("    end")
@@ -446,18 +474,18 @@ def generate_auto_tb(
     inact_lvl = "1'b0" if primary_clk.posedge else "1'b1"
     lines.extend(
         [
-            "  task tick;",
+            f"  task {tick_task};",
             "    begin",
             f"      #5; {primary_clk.name} = {act_lvl};",
             f"      #5; {primary_clk.name} = {inact_lvl};",
             "    end",
             "  endtask",
             "",
-            "  integer k;",
+            f"  integer {loop_k};",
             "  initial begin",
             '    $dumpfile("__VCD__");',
-            "    $dumpvars(1, dut);",
-            f"    rnd = 32'h{seed & 0xFFFFFFFF:08X};",
+            f"    $dumpvars(1, {dut_inst});",
+            f"    {rnd_sig} = 32'h{seed & 0xFFFFFFFF:08X};",
         ]
     )
 
@@ -474,13 +502,13 @@ def generate_auto_tb(
             lines.append(f"    {p.name} = {g_act};")
         else:
             lines.append(f"    {p.name} = {p.width}'d0;")
-    lines.append("    repeat (4) tick;")
+    lines.append(f"    repeat (4) {tick_task};")
 
     # Release reset
     for r in profile.resets:
         r_inact = "1'b0" if r.active_high else "1'b1"
         lines.append(f"    {r.name} = {r_inact};")
-    lines.append("    repeat (2) tick;")
+    lines.append(f"    repeat (2) {tick_task};")
 
     # Stage 2: Directed corners (zero, all-1, min/max signed, even/odd, walking-1, control toggles)
     for cidx in range(9):
@@ -490,13 +518,13 @@ def generate_auto_tb(
                 lines.append(f"    {p.name} = {g_act};")
             else:
                 lines.append(f"    {p.name} = {_corner_expr(p.width, cidx)};")
-        lines.append("    repeat (3) tick;")
+        lines.append(f"    repeat (3) {tick_task};")
 
     # Toggle each 1-bit data/control input independently (including enable-off hold!)
     for p in data_inputs:
         if p.width == 1:
-            lines.append(f"    {p.name} = 1'b1; repeat (2) tick;")
-            lines.append(f"    {p.name} = 1'b0; repeat (2) tick;")
+            lines.append(f"    {p.name} = 1'b1; repeat (2) {tick_task};")
+            lines.append(f"    {p.name} = 1'b0; repeat (2) {tick_task};")
 
     # Stage 3: Mid-run reset retrigger (async short pulse during inactive clk half-cycle vs sync pulse)
     for r in profile.resets:
@@ -504,36 +532,36 @@ def generate_auto_tb(
         r_inact = "1'b0" if r.active_high else "1'b1"
         if r.is_async:
             # Pulse strictly between active clock edges to catch async-vs-sync reset mistakes!
-            lines.append(f"    #1; {r.name} = {r_act}; #2; {r.name} = {r_inact}; #2; tick;")
+            lines.append(f"    #1; {r.name} = {r_act}; #2; {r.name} = {r_inact}; #2; {tick_task};")
         else:
             if r.gated_by:
                 # Test reset while gate disabled, then while gate enabled
                 g_inact = "1'b0" if r.gate_active_high else "1'b1"
                 g_act = "1'b1" if r.gate_active_high else "1'b0"
-                lines.append(f"    {r.gated_by} = {g_inact}; {r.name} = {r_act}; tick;")
-                lines.append(f"    {r.gated_by} = {g_act}; {r.name} = {r_act}; repeat (2) tick;")
-                lines.append(f"    {r.name} = {r_inact}; tick;")
+                lines.append(f"    {r.gated_by} = {g_inact}; {r.name} = {r_act}; {tick_task};")
+                lines.append(f"    {r.gated_by} = {g_act}; {r.name} = {r_act}; repeat (2) {tick_task};")
+                lines.append(f"    {r.name} = {r_inact}; {tick_task};")
             else:
-                lines.append(f"    {r.name} = {r_act}; repeat (2) tick; {r.name} = {r_inact}; tick;")
+                lines.append(f"    {r.name} = {r_act}; repeat (2) {tick_task}; {r.name} = {r_inact}; {tick_task};")
 
     # Stage 4: Reproducible xorshift32 random stress (with occasional low-prob reset retrigger)
-    lines.append(f"    for (k = 0; k < {random_cycles}; k = k + 1) begin")
+    lines.append(f"    for ({loop_k} = 0; {loop_k} < {random_cycles}; {loop_k} = {loop_k} + 1) begin")
     for p in data_inputs:
-        lines.append("      rnd = next_random(rnd);")
+        lines.append(f"      {rnd_sig} = {rng_fn}({rnd_sig});")
         if p.name in gate_map:
             # Keep gate enabled ~85% of cycles while still testing disable holds
             g_act = "1'b1" if gate_map[p.name] else "1'b0"
             g_inact = "1'b0" if gate_map[p.name] else "1'b1"
-            lines.append(f"      {p.name} = (rnd[2:0] == 3'b000) ? {g_inact} : {g_act};")
+            lines.append(f"      {p.name} = ({rnd_sig}[2:0] == 3'b000) ? {g_inact} : {g_act};")
         else:
             lines.append(f"      {p.name} = {_rand_expr(p.width)};")
     if profile.resets:
         r0 = profile.resets[0]
         r_act = "1'b1" if r0.active_high else "1'b0"
         r_inact = "1'b0" if r0.active_high else "1'b1"
-        lines.append("      rnd = next_random(rnd);")
-        lines.append(f"      {r0.name} = (rnd[6:0] == 7'd0) ? {r_act} : {r_inact};")
-    lines.append("      tick;")
+        lines.append(f"      {rnd_sig} = {rng_fn}({rnd_sig});")
+        lines.append(f"      {r0.name} = ({rnd_sig}[6:0] == 7'd0) ? {r_act} : {r_inact};")
+    lines.append(f"      {tick_task};")
     lines.append("    end")
     lines.append("    $finish;")
     lines.append("  end")
@@ -554,6 +582,7 @@ def run_l2_simulation(
     min_active_cycles: int = 20,
     config: AppConfig | None = None,
     deadline: float | None = None,
+    dut_instance: str | None = None,
 ) -> SubcheckResult:
     """Run 4-state Icarus Verilog simulation with anti-fake-PASS liveness assertions and global t_min diff."""
     t0 = time.monotonic()
@@ -593,6 +622,11 @@ def run_l2_simulation(
             elapsed_s=round(time.monotonic() - t0, 3),
         )
     tb_top = tb_mod_m.group(1)
+    if dut_instance:
+        resolved_inst = dut_instance
+    else:
+        dv_m = re.search(r"\$dumpvars\s*\(\s*\d+\s*,\s*([A-Za-z_]\w*)\s*\)", tb_text)
+        resolved_inst = dv_m.group(1) if dv_m else "dut"
 
     def remaining():
         return cfg.l2_sim_timeout_s if deadline is None else max(0, deadline - time.monotonic())
@@ -627,7 +661,7 @@ def run_l2_simulation(
             raise RuntimeError(f"{label} vvp error: {(sim.stderr or sim.stdout).strip()[:400]}")
         if not vcd.is_file():
             raise RuntimeError(f"{label} did not produce {vcd.name}")
-        return parse_vcd_scope(vcd, instance="dut")
+        return parse_vcd_scope(vcd, instance=resolved_inst)
 
     try:
         g_ev, g_end = _sim_one("gold", gold_path)

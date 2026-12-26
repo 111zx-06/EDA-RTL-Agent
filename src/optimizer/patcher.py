@@ -86,6 +86,7 @@ def parse_search_replace_strict(response_text: str) -> tuple[bool, list[tuple[st
         return False, [], "NO_BLOCKS"
     blocks: list[tuple[str, str]] = []
     phase = "idle"
+    just_closed = False
     search: list[str] = []
     replacement: list[str] = []
     for line in response_text.splitlines():
@@ -95,19 +96,26 @@ def parse_search_replace_strict(response_text: str) -> tuple[bool, list[tuple[st
                 return False, [], FailureClass.PATCH_PARSE_ERROR.value
             search, replacement = [], []
             phase = "search"
+            just_closed = False
         elif marker == "=======":
             if phase != "search" or not any(s.strip() for s in search):
                 return False, [], FailureClass.PATCH_PARSE_ERROR.value
             phase = "replace"
+            just_closed = False
         elif re.fullmatch(r">>>>>>>\s*REPLACE", marker):
+            if phase == "idle" and just_closed and blocks:
+                continue
             if phase != "replace":
                 return False, [], FailureClass.PATCH_PARSE_ERROR.value
             blocks.append(("\n".join(search), "\n".join(replacement)))
             phase = "idle"
+            just_closed = True
         elif PATCH_MARKER.search(line):
             return False, [], FailureClass.PATCH_PARSE_ERROR.value
         elif phase != "idle":
             (search if phase == "search" else replacement).append(line)
+        elif marker:
+            just_closed = False
     if phase != "idle" or not blocks:
         return False, [], FailureClass.PATCH_PARSE_ERROR.value
     return True, blocks, "NONE"

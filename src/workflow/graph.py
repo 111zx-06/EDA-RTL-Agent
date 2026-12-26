@@ -57,6 +57,7 @@ from src.workflow.budget import (
     evaluate_stop_conditions,
     can_rescue,
     settle_round,
+    structural_converged,
     qualifies_for_polish,
     repair_threshold,
 )
@@ -227,6 +228,12 @@ def build_rtl_agent_graph(
             "beam_strategies": [],
             "no_improve_streak": 0,
             "low_gain_streak": 0,
+            "has_improved_over_gold": False,
+            "subcheck_error_count": 0,
+            "subcheck_timeout_count": 0,
+            "tool_error_rounds": 0,
+            "consec_tool_error_count": 0,
+            "last_tool_error_sig": "",
             "xz_negative_constraints": [],
             "strategy_history": [],
             "pareto_repaired_pairs": [],
@@ -370,13 +377,24 @@ def build_rtl_agent_graph(
         elif cfg.structures_only:
             return {"gate_allowed": False, "stop_reason": "structural_search_complete", "elapsed_seconds": elapsed}
         elif (structural and not state.get("polish_used")
-              and qualifies_for_polish(
+              and structural_converged(
                   structural,
                   pool.candidates[pool.gold_id],
                   allow_bounded_4state=_needs_4state_seq(profile),
               )):
-            kind = "polish"
-            parent_id, strategy = structural.cand_id, "critical_path_polish"
+            if qualifies_for_polish(
+                structural,
+                pool.candidates[pool.gold_id],
+                allow_bounded_4state=_needs_4state_seq(profile),
+            ):
+                kind = "polish"
+                parent_id, strategy = structural.cand_id, "critical_path_polish"
+            else:
+                return {
+                    "gate_allowed": False,
+                    "stop_reason": "structural_converged_no_polish_needed",
+                    "elapsed_seconds": elapsed,
+                }
         elif 0 <= beam_idx < beam_k and beam_idx < len(beam_strats):
             parent_id = pool.gold_id
             kind = "beam"
@@ -1347,6 +1365,10 @@ def build_rtl_agent_graph(
         ]
         return {
             "best_candidate_id": pool.best_score_candidate().cand_id,
+            "has_improved_over_gold": bool(
+                state.get("has_improved_over_gold", False)
+                or pool.best_active_score_j() < 0.8 - 1e-6
+            ),
             "proven_plans": [*state["proven_plans"], state["active_strategy"]]
                 if state.get("structure_options") and v_status == "PROVEN" else state["proven_plans"],
             "round_improved": effective_improve,
@@ -1364,10 +1386,81 @@ def build_rtl_agent_graph(
             return {"should_stop": True, "elapsed_seconds": elapsed,
                     "events": [*state["events"], dict(kind="stop", round=state["round_idx"],
                                reason=state.get("stop_reason", ""), decision=(state["sliding_history"] or [{}])[-1])]}
+
+        # Verification tool ERROR/TIMEOUT/INCONCLUSIVE telemetry & repeat-error abort
+        subs_raw = state.get("subcheck_results") or {}
+        err_names = sorted(
+            k for k, v in subs_raw.items()
+            if isinstance(v, dict) and v.get("status") == VerificationStatus.ERROR.value
+            and not (v.get("extra") or {}).get("advisory")
+        )
+        to_names = sorted(
+            k for k, v in subs_raw.items()
+            if isinstance(v, dict) and v.get("status") == VerificationStatus.TIMEOUT.value
+            and not (v.get("extra") or {}).get("advisory")
+        )
+        total_err = int(state.get("subcheck_error_count", 0)) + len(err_names)
+        total_to = int(state.get("subcheck_timeout_count", 0)) + len(to_names)
+        tool_err_rounds = int(state.get("tool_error_rounds", 0))
+        consec_err = int(state.get("consec_tool_error_count", 0))
+        last_err_sig = str(state.get("last_tool_error_sig", ""))
+        hist_update: dict[str, Any] = {}
+
+        v_status = state.get("verify_status", "")
+        is_tool_round = bool(state.get("cand_valid")) and v_status in {
+            VerificationStatus.ERROR.value,
+            VerificationStatus.TIMEOUT.value,
+            VerificationStatus.INCONCLUSIVE.value,
+        }
+        if is_tool_round:
+            bad_names = err_names or to_names or sorted(
+                k for k, v in subs_raw.items()
+                if isinstance(v, dict) and v.get("status") == v_status
+                and not (v.get("extra") or {}).get("advisory")
+            )
+            detail_parts = []
+            for bn_k in bad_names[:2]:
+                det = str((subs_raw.get(bn_k) or {}).get("detail", "")).strip()
+                detail_parts.append(f"{bn_k}:{det[:80]}")
+            sig = f"{v_status}:{'|'.join(bad_names) or 'unknown'}"
+            tool_err_rounds += 1
+            if sig == last_err_sig:
+                consec_err += 1
+            else:
+                consec_err = 1
+                last_err_sig = sig
+            hist_update["sliding_history"] = [
+                *state.get("sliding_history", []),
+                {
+                    "round": state.get("round_idx", 0),
+                    "strategy": state.get("active_strategy", ""),
+                    "status": f"TOOL_{v_status}",
+                    "note": "; ".join(detail_parts)[:180] or sig,
+                },
+            ][-6:]
+        elif state.get("cand_valid"):
+            consec_err = 0
+            last_err_sig = ""
+
+        telemetry = {
+            "subcheck_error_count": total_err,
+            "subcheck_timeout_count": total_to,
+            "tool_error_rounds": tool_err_rounds,
+            "consec_tool_error_count": consec_err,
+            "last_tool_error_sig": last_err_sig,
+            **hist_update,
+        }
+
         tier = TIER_BUDGETS.get(state.get("tier_name", "M"), TIER_BUDGETS["M"])
         settlement = settle_round(state, improved=state.get("round_improved", False),
                                   gain=state.get("round_gain", 0.0))
-        state = {**state, **settlement}
+        state = {**state, **settlement, **telemetry}
+
+        best_j: float | None = None
+        pool_file = state.get("pool_path")
+        if pool_file and Path(pool_file).is_file():
+            best_j = ElitePool.load(Path(pool_file)).best_active_score_j()
+
         stop, reason = evaluate_stop_conditions(
             round_idx=state.get("round_idx", 0),
             max_rounds=state["max_rounds"],
@@ -1382,9 +1475,13 @@ def build_rtl_agent_graph(
             tier=tier,
             init_beam_k=state.get("init_beam_k", 1),
             pending_anti_dup_retry=bool(state.get("pending_anti_dup_retry", False)),
+            best_score_j=best_j,
         )
+        if is_tool_round and consec_err >= 2:
+            stop = True
+            reason = f"tool_error_abort({last_err_sig})"
         if state.get("round_kind") == "polish" and not reason.startswith(
-                ("input_token", "output_token", "runtime_budget")):
+                ("input_token", "output_token", "runtime_budget", "tool_error_abort")):
             stop = True
             reason = ("polish_improved" if state["round_improved"] else
                       "polish_no_gain" if state.get("cand_score_j") is not None else "polish_failed")
@@ -1397,7 +1494,7 @@ def build_rtl_agent_graph(
         if state.get("verify_status") != "FAIL":
             settlement.update(control_streak=0, control_hash="")
         rescued = False
-        if stop and cfg.agent_variant == "D" and not cfg.structures_only:
+        if stop and cfg.agent_variant == "D" and not cfg.structures_only and not reason.startswith("tool_error_abort"):
             pool = ElitePool.load(Path(state["pool_path"]))
             if can_rescue(state, pool, reason):
                 ok, _ = check_pre_call_budget(
@@ -1420,6 +1517,7 @@ def build_rtl_agent_graph(
             event["parent_sampling"] = state["parent_sampling_trace"]
         return {
             "events": [*state["events"], event],
+            **telemetry,
             **settlement,
             "rescue_used": rescued or state.get("rescue_used", False),
             "should_stop": stop,

@@ -366,6 +366,70 @@ def _run_yosys_elaborate_json(
         return resolved_top, modules[resolved_top]
 
 
+def _has_reachable_rtlil_xz(
+    rtl_path: Path,
+    top: str,
+    is_sequential: bool,
+    yosys_bin: str = "yosys",
+    timeout: int = 8,
+) -> bool:
+    """Return True iff RTLIL 'x/'z bits can affect observable outputs under 2-state inputs.
+
+    Compares `setundef -zero` vs `setundef -one` via a miter; rc==0 proves all
+    RTLIL X constants are unreachable/don't-care (e.g. dead $pmux arms).
+    Conservatively returns True on SAT failure, timeout, or tool error.
+    """
+    sat_cmd = (
+        "sat -verify -seq 3 -set-init-zero -prove trigger 0 -timeout 5 miter"
+        if is_sequential
+        else "sat -verify -prove trigger 0 -timeout 5 miter"
+    )
+    with tempfile.TemporaryDirectory() as td:
+        td_path = Path(td)
+        ys = "\n".join(
+            [
+                f"read_verilog -sv {rtl_path.resolve().as_posix()}",
+                f"hierarchy -check -top {top}",
+                "proc",
+                "flatten",
+                "memory_map",
+                "opt_dff -keepdc",
+                "opt_expr -keepdc",
+                "opt_muxtree",
+                "opt_clean",
+                "rename -top __rtlo_xchk_base",
+                "design -stash __rtlo_xchk_d",
+                "design -copy-from __rtlo_xchk_d -as copy0 __rtlo_xchk_base",
+                "select copy0",
+                "setundef -zero",
+                "select -clear",
+                "design -copy-from __rtlo_xchk_d -as copy1 __rtlo_xchk_base",
+                "select copy1",
+                "setundef -one",
+                "select -clear",
+                "miter -equiv -flatten copy0 copy1 miter",
+                "hierarchy -top miter",
+                "opt_clean",
+                sat_cmd,
+                "",
+            ]
+        )
+        ys_file = td_path / "xchk.ys"
+        ys_file.write_text(ys, encoding="utf-8", newline="\n")
+        try:
+            proc = subprocess.run(
+                [yosys_bin, "-q", "-s", ys_file.name],
+                cwd=td_path,
+                capture_output=True,
+                text=True,
+                errors="replace",
+                timeout=timeout,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return True
+        return proc.returncode != 0
+
+
 def analyze_rtl(
     rtl_path: Path,
     top: str | None = None,
@@ -549,7 +613,10 @@ def analyze_rtl(
 
     four_state_sites = scan_4state_sites(rtl_text)
     has_casex_casez = any("casex" in s or "casez" in s for s in four_state_sites)
-    has_4state = bool(four_state_sites) or rtlil_has_xz
+    has_4state = bool(four_state_sites) or (
+        rtlil_has_xz
+        and _has_reachable_rtlil_xz(rtl_path, resolved_top, is_sequential, cfg.yosys_bin)
+    )
 
     # A scalar registered beside a wider datapath can be a delayed flag.
     # Also follow scalar mux/enable/comparison dependencies, without name heuristics.

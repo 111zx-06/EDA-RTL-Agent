@@ -614,9 +614,92 @@ def _reset_trim(mod, text, profile):
                 if prev not in vis_b:
                     stk.append(prev)
 
+    # 4. Reject candidates that feed an observable register/output (direct_out or self_fb)
+    # without ANY reset-cleared control register gating that destination (e.g. probe72_08.previous).
+    comb_fwd: dict[int, set[int]] = {}
+    for ob, ins in comb_rev.items():
+        for ib in ins:
+            comb_fwd.setdefault(ib, set()).add(ob)
+
+    def _dst_has_reset_ctrl_gate(dst_name: str) -> bool:
+        info = ff_regs.get(dst_name)
+        if not info:
+            return False
+        seeds: set[int] = set()
+        for c in info["cells"]:
+            if c["type"] in _EN_FF_TYPES:
+                seeds.update(b for b in c["connections"].get("EN", []) if isinstance(b, int))
+        vis_s: set[int] = set()
+        stk_s = list(info["d"])
+        while stk_s:
+            cur = stk_s.pop()
+            if cur in vis_s:
+                continue
+            vis_s.add(cur)
+            drv = driver_cell.get(cur)
+            if not drv or drv["type"] not in {"$mux", "$pmux"}:
+                continue
+            conns = drv["connections"]
+            seeds.update(b for b in conns.get("S", []) if isinstance(b, int))
+            stk_s.extend(b for b in conns.get("A", []) if isinstance(b, int))
+            stk_s.extend(b for b in conns.get("B", []) if isinstance(b, int))
+        vis_b2: set[int] = set()
+        stk_b = list(seeds)
+        while stk_b:
+            cur = stk_b.pop()
+            if cur in vis_b2:
+                continue
+            vis_b2.add(cur)
+            if cur in ff_by_qbit:
+                rn = ff_by_qbit[cur]
+                if rn in ctrl_regs and ff_regs[rn]["is_rst"]:
+                    return True
+            else:
+                for prev in comb_rev.get(cur, ()):
+                    if prev not in vis_b2:
+                        stk_b.append(prev)
+        return False
+
+    out_port_bits = {b for p in profile.output_ports for b in ports[p.name]["bits"] if isinstance(b, int)}
+    dst_gate_cache: dict[str, bool] = {}
+    ungated_expose: set[str] = set()
+    for rname, info in ff_regs.items():
+        if not info["is_rst"] or rname in direct_out_regs or rname in self_fb_regs or rname in ctrl_regs:
+            continue
+        vis_f: set[int] = set()
+        stk_f = list(info["q"])
+        while stk_f:
+            cur = stk_f.pop()
+            for nb in comb_fwd.get(cur, ()):
+                if nb in out_port_bits:
+                    ungated_expose.add(rname)
+                    stk_f.clear()
+                    break
+                if nb in vis_f:
+                    continue
+                vis_f.add(nb)
+                stk_f.append(nb)
+        if rname in ungated_expose:
+            continue
+        for dst_name, dst_info in ff_regs.items():
+            if dst_name == rname or (dst_name not in direct_out_regs and dst_name not in self_fb_regs):
+                continue
+            if any(db in vis_f for db in dst_info["d"]):
+                if dst_name not in dst_gate_cache:
+                    dst_gate_cache[dst_name] = _dst_has_reset_ctrl_gate(dst_name)
+                if not dst_gate_cache[dst_name]:
+                    ungated_expose.add(rname)
+                    break
+
     raw_cands = {
         r for r, info in ff_regs.items()
-        if info["is_rst"] and r not in direct_out_regs and r not in self_fb_regs and r not in ctrl_regs
+        if (
+            info["is_rst"]
+            and r not in direct_out_regs
+            and r not in self_fb_regs
+            and r not in ctrl_regs
+            and r not in ungated_expose
+        )
     }
     trim_regs, has_sync_clear = inspect_splittable_reset_regs(
         text, clk.name, clk.posedge, rst.name, rst.active_high, rst.is_async, raw_cands

@@ -41,6 +41,10 @@ output/v23p_live*/
 output/v23p_step3_ab/
 output/v23p_step3_ab_mock/
 output/v24/
+output/v24_*_live/
+output/v24_*_mock/
+output/v25_*_live/
+output/v25_*_mock/
 output/case2_offline_demo/
 output/v23_fast.json
 output/v22_live_c4_c7_aborted_402/

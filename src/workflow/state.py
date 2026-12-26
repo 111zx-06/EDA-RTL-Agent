@@ -49,6 +49,12 @@ class AgentState(TypedDict, total=False):
     beam_strategies: list[str]
     no_improve_streak: int
     low_gain_streak: int
+    has_improved_over_gold: bool
+    subcheck_error_count: int
+    subcheck_timeout_count: int
+    tool_error_rounds: int
+    consec_tool_error_count: int
+    last_tool_error_sig: str
     active_parent_id: str
     active_strategy: str
     strategy_history: list[str]

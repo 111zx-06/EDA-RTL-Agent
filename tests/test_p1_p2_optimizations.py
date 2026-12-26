@@ -404,7 +404,7 @@ def test_mock_workflow_case2_case3_case6_structural_gains(tmp_path: Path) -> Non
 
 
 def test_tier2_polish_gate_and_case6_early_stop(tmp_path: Path) -> None:
-    from src.workflow.budget import qualifies_for_polish
+    from src.workflow.budget import qualifies_for_polish, structural_converged
     from src.workflow.elite_pool import ElitePool
 
     gold = EliteCandidate(
@@ -417,6 +417,11 @@ def test_tier2_polish_gate_and_case6_early_stop(tmp_path: Path) -> None:
         round_idx=1, verify_status="BOUNDED_PASS", proof_scope="bounded_4state_k10", trust_tier=2,
         area_um2=90.0, delay_ps=75.0, depth_ltp=1, score_j=0.675,
     )
+    bp_drag = EliteCandidate(
+        cand_id="bp_drag", cand_hash="b1d", rtl_path="/tmp/b1d.v", parent_id="gold", strategy="shift_stack_therm",
+        round_idx=1, verify_status="BOUNDED_PASS", proof_scope="bounded_4state_k10", trust_tier=2,
+        area_um2=60.0, delay_ps=110.0, depth_ltp=1, score_j=0.630,
+    )
     bp_lo = EliteCandidate(
         cand_id="bp_lo", cand_hash="b2", rtl_path="/tmp/b2.v", parent_id="gold", strategy="shift_stack_sp",
         round_idx=2, verify_status="BOUNDED_PASS", proof_scope="bounded_4state_k10", trust_tier=2,
@@ -428,8 +433,13 @@ def test_tier2_polish_gate_and_case6_early_stop(tmp_path: Path) -> None:
         area_um2=80.0, delay_ps=70.0, depth_ltp=1, score_j=0.61,
     )
 
-    assert qualifies_for_polish(bp_hi, gold) is False
-    assert qualifies_for_polish(bp_hi, gold, allow_bounded_4state=True) is True
+    assert structural_converged(bp_hi, gold) is False
+    assert structural_converged(bp_hi, gold, allow_bounded_4state=True) is True
+    # Dual-improved winner has no single-dimension drag -> skip polish LLM call
+    assert qualifies_for_polish(bp_hi, gold, allow_bounded_4state=True) is False
+    # Single-dimension delay drag (>3%) -> qualifies for polish
+    assert qualifies_for_polish(bp_drag, gold, allow_bounded_4state=True) is True
+    assert qualifies_for_polish(bp_drag, gold) is False
     assert qualifies_for_polish(bp_lo, gold, allow_bounded_4state=True) is False
     assert qualifies_for_polish(sim_hi, gold, allow_bounded_4state=True) is False
     assert qualifies_for_polish(gold, gold, allow_bounded_4state=True) is False
@@ -445,9 +455,9 @@ def test_tier2_polish_gate_and_case6_early_stop(tmp_path: Path) -> None:
         llm_client=mock,
         config=cfg,
     )
-    assert res["llm_calls_used"] == 1
-    assert res["stop_reason"].startswith("polish_"), res["stop_reason"]
-    assert res["polish_used"] is True
+    assert res["llm_calls_used"] == 0
+    assert res["stop_reason"] == "structural_converged_no_polish_needed", res["stop_reason"]
+    assert res["polish_used"] is False
     assert res["structural_best_id"] != ""
     assert res["proven_plans"] == []  # BOUNDED_PASS must never be recorded as PROVEN
     pool = ElitePool.load(Path(res["pool_path"]))

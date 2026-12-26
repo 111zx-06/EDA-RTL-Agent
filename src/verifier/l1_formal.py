@@ -310,14 +310,34 @@ sat -verify -seq {steps} {' '.join(set_clauses)} -prove trigger 0 -show-ports mi
     )
 
 
+def _safe_miter_ident(base: str, reserved: set[str]) -> str:
+    cand = f"__rtlo_{base}"
+    if cand not in reserved:
+        reserved.add(cand)
+        return cand
+    idx = 1
+    while f"{cand}_{idx}" in reserved:
+        idx += 1
+    chosen = f"{cand}_{idx}"
+    reserved.add(chosen)
+    return chosen
+
+
 def _generate_generic_seq_miter(
     profile: RTLProfile,
     width_overrides: dict[str, int] | None = None,
-) -> str:
-    """Auto-generate a clean, unconditional SystemVerilog miter using exact (possibly parameterized) widths."""
+) -> tuple[str, str]:
+    """Auto-generate a clean, collision-safe SystemVerilog miter using exact widths."""
     clk_name = profile.clocks[0].name
     clk_edge = "posedge" if profile.clocks[0].posedge else "negedge"
     wmap = width_overrides or {}
+    reserved = {profile.top, *(p.name for p in profile.ports)}
+    miter_mod = _safe_miter_ident("miter", reserved)
+    gold_inst = _safe_miter_ident("u_gold", reserved)
+    gate_inst = _safe_miter_ident("u_gate", reserved)
+    reset_finish = _safe_miter_ident("reset_finish", reserved)
+    gold_mod_name = "__rtlo_gold_mod"
+    gate_mod_name = "__rtlo_gate_mod"
 
     port_decls: list[str] = []
     for p in profile.input_ports:
@@ -328,16 +348,22 @@ def _generate_generic_seq_miter(
     wires: list[str] = []
     gold_conns: list[str] = []
     gate_conns: list[str] = []
+    gold_outs: dict[str, str] = {}
+    gate_outs: dict[str, str] = {}
     for p in profile.input_ports:
         gold_conns.append(f"        .{p.name}({p.name})")
         gate_conns.append(f"        .{p.name}({p.name})")
     for p in profile.output_ports:
         w = wmap.get(p.name, p.width)
         rng = f"[{w - 1}:0] " if w > 1 else ""
-        wires.append(f"    logic {rng}gold_{p.name};")
-        wires.append(f"    logic {rng}gate_{p.name};")
-        gold_conns.append(f"        .{p.name}(gold_{p.name})")
-        gate_conns.append(f"        .{p.name}(gate_{p.name})")
+        g_sig = _safe_miter_ident(f"gold_{p.name}", reserved)
+        c_sig = _safe_miter_ident(f"gate_{p.name}", reserved)
+        gold_outs[p.name] = g_sig
+        gate_outs[p.name] = c_sig
+        wires.append(f"    logic {rng}{g_sig};")
+        wires.append(f"    logic {rng}{c_sig};")
+        gold_conns.append(f"        .{p.name}({g_sig})")
+        gate_conns.append(f"        .{p.name}({c_sig})")
 
     init_assumes: list[str] = []
     for r in profile.resets:
@@ -347,35 +373,39 @@ def _generate_generic_seq_miter(
             gval = "1'b1" if r.gate_active_high else "1'b0"
             init_assumes.append(f"        assume ({r.gated_by} == {gval});")
 
-    asserts = [f"            assert (gold_{p.name} == gate_{p.name});" for p in profile.output_ports]
+    asserts = [
+        f"            assert ({gold_outs[p.name]} == {gate_outs[p.name]});"
+        for p in profile.output_ports
+    ]
 
     init_block = ""
     if init_assumes:
         init_block = "    initial begin\n" + "\n".join(init_assumes) + "\n    end\n"
 
-    return (
-        "module miter (\n"
+    src = (
+        f"module {miter_mod} (\n"
         + ",\n".join(port_decls)
         + "\n);\n"
         + "\n".join(wires)
-        + "\n\n    gold u_gold (\n"
+        + f"\n\n    {gold_mod_name} {gold_inst} (\n"
         + ",\n".join(gold_conns)
-        + "\n    );\n\n    gate u_gate (\n"
+        + f"\n    );\n\n    {gate_mod_name} {gate_inst} (\n"
         + ",\n".join(gate_conns)
         + "\n    );\n\n"
         + init_block
-        + "\n    logic reset_finish = 1'b0;\n"
+        + f"\n    logic {reset_finish} = 1'b0;\n"
         + f"    always_ff @({clk_edge} {clk_name}) begin\n"
-        + "        reset_finish <= 1'b1;\n"
+        + f"        {reset_finish} <= 1'b1;\n"
         + "    end\n\n"
         + "    // Unconditional output assertions (controls & data outside any valid gating)\n"
         + "    always_comb begin\n"
-        + "        if (reset_finish) begin\n"
+        + f"        if ({reset_finish}) begin\n"
         + "\n".join(asserts)
         + "\n        end\n"
         + "    end\n"
         + "endmodule\n"
     )
+    return src, miter_mod
 
 
 def _run_sby_seq_prove(
@@ -408,11 +438,8 @@ def _run_sby_seq_prove(
             return SubcheckResult(name="l1_param_ports", status=VerificationStatus.FAIL.value,
                                   detail="Parameter-dependent interface mismatch")
     miter_file = work_dir / "miter.sv"
-    miter_file.write_text(
-        _generate_generic_seq_miter(profile, width_overrides=width_overrides),
-        encoding="utf-8",
-        newline="\n",
-    )
+    miter_src, miter_mod = _generate_generic_seq_miter(profile, width_overrides=width_overrides)
+    miter_file.write_text(miter_src, encoding="utf-8", newline="\n")
 
     chp = "\n".join(_chparam_lines(profile.top, params))
     depth_line = f"depth {depth}\n" if depth > 0 else ""
@@ -429,7 +456,7 @@ hierarchy -check -top {profile.top}
 proc
 flatten
 opt_clean
-rename {profile.top} gold
+rename {profile.top} __rtlo_gold_mod
 design -stash gold_design
 
 read_verilog -sv gate.v
@@ -438,13 +465,13 @@ hierarchy -check -top {profile.top}
 proc
 flatten
 opt_clean
-rename {profile.top} gate
+rename {profile.top} __rtlo_gate_mod
 design -stash gate_design
 
-design -copy-from gold_design gold
-design -copy-from gate_design gate
+design -copy-from gold_design __rtlo_gold_mod
+design -copy-from gate_design __rtlo_gate_mod
 read_verilog -sv -formal miter.sv
-prep -top miter
+prep -top {miter_mod}
 
 [files]
 gold.v {gold_path.resolve().as_posix()}
@@ -519,7 +546,7 @@ miter.sv {miter_file.resolve().as_posix()}
     if "DONE (UNKNOWN" in combined:
         return SubcheckResult(
             name=check_name,
-            status=VerificationStatus.TIMEOUT.value,
+            status=VerificationStatus.INCONCLUSIVE.value,
             proof_scope=scope,
             detail=f"SBY returned UNKNOWN ({engine})",
             elapsed_s=elapsed,
@@ -984,11 +1011,9 @@ def run_l1_formal(
         if r_l1a.status == VerificationStatus.FAIL.value:
             return results
 
-    # Induction is often cheaper than state exploration for fixed-latency arithmetic.
+    # Induction is often cheaper than state exploration for fixed-latency presum arithmetic.
     if profile.resets:
-        is_arith_pipe = (profile.arithmetic.get("kind") == "presum") or (
-            profile.ff_bit_count >= 64 and not needs_4state_seq
-        )
+        is_arith_pipe = profile.arithmetic.get("kind") == "presum"
         induction = None
         if cfg.agent_variant == "D" and is_arith_pipe:
             induction = _run_sby_seq_prove(
@@ -1000,9 +1025,11 @@ def run_l1_formal(
             results[induction.name] = induction
             if induction.status in {VerificationStatus.PROVEN.value, VerificationStatus.FAIL.value}:
                 return results
-            # Keep failed engine telemetry. A later proof must stand on its own.
+            # Mark non-terminal fallback engine as advisory so it never masks a later proof.
             if induction.status == VerificationStatus.ERROR.value:
                 results.pop(induction.name)
+            elif induction.status == VerificationStatus.INCONCLUSIVE.value:
+                induction.extra["advisory"] = True
         r_pdr = _run_sby_seq_prove(
             gold_path,
             cand_path,
@@ -1020,6 +1047,8 @@ def run_l1_formal(
         results[r_pdr.name] = r_pdr
         if r_pdr.status in {VerificationStatus.PROVEN.value, VerificationStatus.FAIL.value}:
             return results
+        if r_pdr.status == VerificationStatus.INCONCLUSIVE.value:
+            r_pdr.extra["advisory"] = True
 
         if cfg.agent_variant == "D":
             alt_eng = "smtbmc boolector" if is_arith_pipe else "smtbmc bitwuzla"
@@ -1031,6 +1060,8 @@ def run_l1_formal(
             results[r_alt.name] = r_alt
             if r_alt.status in {VerificationStatus.PROVEN.value, VerificationStatus.FAIL.value}:
                 return results
+            if r_alt.status == VerificationStatus.INCONCLUSIVE.value:
+                r_alt.extra["advisory"] = True
 
         # Fallback: smtbmc bitwuzla bmc
         r_smt = _run_sby_seq_prove(

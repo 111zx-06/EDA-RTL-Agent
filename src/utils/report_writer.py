@@ -51,6 +51,7 @@ def write_case_report(
         "gold_reason": ("quarantined" if verdict.get("attempts") else "no_improvement")
                        if verdict.get("delivered_is_gold") else None,
         "arithmetic": prof.get("arithmetic", {}),
+        "proven_plans": state.get("proven_plans", []),
         "parameter_checks": state.get("parameter_checks", []),
         "events": state.get("events", []),
         "tokens": {
@@ -62,6 +63,11 @@ def write_case_report(
         "elapsed_seconds": state.get("elapsed_seconds", 0.0),
         "llm_calls_used": state.get("llm_calls_used", 0),
         "xz_negative_constraints": state.get("xz_negative_constraints", []),
+        "verification_telemetry": {
+            "subcheck_error_count": int(state.get("subcheck_error_count", 0)),
+            "subcheck_timeout_count": int(state.get("subcheck_timeout_count", 0)),
+            "tool_error_rounds": int(state.get("tool_error_rounds", 0)),
+        },
         "sliding_history": state.get("sliding_history", []),
         "delivered_rtl": str(out_rtl),
     }
@@ -79,6 +85,7 @@ def write_case_report(
         f"- 交付候选：`{verdict.get('delivered_cand_id', 'N/A')}`（是否回退 Gold：`{verdict.get('delivered_is_gold', True)}`）",
         f"- 终止原因：`{state.get('stop_reason', 'N/A')}`",
         f"- Token 账本：Prompt `{p_tok}` / Completion `{c_tok}` / Total `{p_tok + c_tok}`（估算 `¥{est_cost:.5f}`），耗时 `{state.get('elapsed_seconds', 0.0):.2f}s`",
+        f"- 工具异常遥测：ERROR `{int(state.get('subcheck_error_count', 0))}` / TIMEOUT `{int(state.get('subcheck_timeout_count', 0))}` / 异常轮次 `{int(state.get('tool_error_rounds', 0))}`",
         "",
         "## 性能对比（Nangate45, `BUF_X1` / `load 10`）",
         "",

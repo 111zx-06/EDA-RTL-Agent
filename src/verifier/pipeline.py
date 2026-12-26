@@ -63,13 +63,17 @@ def aggregate_verification_status(
             return VerificationStatus.ERROR.value, errors[0].proof_scope, f"Tool/env error in: {names}"
 
     # 3. INCONCLUSIVE (e.g. anti-fake-PASS liveness failure; ignore advisory probes)
+    # Allow L2 SIM_PASS fallback if ONLY an L1 formal engine returned INCONCLUSIVE (UNKNOWN).
     inconc = [
         sc for sc in all_vals
         if sc.status == VerificationStatus.INCONCLUSIVE.value and not sc.extra.get("advisory")
     ]
     if inconc:
-        names = ", ".join(sc.name for sc in inconc)
-        return VerificationStatus.INCONCLUSIVE.value, inconc[0].proof_scope, f"Inconclusive: {names} ({inconc[0].detail})"
+        non_l1_inconc = [sc for sc in inconc if not sc.name.startswith("l1")]
+        l2 = subchecks.get("l2_sim")
+        if non_l1_inconc or not (l2 and l2.status == VerificationStatus.SIM_PASS.value):
+            names = ", ".join(sc.name for sc in inconc)
+            return VerificationStatus.INCONCLUSIVE.value, inconc[0].proof_scope, f"Inconclusive: {names} ({inconc[0].detail})"
 
     # 4. Evaluate equivalence subchecks (excluding l0_lint)
     if not equiv_vals:

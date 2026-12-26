@@ -26,6 +26,7 @@ STRUCTURAL_PLAN_NAMES = frozenset({
     "shared_addsub_csa2_parz", "shared_addsub_csa2", "shared_addsub_ripple",
     "shift_stack_therm", "shift_stack_sp",
     "mux_addsub", "mux_addsub_reset_trim",
+    "mux_addsub_csa2", "mux_addsub_csa2_reset_trim",
 })
 
 
@@ -64,8 +65,11 @@ def available_plans(ir: dict, passed: set[str], tried: set[str]) -> list[str]:
             plans.append("reset_trim")
             if {"mux_addsub", "reset_trim"} <= passed:
                 plans.append("mux_addsub_reset_trim")
+                plans.append("mux_addsub_csa2_reset_trim")
             elif "reset_trim" in passed and rt_ir.get("has_sync_clear"):
                 plans.append("reset_trim_noclr")
+        if "mux_addsub" in passed:
+            plans.append("mux_addsub_csa2")
     return [name for name in plans if name not in tried]
 
 
@@ -814,7 +818,7 @@ def _shift_stack(text, ir, plan, work, cfg):
     return out
 
 
-def _mux_addsub_emit(text: str, ir: dict) -> str:
+def _mux_addsub_emit(text: str, ir: dict, csa2: bool = False) -> str:
     clean = strip_comments(text)
     blocks = _extract_comb_always_blocks(clean)
     b_idx = int(ir["block_index"])
@@ -910,15 +914,60 @@ def _mux_addsub_emit(text: str, ir: dict) -> str:
     else:
         alu_expr = "rtlo_alu_a + rtlo_alu_b"
 
-    decls.append(f"    wire [{decl_range}] rtlo_alu_res = {alu_expr};")
-    block1 = (
-        "\n    ".join(decls)
-        + "\n    always @(*) begin\n"
-        + "\n".join(inits)
-        + "\n"
-        + skel_body
-        + "\n    end\n\n    "
-    )
+    if csa2:
+        if ":" not in decl_range:
+            raise ValueError("mux_addsub_csa2 requires 0-based range")
+        msb_expr, lsb_expr = (part.strip() for part in decl_range.split(":", 1))
+        if lsb_expr != "0":
+            raise ValueError("mux_addsub_csa2 requires 0-based range")
+        beff_expr = "rtlo_alu_beff" if has_sub else "rtlo_alu_b"
+        sub_add_lo = "\n                + {{RTLO_ALU_LO{1'b0}}, rtlo_alu_sub}" if has_sub else ""
+        sub_add_rip = " + rtlo_alu_sub" if has_sub else ""
+        decls.append(f"    localparam integer RTLO_ALU_W  = (({msb_expr}) + 1);")
+        decls.append("    localparam integer RTLO_ALU_LO = (RTLO_ALU_W >= 6) ? (RTLO_ALU_W / 2) : 1;")
+        if has_sub:
+            decls.append(f"    wire [{decl_range}] rtlo_alu_beff = rtlo_alu_sub ? ~rtlo_alu_b : rtlo_alu_b;")
+        decls.append(f"    wire [{decl_range}] rtlo_alu_res;")
+        csa_gen = (
+            "    generate\n"
+            "        if (RTLO_ALU_W >= 6) begin : gen_rtlo_csa2\n"
+            "            wire [RTLO_ALU_LO:0] rtlo_lo_sum =\n"
+            "                {1'b0, rtlo_alu_a[RTLO_ALU_LO-1:0]}\n"
+            f"                + {{1'b0, {beff_expr}[RTLO_ALU_LO-1:0]}}{sub_add_lo};\n"
+            "            wire [RTLO_ALU_W-RTLO_ALU_LO-1:0] rtlo_hi_c0 =\n"
+            f"                rtlo_alu_a[RTLO_ALU_W-1:RTLO_ALU_LO] + {beff_expr}[RTLO_ALU_W-1:RTLO_ALU_LO];\n"
+            "            wire [RTLO_ALU_W-RTLO_ALU_LO-1:0] rtlo_hi_c1 =\n"
+            f"                rtlo_alu_a[RTLO_ALU_W-1:RTLO_ALU_LO] + {beff_expr}[RTLO_ALU_W-1:RTLO_ALU_LO]\n"
+            "                + {{(RTLO_ALU_W-RTLO_ALU_LO-1){1'b0}}, 1'b1};\n"
+            "            assign rtlo_alu_res = {\n"
+            "                rtlo_lo_sum[RTLO_ALU_LO] ? rtlo_hi_c1 : rtlo_hi_c0,\n"
+            "                rtlo_lo_sum[RTLO_ALU_LO-1:0]\n"
+            "            };\n"
+            "        end else begin : gen_rtlo_rip\n"
+            f"            assign rtlo_alu_res = rtlo_alu_a + {beff_expr}{sub_add_rip};\n"
+            "        end\n"
+            "    endgenerate\n"
+        )
+        block1 = (
+            "\n    ".join(decls)
+            + "\n"
+            + csa_gen
+            + "    always @(*) begin\n"
+            + "\n".join(inits)
+            + "\n"
+            + skel_body
+            + "\n    end\n\n    "
+        )
+    else:
+        decls.append(f"    wire [{decl_range}] rtlo_alu_res = {alu_expr};")
+        block1 = (
+            "\n    ".join(decls)
+            + "\n    always @(*) begin\n"
+            + "\n".join(inits)
+            + "\n"
+            + skel_body
+            + "\n    end\n\n    "
+        )
 
     out = clean
     for s_pos, e_pos, rep in sorted(replacements, key=lambda x: x[0], reverse=True):
@@ -945,8 +994,13 @@ def emit_structure(text: str, profile, plan: str, work: Path, cfg) -> str:
     if ir.get("kind") == "shift_stack" and plan in {"shift_stack_therm", "shift_stack_sp"}:
         return _shift_stack(text, ir, plan, work, cfg)
     if ir.get("kind") == "mux_addsub" and plan == "mux_addsub":
-        return _mux_addsub_emit(text, ir)
+        return _mux_addsub_emit(text, ir, csa2=False)
+    if ir.get("kind") == "mux_addsub" and plan == "mux_addsub_csa2":
+        return _mux_addsub_emit(text, ir, csa2=True)
     if ir.get("kind") == "mux_addsub" and plan == "mux_addsub_reset_trim" and ir.get("composed_reset_trim"):
-        step1 = _mux_addsub_emit(text, ir)
+        step1 = _mux_addsub_emit(text, ir, csa2=False)
+        return _reset_trim(step1, profile, ir["composed_reset_trim"], "reset_trim")
+    if ir.get("kind") == "mux_addsub" and plan == "mux_addsub_csa2_reset_trim" and ir.get("composed_reset_trim"):
+        step1 = _mux_addsub_emit(text, ir, csa2=True)
         return _reset_trim(step1, profile, ir["composed_reset_trim"], "reset_trim")
     raise ValueError("unsupported structure")

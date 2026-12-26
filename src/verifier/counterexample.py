@@ -141,27 +141,37 @@ def _parse_yosys_sat_witness(log_text: str, ir=None) -> tuple[int | None, list[s
 
 def _parse_sby_trace_vcd(trace_vcd_path: Path, profile: RTLProfile) -> tuple[int | None, list[str], list[str]]:
     """Compress SBY engine_0/trace.vcd into compact pre-fail and fail cycle snapshots."""
-    try:
-        events, end_t = parse_vcd_scope(trace_vcd_path, instance="miter")
-    except (OSError, ValueError):
-        return None, [], []
+    events: dict[str, list[tuple[int, str]]] = {}
+    end_t = 0
+    for inst in ("__rtlo_miter", "miter"):
+        try:
+            events, end_t = parse_vcd_scope(trace_vcd_path, instance=inst)
+            if events and end_t > 0:
+                break
+        except (OSError, ValueError):
+            continue
     if not events or end_t <= 0:
         return None, [], []
 
     in_names = [p.name for p in profile.input_ports]
     out_names = [p.name for p in profile.output_ports]
+    rf_key = "__rtlo_reset_finish" if "__rtlo_reset_finish" in events else "reset_finish"
+
+    def _sig_key(prefix: str, op: str) -> str:
+        k_new = f"__rtlo_{prefix}_{op}"
+        return k_new if k_new in events else f"{prefix}_{op}"
 
     # Collect all timestamps where any gold_<out> != gate_<out>
     all_ts = sorted({t for ev in events.values() for t, _ in ev})
     fail_t: int | None = None
     diff_ports: list[str] = []
     for t in all_ts:
-        if val_at(events.get("reset_finish", []), t) == "0":
+        if val_at(events.get(rf_key, []), t) == "0":
             continue
         dps = []
         for op in out_names:
-            gv = val_at(events.get(f"gold_{op}", []), t)
-            cv = val_at(events.get(f"gate_{op}", []), t)
+            gv = val_at(events.get(_sig_key("gold", op), []), t)
+            cv = val_at(events.get(_sig_key("gate", op), []), t)
             if gv is not None and cv is not None and gv != cv:
                 dps.append(op)
         if dps:
@@ -181,15 +191,17 @@ def _parse_sby_trace_vcd(trace_vcd_path: Path, profile: RTLProfile) -> tuple[int
     for ts in sample_ts:
         ins = [f"{n}={val_at(events.get(n, []), ts)}" for n in in_names[:8]]
         outs = [
-            f"{op}:{val_at(events.get(f'gold_{op}', []), ts)}/{val_at(events.get(f'gate_{op}', []), ts)}"
+            f"{op}:{val_at(events.get(_sig_key('gold', op), []), ts)}/{val_at(events.get(_sig_key('gate', op), []), ts)}"
             for op in diff_ports[:4]
         ]
         tag = " <-- ASSERT_FAIL" if ts == fail_t else ""
         rows.append(f"step_t={ts}: IN[{', '.join(ins)}] | OUT(gold/cand)[{', '.join(outs)}]{tag}")
+
     def outputs(prefix):
-        return {p: val_at(events.get(f"{prefix}_{p}", []), fail_t) for p in out_names}
+        return {p: val_at(events.get(_sig_key(prefix, p), []), fail_t) for p in out_names}
+
     notes = _stage_notes(ir, {}, outputs("gold"), outputs("gate"))
-    return fail_t, diff_ports, notes + rows[-(13-len(notes)):]
+    return fail_t, diff_ports, notes + rows[-(13 - len(notes)):]
 
 
 def control_update(state: dict, profile: RTLProfile, digest: str,
@@ -384,8 +396,8 @@ def derive_xz_negative_constraint(
             )
         else:
             rule = (
-                f"DO NOT invert predicate or swap if/else branches on ({_fmt_sig_list(xz_in, 'control')}) "
-                f"(diverges on {_fmt_sig_list(dps, 'output')} for X/Z); keep Gold's branch polarity."
+                f"DO NOT invert if/else or rewrite ({_fmt_sig_list(xz_in, 'control')}) into "
+                f"?: / {{W{{ctrl}}}} bit-mask or arithmetic (X poisons {_fmt_sig_list(dps, 'output')}); keep Gold's if/else branch."
             )
     elif cex.source == "l1_xprop":
         x_in: list[str] = []
@@ -476,15 +488,20 @@ def extract_counterexample(
                 )
 
             is_x = "4state" in name or "keepdc" in sc.proof_scope
-            if is_x and profile.has_4state_literals:
-                fcls = FailureClass.X_STATE_MISMATCH.value
-            else:
-                fcls = FailureClass.SEQ_NEQ.value if profile.is_sequential else FailureClass.COMB_NEQ.value
+            base_fcls = FailureClass.SEQ_NEQ.value if profile.is_sequential else FailureClass.COMB_NEQ.value
+
+            def _has_real_xz_bits(lines: list[str]) -> bool:
+                return bool(re.search(r"[:=/][01xz]*[xz]", "\n".join(lines).lower()))
 
             trace_vcd = sc.extra.get("trace_vcd")
             if trace_vcd and Path(trace_vcd).is_file():
                 ft, dps, rows = _parse_sby_trace_vcd(Path(trace_vcd), profile)
                 if rows:
+                    fcls = (
+                        FailureClass.X_STATE_MISMATCH.value
+                        if (is_x and profile.has_4state_literals and _has_real_xz_bits(rows))
+                        else base_fcls
+                    )
                     return (
                         fcls,
                         CounterexampleSummary(
@@ -501,6 +518,11 @@ def extract_counterexample(
             fstep, sat_diff_ports, witness_lines = _parse_yosys_sat_witness(log_tail, profile.arithmetic)
             if not witness_lines and log_tail:
                 witness_lines = [ln.strip() for ln in log_tail.splitlines()[-8:] if ln.strip()]
+            fcls = (
+                FailureClass.X_STATE_MISMATCH.value
+                if (is_x and profile.has_4state_literals and _has_real_xz_bits(witness_lines))
+                else base_fcls
+            )
             return (
                 fcls,
                 CounterexampleSummary(
@@ -535,9 +557,9 @@ def extract_counterexample(
                 )
             ctrl_label = ", ".join(xz_inputs[:4]) if xz_inputs else "control/reset input"
             notes.append(
-                f"XZ_FIX_HINT: Keep Gold's exact if/else polarity and condition on ({ctrl_label}) "
-                "(in Verilog 4-state, X/Z takes the else branch); use bit concatenation {...} "
-                "instead of shift-OR for valid/enable pipelines; never use ===/!==/$isunknown."
+                f"XZ_FIX_HINT: Keep Gold's exact if/else polarity on ({ctrl_label}) — DO NOT rewrite into "
+                "ternary ?:, ^ {W{ctrl}}, or + ctrl directly (in Verilog 4-state, if(x) takes else while ?:/arith spreads x); "
+                "use bit concatenation {...} instead of shift-OR for valid/enable pipelines; never use ===/!==/$isunknown."
             )
             lines = (notes + list(l2.extra.get("window_lines", []))[-(13 - len(notes)):])[:13]
         else:

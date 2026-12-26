@@ -33,9 +33,9 @@ def test_structural_chain_and_polish(tmp_path,case,n):
     mock = MockLLMClient(["no legal rewrite"])
     r = run_optimization_case(Path(f"benchmarks/public/{case}/rtl.v"), tmp_path, case,
                               is_public_case=True, llm_client=mock, config=AppConfig(use_cache=False))
-    assert len(mock.calls) == 1
+    assert len(mock.calls) == 0
     assert len(r["proven_plans"]) == n
-    assert r["round_idx"] == n+1 and r["stop_reason"] == "polish_failed"
+    assert r["round_idx"] == n and r["stop_reason"] == "structural_converged_no_polish_needed"
     assert r["final_verdict"]["verify_status"] == "PROVEN"
     assert r["final_verdict"]["score_j"] <= (.699 if n == 2 else .640)
 
